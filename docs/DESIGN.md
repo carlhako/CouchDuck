@@ -17,7 +17,7 @@ Items marked (proposed) were filled in by Claude and can be changed freely. All 
 ## Waves
 - Each wave has a duck count, a pass mark and a spawn pattern. Example, level 1 wave 1: 10 ducks, hit 6 to pass.
 - A wave ends when every duck is dead or gone. After a short rest the next one starts by itself.
-- Every gun empty: remaining ducks speed off and no more come, so nobody sits waiting (proposed).
+- Every gun empty: remaining ducks speed off and no more come, so nobody sits waiting. It also tells you that you blew it.
 - Missed pass mark: the level fails and restarts from wave 1. A failed level pays nothing: points are only banked when every wave is passed.
 - Hitting every duck in a wave gives a "Perfect" bonus (proposed).
 
@@ -73,5 +73,6 @@ A finished weapon unlocks one special (proposed): pistol ricochet, shotgun explo
 1. **Power-ups.** Some ducks carry one: slow motion, infinite ammo, giant ducks, feather nuke.
 2. **The dog.** Runs out, collects ducks that landed with a power-up, and brings them to you. Our own original character.
 3. **Multiplayer.** A second player on the other end of the couch, sharing the pass mark.
+4. **Trash talk.** Funny, sweary, adult quotes, above all when you fail.
 
-Not in v1: these three, passthrough, standalone Quest build, online leaderboards.
+Not in v1: these four, passthrough, standalone Quest build, online leaderboards.
