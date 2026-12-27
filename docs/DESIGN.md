@@ -54,6 +54,10 @@ left armrest, right armrest, side table. Each pistol takes one slot.
 | Rifle | 3,000 | 1 | 30 | 90 | Automatic. Second hand steadies it, wild with one hand |
 | Sniper rifle | 4,500 | 5 | 5 | 15 | Two hands, working scope, passes through ducks in a line |
 
+- **Drop or burst** (from M3, until then every duck bursts): a setting per weapon, because damage alone cannot tell the pistol from a shotgun pellet.
+  - Drop: the duck goes limp, tumbles down with a few loose feathers and lands with a thud. Pistol, and the rifle (proposed).
+  - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
+  - A fully upgraded pistol could earn the burst (proposed).
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
 - **Letting go** returns the gun to its slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
 - **Aim help:** shots are instant and slightly wider than a real bullet. Strength is a setting.
