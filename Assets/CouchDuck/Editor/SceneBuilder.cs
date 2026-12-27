@@ -1,4 +1,7 @@
+using System.Linq;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.Rig;
+using CouchDuck.Game.Weapons;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,6 +18,7 @@ namespace CouchDuck.Editor
         public static readonly Vector3 EyePoint = new Vector3(0f, 1.2f, 0f);
         const float CouchWidth = 0.96f;
         const float ArmrestWidth = 0.14f;
+        const float ArmrestX = (CouchWidth - ArmrestWidth) / 2f;
 
         [MenuItem("CouchDuck/Rebuild scene")]
         public static void Build()
@@ -27,12 +31,32 @@ namespace CouchDuck.Editor
             eye.position = EyePoint;
 
             var boot = new GameObject("Boot").AddComponent<GameBoot>();
-            boot.Configure(RigBuilder.BuildVr(eye), RigBuilder.BuildMouse(eye));
+            var vr = RigBuilder.BuildVr(eye);
+            var mouse = RigBuilder.BuildMouse(eye);
+            boot.Configure(vr, mouse);
+            BuildWeapons(BuildRunner(boot.gameObject), vr, mouse);
 
             BuildParts.EnsureFolder("Assets/CouchDuck/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
+        }
+
+        static HuntRunner BuildRunner(GameObject owner)
+        {
+            TextAsset Json(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/CouchDuck/Content/{file}.json");
+            var runner = owner.AddComponent<HuntRunner>();
+            runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("controls"));
+            return runner;
+        }
+
+        static void BuildWeapons(HuntRunner runner, params GameObject[] rigs)
+        {
+            var armoury = new GameObject("Weapons").AddComponent<Armoury>();
+            var slot = BuildParts.Child("Right armrest slot", armoury.transform, new Vector3(ArmrestX, 0.72f, 0.2f));
+            var guns = new[] { GunBuilder.BuildPistol(runner, slot) };
+            var hands = rigs.SelectMany(rig => rig.GetComponentsInChildren<Hand>(true)).ToArray();
+            armoury.Configure(runner, hands, guns);
         }
 
         static void BuildWorld()
@@ -64,13 +88,13 @@ namespace CouchDuck.Editor
             var cushion = BuildParts.Paint("Couch cushion", new Color(0.56f, 0.56f, 0.58f));
 
             const float seatWidth = CouchWidth - 2f * ArmrestWidth;
-            const float armrestX = (CouchWidth - ArmrestWidth) / 2f;
 
             BuildParts.Box("Base", couch, new Vector3(0f, 0.15f, 0.05f), new Vector3(CouchWidth, 0.3f, 0.9f), frame);
             BuildParts.Box("Cushion", couch, new Vector3(0f, 0.375f, 0.1f), new Vector3(seatWidth, 0.15f, 0.8f), cushion);
             BuildParts.Box("Back", couch, new Vector3(0f, 0.5f, -0.4f), new Vector3(CouchWidth, 1f, 0.2f), frame);
-            BuildParts.Box("Left armrest", couch, new Vector3(-armrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
-            BuildParts.Box("Right armrest", couch, new Vector3(armrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
+            BuildParts.Box("Left armrest", couch, new Vector3(-ArmrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
+            BuildParts.Box("Right armrest", couch, new Vector3(ArmrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
+            BuildParts.Box("Gun stand", couch, new Vector3(ArmrestX, 0.625f, 0.19f), new Vector3(0.06f, 0.05f, 0.08f), cushion);
         }
     }
 }

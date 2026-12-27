@@ -30,6 +30,23 @@ namespace CouchDuck.Editor
             return material;
         }
 
+        /// <summary>Flat bright colour that ignores the light, for flashes and tracers.</summary>
+        public static Material Glow(string name, Color color)
+        {
+            var material = Load(name, "Universal Render Pipeline/Unlit");
+            material.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        public static Transform Child(string name, Transform parent, Vector3 position = default)
+        {
+            var child = new GameObject(name).transform;
+            child.SetParent(parent, false);
+            child.localPosition = position;
+            return child;
+        }
+
         public static Material Sky()
         {
             var material = Load("Sky", "Skybox/Procedural");

@@ -1,0 +1,44 @@
+using System;
+using CouchDuck.Core;
+using UnityEngine;
+
+namespace CouchDuck.Game.Rig
+{
+    /// <summary>A hand that can hold a gun. The rig feeds it input, so guns never know if it is a controller or a mouse.</summary>
+    public sealed class Hand : MonoBehaviour
+    {
+        [SerializeField] int seat;
+        [SerializeField] GameObject emptyLook;
+        [SerializeField] bool reachesEverything;
+
+        public PlayerId Player => new PlayerId(seat);
+        /// <summary>The mouse hand cannot lean over to the armrest, so it grabs from anywhere.</summary>
+        public bool ReachesEverything => reachesEverything;
+        public bool GrabHeld { get; private set; }
+        /// <summary>True only in the frame the grab began.</summary>
+        public bool GrabStarted { get; private set; }
+        /// <summary>True only in the frame the trigger was pulled.</summary>
+        public bool TriggerPulled { get; private set; }
+
+        /// <summary>Strength from 0 to 1, then seconds.</summary>
+        public event Action<float, float> Vibrated;
+
+        public void Configure(GameObject lookWhenEmpty, bool grabsFromAnywhere)
+        {
+            emptyLook = lookWhenEmpty;
+            reachesEverything = grabsFromAnywhere;
+        }
+
+        /// <summary>Called by the rig once a frame, before any gun looks at the hand.</summary>
+        public void Feed(bool grabHeld, bool triggerPulled)
+        {
+            GrabStarted = grabHeld && !GrabHeld;
+            GrabHeld = grabHeld;
+            TriggerPulled = triggerPulled;
+        }
+
+        public void ShowEmpty(bool empty) => emptyLook.SetActive(empty);
+
+        public void Vibrate(float strength, float seconds) => Vibrated?.Invoke(strength, seconds);
+    }
+}

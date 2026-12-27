@@ -13,12 +13,14 @@ namespace CouchDuck.Core.Content
         public IReadOnlyList<WeaponDef> Weapons { get; }
         public IReadOnlyList<DuckDef> Ducks { get; }
         public IReadOnlyList<LevelDef> Levels { get; }
+        public ControlsDef Controls { get; }
 
-        public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels)
+        public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels, ControlsDef controls)
         {
             Weapons = weapons ?? Array.Empty<WeaponDef>();
             Ducks = ducks ?? Array.Empty<DuckDef>();
             Levels = levels ?? Array.Empty<LevelDef>();
+            Controls = controls ?? new ControlsDef();
         }
 
         public WeaponDef Weapon(string id) => Find(Weapons, w => w.id, id, "weapon");

@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using CouchDuck.Game.Ducks;
+using CouchDuck.Game.Weapons;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CouchDuck.Tests
+{
+    public class ShotCasterTests
+    {
+        // Far away from whatever scene happens to be open in the editor.
+        static readonly Vector3 Here = new Vector3(0f, 5000f, 0f);
+        const float Help = 0.2f;
+        const float Range = 100f;
+
+        readonly List<GameObject> made = new List<GameObject>();
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var thing in made) Object.DestroyImmediate(thing);
+            made.Clear();
+        }
+
+        /// <summary>A one metre ball.</summary>
+        GameObject Ball(float x, float z)
+        {
+            var ball = new GameObject("Test ball") { hideFlags = HideFlags.HideAndDontSave };
+            ball.AddComponent<SphereCollider>();
+            ball.transform.position = Here + new Vector3(x, 0f, z);
+            made.Add(ball);
+            return ball;
+        }
+
+        DuckTarget Duck(float x, float z) => Ball(x, z).AddComponent<DuckTarget>();
+
+        static DuckTarget Shoot(out Vector3 end)
+        {
+            Physics.SyncTransforms();
+            var duck = ShotCaster.Cast(new Ray(Here, Vector3.forward), Help, Range, out end);
+            end -= Here;
+            return duck;
+        }
+
+        [Test]
+        public void Hits_the_nearest_duck()
+        {
+            Duck(0f, 30f);
+            var near = Duck(0f, 10f);
+            Assert.That(Shoot(out var end), Is.EqualTo(near));
+            Assert.That(end.z, Is.EqualTo(9.5f).Within(0.01f));
+        }
+
+        [Test]
+        public void A_near_miss_counts_but_a_wide_one_does_not()
+        {
+            var duck = Duck(0.6f, 20f);
+            Assert.That(Shoot(out _), Is.EqualTo(duck));
+            duck.transform.position += Vector3.right * 0.2f;
+            Assert.That(Shoot(out var end), Is.Null);
+            Assert.That(end.z, Is.EqualTo(Range).Within(0.01f));
+        }
+
+        [Test]
+        public void Nothing_is_hit_through_a_wall()
+        {
+            Ball(0f, 10f);
+            Duck(0f, 20f);
+            Duck(0.6f, 30f);
+            Assert.That(Shoot(out var end), Is.Null);
+            Assert.That(end.z, Is.EqualTo(9.5f).Within(0.01f));
+        }
+    }
+}

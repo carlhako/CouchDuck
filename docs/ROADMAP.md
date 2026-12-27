@@ -15,7 +15,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 
 ## M1 Is it fun?
 - [x] Core: events, weapon ammo and reload, duck health, one wave
-- [ ] Pistol: grab, shoot, vibration, flick reload, returns to its slot
+- [x] Pistol: grab, shoot, vibration, flick reload, returns to its slot
 - [ ] Mallard with simple flight paths and a feather burst
 - [ ] Placeholder sounds
 - [ ] Skill: add-duck

@@ -27,7 +27,7 @@ docs/                     design, architecture, roadmap
 tools/                    check, shot, play, balance scripts
 art/                      Blender Python scripts, one per model
 Assets/CouchDuck/
-  Content/                weapons.json ducks.json levels.json upgrades.json
+  Content/                weapons.json ducks.json levels.json controls.json (later upgrades.json)
   Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Content/ (later Economy/ Save/)
   Game/                   Ducks/ Weapons/ Couch/ Shop/ World/ Effects/ Audio/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
@@ -43,7 +43,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 ## How a shot flows
 1. Rig reports the trigger. Weapon view calls `Hunt.Fire(player, weapon)`. `Hunt` is the only way into Core.
 2. Core checks ammo, magazine and fire rate, then answers yes or no.
-3. On yes, Game casts the ray and calls `Hunt.HitDuck` for each duck in the way.
+3. On yes, Game casts the ray and calls `Hunt.HitDuck` for each duck in the way. Anything with a `DuckTarget` can be shot.
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points and combo.
 5. Effects, audio, vibration and the TV score each react on their own.
 
@@ -63,7 +63,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 
 ## VR
 - Unity OpenXR and XR Interaction Toolkit. No Meta SDK, so it also works on other PC VR headsets and keeps licensing simple.
-- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks.
+- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks. Left click fires, R reloads, E drops or takes the gun.
 - Target 90 fps on an RTX 4060, about 11 ms per frame, with 60 ducks on screen.
 - Wing flapping happens in a small shader, not with skeletons. It is fast, and Blender models need no rigging.
 - Ducks, feathers and tracers are pooled and reused.

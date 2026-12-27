@@ -12,5 +12,9 @@ namespace CouchDuck.Core.Weapons
         /// <summary>Every round for the wave, including the ones already in the magazine.</summary>
         public int ammoPerWave;
         public float shotsPerSecond;
+        /// <summary>How far the muzzle jumps. Only for show, it never moves the aim.</summary>
+        public float kickDegrees;
+        /// <summary>Controller vibration per shot, from 0 to 1.</summary>
+        public float vibration;
     }
 }

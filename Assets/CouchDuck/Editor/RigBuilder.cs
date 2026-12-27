@@ -12,14 +12,14 @@ namespace CouchDuck.Editor
         {
             var root = new GameObject("VR rig");
             root.SetActive(false);
-            var space = Child("Tracking space", root.transform);
+            var space = BuildParts.Child("Tracking space", root.transform);
             space.position = eye.position;
 
-            var head = Child("Head", space);
+            var head = BuildParts.Child("Head", space);
             AddCamera(head.gameObject);
             Track(head, "<XRHMD>/centerEyePosition", "<XRHMD>/centerEyeRotation", "<XRHMD>/trackingState");
-            Hand("Left hand", space, "<XRController>{LeftHand}");
-            Hand("Right hand", space, "<XRController>{RightHand}");
+            VrHand("Left hand", space, "LeftHand");
+            VrHand("Right hand", space, "RightHand");
 
             root.AddComponent<VrRig>().Configure(space, head, eye);
             return root;
@@ -31,29 +31,32 @@ namespace CouchDuck.Editor
             root.SetActive(false);
             root.transform.SetPositionAndRotation(eye.position, eye.rotation);
 
-            var camera = AddCamera(Child("View", root.transform).gameObject);
+            var camera = AddCamera(BuildParts.Child("View", root.transform).gameObject);
             camera.fieldOfView = 70f;
-            var hand = Child("Hand", root.transform);
-            hand.localPosition = new Vector3(0.25f, -0.25f, 0.5f);
-            HandShape(hand);
+            var hand = MakeHand(BuildParts.Child("Hand", root.transform, new Vector3(0.25f, -0.25f, 0.5f)), true);
 
             root.AddComponent<MouseRig>().Configure(camera, hand);
             return root;
         }
 
-        static void Hand(string name, Transform space, string device)
+        static void VrHand(string name, Transform space, string side)
         {
-            var hand = Child(name, space);
+            var device = $"<XRController>{{{side}}}";
+            var hand = BuildParts.Child(name, space);
             // Held at the grip, but turned like a pistol: the grip's own rotation points up along the handle.
             Track(hand, device + "/devicePosition", device + "/pointerRotation", device + "/trackingState");
-            HandShape(hand);
+            hand.gameObject.AddComponent<VrHandInput>().Configure(MakeHand(hand, false), side);
         }
 
-        static void HandShape(Transform hand)
+        static Hand MakeHand(Transform root, bool reachesEverything)
         {
+            var shape = BuildParts.Child("Empty hand", root);
             var paint = BuildParts.Paint("Hand", new Color(0.85f, 0.85f, 0.87f));
-            BuildParts.Box("Grip", hand, Vector3.zero, new Vector3(0.05f, 0.05f, 0.13f), paint);
-            BuildParts.Box("Pointer", hand, new Vector3(0f, 0.01f, 0.1f), new Vector3(0.015f, 0.015f, 0.08f), paint);
+            BuildParts.Box("Grip", shape, Vector3.zero, new Vector3(0.05f, 0.05f, 0.13f), paint);
+            BuildParts.Box("Pointer", shape, new Vector3(0f, 0.01f, 0.1f), new Vector3(0.015f, 0.015f, 0.08f), paint);
+            var hand = root.gameObject.AddComponent<Hand>();
+            hand.Configure(shape.gameObject, reachesEverything);
+            return hand;
         }
 
         static Camera AddCamera(GameObject target)
@@ -72,13 +75,6 @@ namespace CouchDuck.Editor
             driver.positionInput = new InputActionProperty(new InputAction("Position", InputActionType.Value, position));
             driver.rotationInput = new InputActionProperty(new InputAction("Rotation", InputActionType.Value, rotation));
             driver.trackingStateInput = new InputActionProperty(new InputAction("State", InputActionType.Value, state));
-        }
-
-        static Transform Child(string name, Transform parent)
-        {
-            var child = new GameObject(name).transform;
-            child.SetParent(parent, false);
-            return child;
         }
     }
 }

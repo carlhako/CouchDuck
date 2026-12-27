@@ -104,6 +104,19 @@ namespace CouchDuck.Tests
             AssertAmmo(3, 2);
         }
 
+        [Test]
+        public void Putting_a_gun_away_refills_it_only_between_waves()
+        {
+            FireWhenReady();
+            hunt.PutAway(gun.Id);
+            AssertAmmo(3, 2);
+
+            hunt.StartWave(TestContent.Wave("plain", 1, 1), 1);
+            FireWhenReady();
+            hunt.PutAway(gun.Id);
+            AssertAmmo(2, 2);
+        }
+
         void AssertAmmo(int loaded, int reserve) =>
             Assert.That((gun.Loaded, gun.Reserve), Is.EqualTo((loaded, reserve)));
     }

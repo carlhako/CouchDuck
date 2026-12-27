@@ -43,7 +43,12 @@ namespace CouchDuck.Tests
                 new Core.Ducks.DuckDef { id = "plain", health = 1 },
                 new Core.Ducks.DuckDef { id = "tough", health = 3 },
             },
-            new[] { new Core.Waves.LevelDef { id = "one", waves = new[] { Wave("plain", 3, 2) } } });
+            new[] { new Core.Waves.LevelDef { id = "one", waves = new[] { Wave("plain", 3, 2) } } },
+            new Core.Content.ControlsDef
+            {
+                grabReach = 0.2f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, shotRange = 100f,
+                reloadDipDegrees = -40f, reloadRaiseDegrees = 0f, reloadFlickSeconds = 0.3f,
+            });
 
         public static Core.Waves.WaveDef Wave(string duck, int count, int passMark) =>
             new Core.Waves.WaveDef { duck = duck, count = count, passMark = passMark, secondsBetweenDucks = 1f };

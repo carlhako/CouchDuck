@@ -23,6 +23,8 @@ namespace CouchDuck.Core.Content
                 Need(w.magazine > 0, $"weapon {w.id}: magazine must be above 0");
                 Need(w.ammoPerWave >= w.magazine, $"weapon {w.id}: ammoPerWave must fill at least one magazine");
                 Need(w.shotsPerSecond > 0, $"weapon {w.id}: shotsPerSecond must be above 0");
+                Need(w.kickDegrees >= 0, $"weapon {w.id}: kickDegrees must not be negative");
+                Need(IsShare(w.vibration), $"weapon {w.id}: vibration must be from 0 to 1");
             }
 
             foreach (var d in content.Ducks) Need(d.health > 0, $"duck {d.id}: health must be above 0");
@@ -34,6 +36,7 @@ namespace CouchDuck.Core.Content
                 for (var i = 0; i < waves.Length; i++) CheckWave(content, waves[i], $"level {level.id} wave {i + 1}", Need);
             }
 
+            CheckControls(content.Controls, Need);
             return problems;
         }
 
@@ -46,6 +49,21 @@ namespace CouchDuck.Core.Content
             need(!all.Any(string.IsNullOrWhiteSpace), $"{file}: an entry has no id");
             foreach (var twice in all.GroupBy(id => id).Where(g => g.Count() > 1))
                 need(false, $"{file}: '{twice.Key}' is listed twice");
+        }
+
+        static bool IsShare(float value) => value >= 0 && value <= 1;
+
+        static void CheckControls(ControlsDef c, Check need)
+        {
+            need(c.grabReach > 0, "controls: grabReach must be above 0");
+            need(c.returnSeconds > 0, "controls: returnSeconds must be above 0");
+            need(c.aimHelpRadius > 0, "controls: aimHelpRadius must be above 0");
+            need(c.shotRange > 0, "controls: shotRange must be above 0");
+            need(c.reloadDipDegrees > -90 && c.reloadDipDegrees < c.reloadRaiseDegrees && c.reloadRaiseDegrees < 90,
+                "controls: reloadDipDegrees must be below reloadRaiseDegrees, both between -90 and 90");
+            need(c.reloadFlickSeconds > 0, "controls: reloadFlickSeconds must be above 0");
+            need(IsShare(c.clickVibration), "controls: clickVibration must be from 0 to 1");
+            need(IsShare(c.reloadVibration), "controls: reloadVibration must be from 0 to 1");
         }
 
         static void CheckWave(GameContent content, WaveDef wave, string name, Check need)

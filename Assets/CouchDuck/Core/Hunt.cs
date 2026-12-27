@@ -62,6 +62,12 @@ namespace CouchDuck.Core
             return true;
         }
 
+        /// <summary>The gun went back to its slot. Between waves that refills it, so there is always something to play with.</summary>
+        public void PutAway(int weaponId)
+        {
+            if (!InWave) weapons[weaponId].Refill();
+        }
+
         /// <summary>One bullet or pellet reached a duck. False if that duck is already dead or gone.</summary>
         public bool HitDuck(PlayerId player, int weaponId, int duckId)
         {

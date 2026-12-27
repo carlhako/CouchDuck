@@ -19,13 +19,14 @@ namespace CouchDuck.Tests
         [Test]
         public void The_real_content_has_no_problems()
         {
-            var content = ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"));
+            var content = ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"), Json("controls"));
             Assert.That(ContentRules.Problems(content), Is.Empty);
         }
 
         // Unity's JSON reader skips names it does not know, so a typo would otherwise go unnoticed.
         [TestCase("weapons", typeof(WeaponDef))]
         [TestCase("ducks", typeof(DuckDef))]
+        [TestCase("controls", typeof(ControlsDef))]
         [TestCase("levels", typeof(LevelDef), typeof(WaveDef))]
         public void Every_name_in_the_json_is_spelled_right(string file, params Type[] types)
         {
@@ -61,7 +62,7 @@ namespace CouchDuck.Tests
         {
             var good = TestContent.Make();
             var levels = new[] { new LevelDef { id = "bad", waves = new[] { wave } } };
-            var content = new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), levels);
+            var content = new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), levels, good.Controls);
             Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { $"level bad wave 1: {expected}" }));
         }
     }

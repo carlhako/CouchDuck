@@ -55,7 +55,7 @@ left armrest, right armrest, side table. Each pistol takes one slot.
 | Sniper rifle | 4,500 | 5 | 5 | 15 | Two hands, working scope, passes through ducks in a line |
 
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
-- **Letting go** returns the gun to its slot, so nothing is ever lost on the floor.
+- **Letting go** returns the gun to its slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
 - **Aim help:** shots are instant and slightly wider than a real bullet. Strength is a setting.
 - **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The view itself never shakes.
 

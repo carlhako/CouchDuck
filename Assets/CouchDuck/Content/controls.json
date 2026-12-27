@@ -1,0 +1,11 @@
+{
+  "grabReach": 0.2,
+  "returnSeconds": 0.25,
+  "aimHelpRadius": 0.2,
+  "shotRange": 150,
+  "reloadDipDegrees": -35,
+  "reloadRaiseDegrees": 0,
+  "reloadFlickSeconds": 0.3,
+  "clickVibration": 0.2,
+  "reloadVibration": 0.5
+}
