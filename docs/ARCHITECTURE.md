@@ -27,9 +27,9 @@ docs/                     design, architecture, roadmap
 tools/                    check, rebuild, shot, play, balance scripts
 art/                      Blender Python scripts, one per model, and sounds.py for the sounds
 Assets/CouchDuck/
-  Content/                weapons.json ducks.json levels.json scoring.json controls.json (later upgrades.json)
+  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json (later upgrades.json)
   Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Economy/ Save/ Content/
-  Game/                   Ducks/ Weapons/ Couch/ Shop/ World/ Effects/ Audio/ Save/ Rig/ Boot/
+  Game/                   Ducks/ Weapons/ Tv/ Couch/ World/ Effects/ Audio/ Save/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
   Models/ Audio/ Shaders/
   Materials/ Scenes/      written by the builders, never by hand
@@ -47,12 +47,18 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points and combo.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged`. Later: `DuckLanded ItemBought`
+Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
 `LevelScore` counts the points of one attempt. Only a passed level moves them into `Progress`, which is what gets saved.
-Until the lobby exists (M2), `LevelStarter` starts the first level you have not passed when you pull the trigger at an empty sky.
+
+## The TV
+`Tv` picks the page and starts levels. `TvPages` (levels, shop, results) and `TvScoreboard` (during a level) write a `TvPage`,
+which is only text and buttons, so tests can read it. `TvScreen` draws it with UI Toolkit on a texture. The looks are in `Tv.tss`.
+Guns press buttons through `ShotPanel`: anything with one can be aimed at and shot, even with an empty gun.
+
+Every item in `shop.json` is a gun in the scene, switched off until you own it.
 
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.

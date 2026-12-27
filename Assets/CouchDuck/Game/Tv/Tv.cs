@@ -1,0 +1,59 @@
+using CouchDuck.Core;
+using CouchDuck.Game.Boot;
+using UnityEngine;
+
+namespace CouchDuck.Game.Tv
+{
+    /// <summary>The TV in front of the couch. Picks the page to show and starts the level you shoot.</summary>
+    public sealed class Tv : MonoBehaviour
+    {
+        const float LockAfterLevel = 1.5f;
+
+        [SerializeField] HuntRunner runner;
+        [SerializeField] TvScreen screen;
+        [SerializeField] AudioSource speaker;
+        [SerializeField] AudioClip select;
+        [SerializeField] AudioClip denied;
+        [SerializeField] AudioClip buy;
+
+        readonly System.Random seeds = new System.Random();
+        TvScoreboard scoreboard;
+        TvPages pages;
+
+        public AudioClip[] Clips => new[] { select, denied, buy };
+
+        public void Configure(HuntRunner huntRunner, TvScreen tvScreen, AudioSource source, AudioClip selectClip, AudioClip deniedClip, AudioClip buyClip)
+        {
+            runner = huntRunner;
+            screen = tvScreen;
+            speaker = source;
+            select = selectClip;
+            denied = deniedClip;
+            buy = buyClip;
+        }
+
+        // Everything here listens to the Hunt or to a part of this TV, so it all goes away together with the scene.
+        void Start()
+        {
+            var hunt = runner.Hunt;
+            scoreboard = new TvScoreboard(hunt.Events, runner.Content);
+            scoreboard.Changed += () => screen.Show(scoreboard.Page());
+            pages = new TvPages(hunt, runner.Content)
+            {
+                Play = level => hunt.StartLevel(runner.Content.Level(level), seeds.Next()),
+                OpenLevels = () => screen.Show(pages.Levels()),
+                OpenShop = () => screen.Show(pages.Shop()),
+            };
+
+            hunt.Events.Subscribe<LevelEnded>(ended =>
+                screen.Show(pages.Result(ended, scoreboard.LastWave, scoreboard.WaveNumber), LockAfterLevel));
+            hunt.Events.Subscribe<ItemBought>(_ =>
+            {
+                speaker.PlayOneShot(buy);
+                screen.Show(pages.Shop());
+            });
+            screen.Pressed += works => speaker.PlayOneShot(works ? select : denied);
+            screen.Show(pages.Levels());
+        }
+    }
+}

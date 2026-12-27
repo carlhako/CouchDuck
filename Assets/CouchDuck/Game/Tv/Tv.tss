@@ -1,0 +1,45 @@
+@import url("unity-theme://default");
+
+/* The looks of the TV. The screen is 1024 by 640. Nothing smaller than 30, so it reads well in the headset. */
+.screen {
+    flex-grow: 1;
+    padding: 28px 40px;
+    background-color: rgb(18, 34, 38);
+    color: rgb(235, 240, 220);
+    justify-content: space-between;
+}
+
+.top { flex-direction: row; justify-content: space-between; }
+.title { font-size: 48px; -unity-font-style: bold; }
+.corner { font-size: 48px; color: rgb(255, 200, 80); }
+
+.middle { flex-grow: 1; align-items: center; justify-content: center; }
+.headline { font-size: 130px; -unity-font-style: bold; }
+.huge { font-size: 260px; -unity-font-style: bold; margin: -40px 0; }
+.detail { font-size: 54px; -unity-text-align: upper-center; color: rgb(190, 205, 190); }
+
+.choices { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.links { flex-direction: row; justify-content: center; }
+
+.choice, .link {
+    margin: 8px;
+    padding: 10px 14px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    border-width: 5px;
+    border-color: rgb(70, 110, 112);
+    background-color: rgb(34, 62, 66);
+}
+
+.choice { width: 298px; height: 126px; padding: 6px; }
+.link { min-width: 170px; height: 84px; padding: 0 22px; }
+.label { font-size: 38px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; }
+.link .label { white-space: nowrap; }
+.note { font-size: 32px; color: rgb(255, 200, 80); }
+
+.off { background-color: rgb(24, 40, 43); border-color: rgb(40, 58, 60); color: rgb(125, 140, 135); }
+.off .note { color: rgb(125, 140, 135); }
+
+.aimed { border-color: rgb(255, 150, 50); background-color: rgb(58, 92, 94); }
+.off.aimed { border-color: rgb(120, 90, 60); background-color: rgb(24, 40, 43); }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core.Ducks;
+using CouchDuck.Core.Economy;
 using CouchDuck.Core.Waves;
 
 namespace CouchDuck.Core.Content
@@ -17,6 +18,7 @@ namespace CouchDuck.Core.Content
             CheckIds("weapons", content.Weapons.Select(w => w.id), Need);
             CheckIds("ducks", content.Ducks.Select(d => d.id), Need);
             CheckIds("levels", content.Levels.Select(l => l.id), Need);
+            CheckIds("shop", content.Shop.Select(i => i.id), Need);
 
             foreach (var w in content.Weapons)
             {
@@ -37,6 +39,7 @@ namespace CouchDuck.Core.Content
 
             foreach (var level in content.Levels)
             {
+                Need(!string.IsNullOrWhiteSpace(level.name), $"level {level.id}: has no name");
                 Need(level.restSeconds >= 0, $"level {level.id}: restSeconds must not be negative");
                 var waves = level.waves ?? new WaveDef[0];
                 Need(waves.Length > 0, $"level {level.id}: has no waves");
@@ -48,6 +51,7 @@ namespace CouchDuck.Core.Content
             Need(scoring.comboMax >= 1, "scoring: comboMax must be at least 1");
             Need(scoring.perfectBonus >= 0, "scoring: perfectBonus must not be negative");
 
+            CheckShop(content, Need);
             CheckControls(content.Controls, Need);
             return problems;
         }
@@ -61,6 +65,22 @@ namespace CouchDuck.Core.Content
             need(!all.Any(string.IsNullOrWhiteSpace), $"{file}: an entry has no id");
             foreach (var twice in all.GroupBy(id => id).Where(g => g.Count() > 1))
                 need(false, $"{file}: '{twice.Key}' is listed twice");
+        }
+
+        static void CheckShop(GameContent content, Check need)
+        {
+            need(content.Shop.Any(i => i.price == 0), "shop: nothing is free, so a new player has no gun");
+            foreach (var item in content.Shop)
+            {
+                need(!string.IsNullOrWhiteSpace(item.name), $"shop {item.id}: has no name");
+                need(item.price >= 0, $"shop {item.id}: price must not be negative");
+                need(content.Weapons.Any(w => w.id == item.weapon), $"shop {item.id}: there is no weapon called '{item.weapon}'");
+                need(ItemDef.Slots.Contains(item.slot), $"shop {item.id}: there is no slot called '{item.slot}'");
+            }
+
+            // Until M3 lets you choose what to load up, everything you own is on the couch at once.
+            foreach (var slot in content.Shop.GroupBy(i => i.slot).Where(g => g.Count() > 1))
+                need(false, $"shop: '{slot.Key}' is used twice");
         }
 
         static bool IsShare(float value) => value >= 0 && value <= 1;
@@ -112,8 +132,8 @@ namespace CouchDuck.Core.Content
             need(duck != null, $"{name}: there is no duck called '{wave.duck}'");
             if (duck == null || duck.health <= 0) return;
 
-            // With every gun in the game on the couch. Whether a cheaper loadout is enough is a balance question.
-            var killable = content.Weapons.Where(w => w.damage > 0)
+            // With everything in the shop on the couch. Whether a cheaper loadout is enough is a balance question.
+            var killable = content.Shop.SelectMany(i => content.Weapons.Where(w => w.id == i.weapon && w.damage > 0))
                 .Sum(w => w.ammoPerWave / ((duck.health + w.damage - 1) / w.damage));
             need(killable >= wave.passMark, $"{name}: too little ammo to reach the pass mark");
         }

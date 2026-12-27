@@ -155,12 +155,30 @@ def wave_fail(rng):
     return tune([(311, 0.22), (277, 0.22), (233, 0.55)])
 
 
+def tv_select(rng):
+    return tune([(523, 0.05), (784, 0.09)])
+
+
+def tv_denied(rng):
+    return tune([(139, 0.11), (131, 0.2)])
+
+
+def tv_buy(rng):
+    """An old cash register."""
+    track = silence(0.8)
+    add(track, clack(rng, 700))
+    add(track, clack(rng, 900), at=0.07)
+    for ratio, gain in ((1, 0.5), (1.5, 0.35), (2.76, 0.2)):
+        add(track, tone(0.65, 0.18, 1568 * ratio), at=0.14, gain=gain)
+    return track
+
+
 # Loudest point of each sound, from 0 to 1. This is where to balance them against each other.
 SOUNDS = {
     pistol_fire: 0.9, pistol_dry: 0.35, pistol_reload: 0.5, pistol_empty: 0.45,
     mallard_quack: 0.6, duck_pop: 0.85,
     wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35, level_pass: 0.4,
-    combo_bell: 0.3,
+    combo_bell: 0.3, tv_select: 0.3, tv_denied: 0.3, tv_buy: 0.45,
 }
 
 

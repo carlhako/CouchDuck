@@ -15,20 +15,24 @@ namespace CouchDuck.Core.Content
         public IReadOnlyList<DuckDef> Ducks { get; }
         public IReadOnlyList<LevelDef> Levels { get; }
         public ScoringDef Scoring { get; }
+        public IReadOnlyList<ItemDef> Shop { get; }
         public ControlsDef Controls { get; }
 
-        public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels, ScoringDef scoring, ControlsDef controls)
+        public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels, ScoringDef scoring, ItemDef[] shop,
+            ControlsDef controls)
         {
             Weapons = weapons ?? Array.Empty<WeaponDef>();
             Ducks = ducks ?? Array.Empty<DuckDef>();
             Levels = levels ?? Array.Empty<LevelDef>();
             Scoring = scoring ?? new ScoringDef();
+            Shop = shop ?? Array.Empty<ItemDef>();
             Controls = controls ?? new ControlsDef();
         }
 
         public WeaponDef Weapon(string id) => Find(Weapons, w => w.id, id, "weapon");
         public DuckDef Duck(string id) => Find(Ducks, d => d.id, id, "duck");
         public LevelDef Level(string id) => Find(Levels, l => l.id, id, "level");
+        public ItemDef Item(string id) => Find(Shop, i => i.id, id, "shop item");
 
         static T Find<T>(IEnumerable<T> all, Func<T, string> idOf, string id, string kind) where T : class =>
             all.FirstOrDefault(item => idOf(item) == id) ?? throw new KeyNotFoundException($"There is no {kind} called '{id}'");

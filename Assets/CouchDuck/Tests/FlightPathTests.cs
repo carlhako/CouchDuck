@@ -1,9 +1,7 @@
 using System;
-using System.IO;
 using System.Linq;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Editor;
-using CouchDuck.Game.Boot;
 using CouchDuck.Game.Ducks;
 using NUnit.Framework;
 using UnityEngine;
@@ -12,10 +10,8 @@ namespace CouchDuck.Tests
 {
     public class FlightPathTests
     {
-        static string Json(string file) => File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");
-
         static readonly FlightDef[] RealFlights =
-            ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("controls")).Ducks.Select(d => d.flight).ToArray();
+            TestContent.Real().Ducks.Select(d => d.flight).ToArray();
 
         /// <summary>Runs the check at many points along many flights of every real duck.</summary>
         static void Everywhere(Action<Vector3> check)

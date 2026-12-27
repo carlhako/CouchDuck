@@ -38,6 +38,7 @@ namespace CouchDuck.Editor
             var runner = BuildRunner(boot.gameObject);
             BuildWeapons(runner, vr, mouse);
             DuckBuilder.Build(runner);
+            TvBuilder.Build(runner);
 
             BuildParts.EnsureFolder("Assets/CouchDuck/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -49,8 +50,7 @@ namespace CouchDuck.Editor
         {
             TextAsset Json(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/CouchDuck/Content/{file}.json");
             var runner = owner.AddComponent<HuntRunner>();
-            runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("controls"));
-            owner.AddComponent<LevelStarter>().Configure(runner);
+            runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"));
 
             var speaker = owner.AddComponent<AudioSource>();
             speaker.playOnAwake = false;
@@ -68,10 +68,19 @@ namespace CouchDuck.Editor
         static void BuildWeapons(HuntRunner runner, params GameObject[] rigs)
         {
             var armoury = new GameObject("Weapons").AddComponent<Armoury>();
-            var slot = BuildParts.Child("Right armrest slot", armoury.transform, new Vector3(ArmrestX, 0.72f, 0.2f));
-            var guns = new[] { GunBuilder.BuildPistol(runner, slot) };
+            var guns = runner.ReadContent().Shop.Select(item => GunBuilder.Build(runner, item, Slot(item.slot, armoury.transform))).ToArray();
             var hands = rigs.SelectMany(rig => rig.GetComponentsInChildren<Hand>(true)).ToArray();
             armoury.Configure(runner, hands, guns);
+        }
+
+        static Transform Slot(string name, Transform parent)
+        {
+            switch (name)
+            {
+                case "right armrest": return BuildParts.Child("Right armrest slot", parent, new Vector3(ArmrestX, 0.72f, 0.2f));
+                case "left armrest": return BuildParts.Child("Left armrest slot", parent, new Vector3(-ArmrestX, 0.72f, 0.2f));
+                default: throw new System.ArgumentException($"SceneBuilder has no place for the slot '{name}' yet");
+            }
         }
 
         static void BuildWorld()
@@ -109,7 +118,8 @@ namespace CouchDuck.Editor
             BuildParts.Box("Back", couch, new Vector3(0f, 0.5f, -0.4f), new Vector3(CouchWidth, 1f, 0.2f), frame);
             BuildParts.Box("Left armrest", couch, new Vector3(-ArmrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
             BuildParts.Box("Right armrest", couch, new Vector3(ArmrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
-            BuildParts.Box("Gun stand", couch, new Vector3(ArmrestX, 0.625f, 0.19f), new Vector3(0.06f, 0.05f, 0.08f), cushion);
+            BuildParts.Box("Right gun stand", couch, new Vector3(ArmrestX, 0.625f, 0.19f), new Vector3(0.06f, 0.05f, 0.08f), cushion);
+            BuildParts.Box("Left gun stand", couch, new Vector3(-ArmrestX, 0.625f, 0.19f), new Vector3(0.06f, 0.05f, 0.08f), cushion);
         }
     }
 }

@@ -1,3 +1,4 @@
+using CouchDuck.Core.Economy;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Weapons;
 using UnityEngine;
@@ -8,9 +9,20 @@ namespace CouchDuck.Editor
     /// <summary>Builds guns out of grey boxes until the real models arrive in M4. The origin is the grip, barrel along +Z.</summary>
     static class GunBuilder
     {
-        public static Gun BuildPistol(HuntRunner runner, Transform slot)
+        /// <summary>One gun per shop item. Starts switched off, the Armoury puts out the ones you own.</summary>
+        public static Gun Build(HuntRunner runner, ItemDef item, Transform slot)
         {
-            var root = BuildParts.Child("Pistol", slot);
+            switch (item.weapon)
+            {
+                case "pistol": return BuildPistol(runner, item, slot);
+                default: throw new System.ArgumentException($"GunBuilder cannot build a '{item.weapon}' yet");
+            }
+        }
+
+        static Gun BuildPistol(HuntRunner runner, ItemDef item, Transform slot)
+        {
+            var root = BuildParts.Child(item.name, slot);
+            root.gameObject.SetActive(false);
             var steel = BuildParts.Paint("Gun steel", new Color(0.3f, 0.31f, 0.33f));
             var grip = BuildParts.Paint("Gun grip", new Color(0.17f, 0.17f, 0.18f));
             var sight = BuildParts.Glow("Gun sight", new Color(1f, 0.55f, 0.15f));
@@ -31,10 +43,10 @@ namespace CouchDuck.Editor
             // Not part of the kicking model, so a shot always starts from where the player is aiming.
             var muzzle = BuildParts.Child("Muzzle", root, new Vector3(0f, 0.069f, 0.15f));
             var gun = root.gameObject.AddComponent<Gun>();
-            gun.Configure(runner, "pistol", slot, muzzle);
+            gun.Configure(runner, item.id, slot, muzzle);
             root.gameObject.AddComponent<GunFeedback>().Configure(gun, model, slide, BuildFlash(muzzle));
             root.gameObject.AddComponent<Tracer>().Configure(gun, BuildTracer(root));
-            AddSounds(root.gameObject, gun, "pistol");
+            AddSounds(root.gameObject, gun, item.weapon);
             return gun;
         }
 

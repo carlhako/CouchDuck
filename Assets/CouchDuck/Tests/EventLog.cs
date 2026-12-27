@@ -31,12 +31,21 @@ namespace CouchDuck.Tests
             Record<LevelStarted>();
             Record<LevelEnded>();
             Record<PointsChanged>();
+            Record<ItemBought>();
         }
     }
 
     /// <summary>Small made-up content, so tuning the real JSON never breaks a rule test.</summary>
     static class TestContent
     {
+        /// <summary>What the game really ships with.</summary>
+        public static Core.Content.GameContent Real()
+        {
+            string Json(string file) => System.IO.File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");
+            return Game.Boot.ContentReader.Read(
+                Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"));
+        }
+
         public static Core.Content.GameContent Make() => new Core.Content.GameContent(
             new[]
             {
@@ -48,8 +57,18 @@ namespace CouchDuck.Tests
                 new Core.Ducks.DuckDef { id = "plain", health = 1, points = 10, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "tough", health = 3, points = 30, flight = Flight() },
             },
-            new[] { new Core.Waves.LevelDef { id = "one", waves = new[] { Wave("plain", 3, 2) } } },
+            new[]
+            {
+                new Core.Waves.LevelDef { id = "one", name = "One", waves = new[] { Wave("plain", 3, 2) } },
+                new Core.Waves.LevelDef { id = "two", name = "Two", waves = new[] { Wave("plain", 3, 2) } },
+                new Core.Waves.LevelDef { id = "three", name = "Three", waves = new[] { Wave("plain", 3, 2) } },
+            },
             new Core.Economy.ScoringDef { comboSeconds = 2f, comboMax = 3, perfectBonus = 50 },
+            new[]
+            {
+                new Core.Economy.ItemDef { id = "gun", name = "Gun", weapon = "gun", slot = "left armrest" },
+                new Core.Economy.ItemDef { id = "cannon", name = "Cannon", weapon = "cannon", slot = "right armrest", price = 100 },
+            },
             new Core.Content.ControlsDef
             {
                 grabReach = 0.2f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, shotRange = 100f,

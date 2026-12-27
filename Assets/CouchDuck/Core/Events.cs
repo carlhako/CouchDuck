@@ -105,6 +105,13 @@ namespace CouchDuck.Core
         public LevelEnded(string level, bool passed, int points) => (Level, Passed, Points) = (level, passed, points);
     }
 
+    /// <summary>Paid for and owned from now on. A PointsChanged follows.</summary>
+    public readonly struct ItemBought
+    {
+        public readonly string Item;
+        public ItemBought(string item) => Item = item;
+    }
+
     /// <summary>The bank changed. Total is what there is to spend now.</summary>
     public readonly struct PointsChanged
     {

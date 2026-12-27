@@ -1,10 +1,11 @@
+using CouchDuck.Core;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Rig;
 using UnityEngine;
 
 namespace CouchDuck.Game.Weapons
 {
-    /// <summary>Decides which hand holds which gun. A hand holds one gun, and a gun is held by one hand.</summary>
+    /// <summary>Puts the guns you own on the couch and decides which hand holds which. A hand holds one gun, and a gun is held by one hand.</summary>
     public sealed class Armoury : MonoBehaviour
     {
         [SerializeField] HuntRunner runner;
@@ -19,6 +20,22 @@ namespace CouchDuck.Game.Weapons
             runner = huntRunner;
             hands = allHands;
             guns = allGuns;
+        }
+
+        void Start()
+        {
+            PutOut();
+            runner.Hunt.Events.Subscribe<ItemBought>(OnBought);
+        }
+
+        void OnDestroy() => runner.Hunt?.Events.Unsubscribe<ItemBought>(OnBought);
+
+        void OnBought(ItemBought _) => PutOut();
+
+        // A gun joins the Hunt when it is switched on, so ammo you do not have is never counted.
+        void PutOut()
+        {
+            foreach (var gun in guns) gun.gameObject.SetActive(runner.Hunt.Owns(gun.Item));
         }
 
         void Update()
@@ -49,7 +66,7 @@ namespace CouchDuck.Game.Weapons
             foreach (var gun in guns)
             {
                 var distance = Vector3.Distance(gun.transform.position, hand.transform.position);
-                if (gun.Holder != null || distance > reach) continue;
+                if (!gun.isActiveAndEnabled || gun.Holder != null || distance > reach) continue;
                 nearest = gun;
                 reach = distance;
             }

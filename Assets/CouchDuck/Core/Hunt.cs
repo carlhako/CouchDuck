@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Save;
 using CouchDuck.Core.Waves;
@@ -35,6 +36,26 @@ namespace CouchDuck.Core
             var weapon = new Weapon(weapons.Count, content.Weapon(type));
             weapons.Add(weapon);
             return weapon;
+        }
+
+        public bool Owns(string item) => content.Item(item).price == 0 || Progress.HasBought(item);
+
+        /// <summary>False if it is already yours, too expensive, or a level is going on.</summary>
+        public bool Buy(string item)
+        {
+            var price = content.Item(item).price;
+            if (InLevel || Owns(item) || Progress.Points < price) return false;
+            Progress.Buy(item, price);
+            Events.Publish(new ItemBought(item));
+            Events.Publish(new PointsChanged(Progress.Points));
+            return true;
+        }
+
+        /// <summary>The first level is always open. Passing a level opens the next.</summary>
+        public bool IsOpen(string level)
+        {
+            var index = content.Levels.ToList().FindIndex(l => l.id == level);
+            return index == 0 || Progress.HasPassed(level) || (index > 0 && Progress.HasPassed(content.Levels[index - 1].id));
         }
 
         /// <summary>Plays the waves in order. A missed pass mark ends the level, and trying again means starting it again.</summary>

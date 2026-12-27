@@ -11,5 +11,6 @@ namespace CouchDuck.Core.Save
         public int version = CurrentVersion;
         public int points;
         public string[] passedLevels = Array.Empty<string>();
+        public string[] ownedItems = Array.Empty<string>();
     }
 }

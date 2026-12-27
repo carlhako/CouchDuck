@@ -1,0 +1,72 @@
+using System;
+using CouchDuck.Core;
+using CouchDuck.Core.Content;
+
+namespace CouchDuck.Game.Tv
+{
+    /// <summary>Follows the level and writes the page you see while shooting. Lives exactly as long as its Hunt.</summary>
+    public sealed class TvScoreboard
+    {
+        readonly GameContent content;
+        string level = "";
+        WaveStarted wave;
+        int killed;
+        int points;
+        bool resting;
+
+        public int WaveNumber => wave.Wave;
+        public WaveEnded LastWave { get; private set; }
+        public event Action Changed;
+
+        public TvScoreboard(EventBus events, GameContent content)
+        {
+            this.content = content;
+            events.Subscribe<LevelStarted>(OnLevel);
+            events.Subscribe<WaveStarted>(OnWave);
+            events.Subscribe<DuckKilled>(OnKill);
+            events.Subscribe<WaveEnded>(OnWaveEnded);
+        }
+
+        public TvPage Page()
+        {
+            var page = new TvPage { Title = content.Level(level).name, Corner = $"Wave {wave.Wave} of {wave.WaveCount}" };
+            var total = $"{points:N0} points";
+            if (resting)
+            {
+                page.Headline = $"Wave {wave.Wave} passed";
+                page.Detail = (LastWave.PerfectBonus > 0 ? $"Perfect! +{LastWave.PerfectBonus:N0}" : $"{LastWave.Killed} of {LastWave.DuckCount} ducks")
+                    + $"\n{total}, get ready for wave {wave.Wave + 1}";
+                return page;
+            }
+
+            var missing = wave.PassMark - killed;
+            page.Headline = $"{killed} / {wave.PassMark}";
+            page.HugeHeadline = true;
+            page.Detail = (missing > 0 ? $"{missing} more to pass" : "Passed! Keep going") + $"\n{total}";
+            return page;
+        }
+
+        void OnLevel(LevelStarted started) => (level, points) = (started.Level, 0);
+
+        void OnWave(WaveStarted started)
+        {
+            (wave, killed, resting) = (started, 0, false);
+            Changed?.Invoke();
+        }
+
+        void OnKill(DuckKilled kill)
+        {
+            killed++;
+            points += kill.Points;
+            Changed?.Invoke();
+        }
+
+        void OnWaveEnded(WaveEnded ended)
+        {
+            LastWave = ended;
+            points += ended.PerfectBonus;
+            resting = true;
+            Changed?.Invoke();
+        }
+    }
+}

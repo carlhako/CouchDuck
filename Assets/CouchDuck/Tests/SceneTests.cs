@@ -4,6 +4,7 @@ using CouchDuck.Editor;
 using CouchDuck.Game.Audio;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Ducks;
+using CouchDuck.Game.Tv;
 using CouchDuck.Game.Weapons;
 using NUnit.Framework;
 using UnityEditor;
@@ -47,14 +48,28 @@ namespace CouchDuck.Tests
         });
 
         [Test]
-        public void The_pistol_waits_in_its_slot_within_reach() => WithScene(scene =>
+        public void Every_gun_in_the_shop_waits_in_its_slot_within_reach() => WithScene(scene =>
         {
-            var armoury = Find<Armoury>(scene);
-            var pistol = armoury.Guns.Single();
-            Assert.That(pistol.Runner, Is.EqualTo(Find<HuntRunner>(scene)));
-            Assert.That(pistol.transform.parent, Is.EqualTo(pistol.Slot));
-            Assert.That(pistol.transform.localPosition, Is.EqualTo(Vector3.zero));
-            Assert.That(Vector3.Distance(pistol.transform.position, SceneBuilder.EyePoint), Is.LessThan(0.75f));
+            var guns = Find<Armoury>(scene).Guns;
+            Assert.That(guns.Select(g => g.Item), Is.EqualTo(TestContent.Real().Shop.Select(i => i.id)));
+            foreach (var gun in guns)
+            {
+                Assert.That(gun.gameObject.activeSelf, Is.False, gun.Item);
+                Assert.That(gun.Runner, Is.EqualTo(Find<HuntRunner>(scene)));
+                Assert.That(gun.transform.parent, Is.EqualTo(gun.Slot));
+                Assert.That(gun.transform.localPosition, Is.EqualTo(Vector3.zero));
+                Assert.That(Vector3.Distance(gun.transform.position, SceneBuilder.EyePoint), Is.LessThan(0.75f));
+            }
+        });
+
+        // Ducks can fly level with your eyes, so everything of the TV has to stay below that.
+        [Test]
+        public void The_tv_never_hides_a_duck() => WithScene(scene =>
+        {
+            var tv = Find<Tv>(scene);
+            Assert.That(tv.Clips, Has.All.Not.Null);
+            foreach (var part in tv.GetComponentsInChildren<Renderer>())
+                Assert.That(part.bounds.max.y, Is.LessThan(SceneBuilder.EyePoint.y - 0.05f), part.name);
         });
 
         [Test]
@@ -68,7 +83,7 @@ namespace CouchDuck.Tests
         public void Every_duck_in_the_content_can_be_seen_shot_and_heard() => WithScene(scene =>
         {
             var templates = Find<DuckFlock>(scene).Templates;
-            var ids = ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("controls")).Ducks.Select(d => d.id);
+            var ids = TestContent.Real().Ducks.Select(d => d.id);
             Assert.That(templates.Select(t => t.Type), Is.EquivalentTo(ids));
             foreach (var duck in templates)
             {
@@ -82,8 +97,6 @@ namespace CouchDuck.Tests
             Assert.That(Find<WaveSounds>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<ComboSounds>(scene).Bell, Is.Not.Null);
         });
-
-        static string Json(string file) => System.IO.File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");
 
         [Test]
         public void Every_hand_can_take_guns() => WithScene(scene =>

@@ -1,0 +1,105 @@
+using System.Linq;
+using CouchDuck.Core;
+using CouchDuck.Core.Content;
+using CouchDuck.Core.Save;
+using CouchDuck.Game.Tv;
+using NUnit.Framework;
+
+namespace CouchDuck.Tests
+{
+    public class TvTests
+    {
+        static readonly PlayerId Me = PlayerId.First;
+
+        GameContent content;
+        Hunt hunt;
+        EventLog log;
+        TvPages pages;
+        TvScoreboard board;
+        string played;
+
+        void Load(int points = 0, params string[] passed)
+        {
+            content = TestContent.Make();
+            hunt = new Hunt(content, new SaveData { points = points, passedLevels = passed });
+            hunt.AddWeapon("gun");
+            log = new EventLog(hunt.Events);
+            pages = new TvPages(hunt, content) { Play = level => played = level };
+            board = new TvScoreboard(hunt.Events, content);
+        }
+
+        /// <summary>Plays the only wave of the level: 3 ducks, 2 needed.</summary>
+        TvPage PlayLevel(string level, int kills)
+        {
+            hunt.StartLevel(content.Level(level), 1);
+            hunt.Tick(100);
+            var ducks = log.Of<DuckSpawned>().Select(d => d.Duck).ToArray();
+            foreach (var duck in ducks.Take(kills)) hunt.HitDuck(Me, 0, duck);
+            foreach (var duck in ducks.Skip(kills)) hunt.DuckGotAway(duck);
+            return pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber);
+        }
+
+        [Test]
+        public void Only_open_levels_can_be_played()
+        {
+            Load(0, "one");
+            var levels = pages.Levels().Choices;
+            Assert.That(levels.Select(c => c.Note), Is.EqualTo(new[] { "Passed", "New", "Locked" }));
+            Assert.That(levels.Select(c => c.Chosen != null), Is.EqualTo(new[] { true, true, false }));
+            levels[1].Chosen();
+            Assert.That(played, Is.EqualTo("two"));
+        }
+
+        [Test]
+        public void The_shop_sells_what_you_can_afford()
+        {
+            Load(60);
+            var cannon = pages.Shop().Choices[1];
+            Assert.That((cannon.Note, cannon.Chosen == null), Is.EqualTo(("100 points", true)));
+
+            Load(100);
+            pages.Shop().Choices[1].Chosen();
+            Assert.That(hunt.Owns("cannon"), Is.True);
+            Assert.That(pages.Shop().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Yours", "Yours" }));
+        }
+
+        [Test]
+        public void Passing_offers_the_next_level_first()
+        {
+            Load();
+            var page = PlayLevel("one", 3);
+            Assert.That(page.Headline, Is.EqualTo("Level passed!"));
+            page.Links[0].Chosen();
+            Assert.That(played, Is.EqualTo("two"));
+        }
+
+        [Test]
+        public void After_the_last_level_there_is_no_next()
+        {
+            Load(0, "one", "two");
+            Assert.That(PlayLevel("three", 3).Links.Select(l => l.Label), Has.None.EqualTo("Next level"));
+        }
+
+        [Test]
+        public void Failing_says_why_and_offers_another_try()
+        {
+            Load();
+            var page = PlayLevel("one", 1);
+            Assert.That(page.Detail, Is.EqualTo("Wave 1: 1 duck, you needed 2\n10 points lost"));
+            page.Links[0].Chosen();
+            Assert.That((page.Links[0].Label, played), Is.EqualTo(("Try again", "one")));
+        }
+
+        [Test]
+        public void The_scoreboard_follows_the_wave()
+        {
+            Load();
+            hunt.StartLevel(content.Level("one"), 1);
+            hunt.Tick(100);
+            Assert.That((board.Page().Corner, board.Page().Headline), Is.EqualTo(("Wave 1 of 1", "0 / 2")));
+            foreach (var duck in log.Of<DuckSpawned>().Take(2)) hunt.HitDuck(Me, 0, duck.Duck);
+            Assert.That(board.Page().Headline, Is.EqualTo("2 / 2"));
+            Assert.That(board.Page().Detail, Is.EqualTo("Passed! Keep going\n30 points"));
+        }
+    }
+}

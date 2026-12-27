@@ -8,6 +8,7 @@ namespace CouchDuck.Core.Save
     public sealed class Progress
     {
         readonly HashSet<string> passedLevels;
+        readonly HashSet<string> ownedItems;
 
         /// <summary>Points in the bank, ready to spend.</summary>
         public int Points { get; private set; }
@@ -16,9 +17,13 @@ namespace CouchDuck.Core.Save
         {
             Points = save.points;
             passedLevels = new HashSet<string>(save.passedLevels ?? Array.Empty<string>());
+            ownedItems = new HashSet<string>(save.ownedItems ?? Array.Empty<string>());
         }
 
         public bool HasPassed(string level) => passedLevels.Contains(level);
+
+        /// <summary>Only counts what was paid for. Ask Hunt.Owns, which knows the free items too.</summary>
+        internal bool HasBought(string item) => ownedItems.Contains(item);
 
         internal void PassLevel(string level, int points)
         {
@@ -26,6 +31,14 @@ namespace CouchDuck.Core.Save
             Points += points;
         }
 
-        public SaveData ToSave() => new SaveData { points = Points, passedLevels = passedLevels.OrderBy(id => id, StringComparer.Ordinal).ToArray() };
+        internal void Buy(string item, int price)
+        {
+            ownedItems.Add(item);
+            Points -= price;
+        }
+
+        public SaveData ToSave() => new SaveData { points = Points, passedLevels = Sorted(passedLevels), ownedItems = Sorted(ownedItems) };
+
+        static string[] Sorted(IEnumerable<string> ids) => ids.OrderBy(id => id, StringComparer.Ordinal).ToArray();
     }
 }

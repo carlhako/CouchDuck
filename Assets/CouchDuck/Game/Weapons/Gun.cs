@@ -11,7 +11,7 @@ namespace CouchDuck.Game.Weapons
     public sealed class Gun : MonoBehaviour
     {
         [SerializeField] HuntRunner runner;
-        [SerializeField] string type;
+        [SerializeField] string item;
         [SerializeField] Transform slot;
         [SerializeField] Transform muzzle;
 
@@ -20,6 +20,8 @@ namespace CouchDuck.Game.Weapons
         float returned = 1f;
 
         public HuntRunner Runner => runner;
+        /// <summary>Its entry in shop.json. The gun is switched off until you own it.</summary>
+        public string Item => item;
         public Transform Slot => slot;
         public WeaponDef Def { get; private set; }
         public Weapon Weapon { get; private set; }
@@ -29,18 +31,18 @@ namespace CouchDuck.Game.Weapons
         /// <summary>A bullet went from the first point to the second.</summary>
         public event Action<Vector3, Vector3> Shot;
 
-        public void Configure(HuntRunner huntRunner, string weaponType, Transform homeSlot, Transform muzzlePoint)
+        public void Configure(HuntRunner huntRunner, string shopItem, Transform homeSlot, Transform muzzlePoint)
         {
             runner = huntRunner;
-            type = weaponType;
+            item = shopItem;
             slot = homeSlot;
             muzzle = muzzlePoint;
         }
 
         void Awake()
         {
-            Def = runner.Content.Weapon(type);
-            Weapon = runner.Hunt.AddWeapon(type);
+            Def = runner.Content.Weapon(runner.Content.Item(item).weapon);
+            Weapon = runner.Hunt.AddWeapon(Def.id);
             gesture = new ReloadGesture(runner.Content.Controls);
         }
 
@@ -73,9 +75,23 @@ namespace CouchDuck.Game.Weapons
                 return;
             }
 
-            if (Holder.TriggerPulled) Fire();
+            var panel = PanelInSight(out var point);
+            if (panel != null) panel.Aim(point);
+            if (Holder.TriggerPulled)
+            {
+                Fire();
+                if (panel != null) panel.Shoot(point);
+            }
+
             if (gesture.Step(ReloadGesture.PitchOf(transform.forward), Time.deltaTime))
                 runner.Hunt.Reload(Holder.Player, Weapon.Id);
+        }
+
+        ShotPanel PanelInSight(out Vector3 point)
+        {
+            var seen = Physics.Raycast(muzzle.position, transform.forward, out var hit, runner.Content.Controls.shotRange);
+            point = hit.point;
+            return seen ? hit.collider.GetComponent<ShotPanel>() : null;
         }
 
         void Fire()
