@@ -25,7 +25,7 @@ namespace CouchDuck.Tests
 
         // Unity's JSON reader skips names it does not know, so a typo would otherwise go unnoticed.
         [TestCase("weapons", typeof(WeaponDef))]
-        [TestCase("ducks", typeof(DuckDef))]
+        [TestCase("ducks", typeof(DuckDef), typeof(FlightDef), typeof(RangeDef))]
         [TestCase("controls", typeof(ControlsDef))]
         [TestCase("levels", typeof(LevelDef), typeof(WaveDef))]
         public void Every_name_in_the_json_is_spelled_right(string file, params Type[] types)
@@ -50,6 +50,14 @@ namespace CouchDuck.Tests
         [Test]
         public void Too_little_ammo_is_caught() =>
             AssertWaveProblem(TestContent.Wave("tough", 5, 3), "too little ammo to reach the pass mark");
+
+        [Test]
+        public void A_duck_that_would_fly_behind_the_couch_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Duck("plain").flight.sideDegrees.max = 120f;
+            Assert.That(ContentRules.Problems(content), Has.Some.Contains("duck plain: sideDegrees"));
+        }
 
         [Test]
         public void Asking_for_something_that_does_not_exist_names_it()

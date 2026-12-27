@@ -8,5 +8,6 @@ namespace CouchDuck.Core.Ducks
     {
         public string id;
         public int health;
+        public FlightDef flight;
     }
 }

@@ -47,9 +47,10 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points and combo.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponReloaded DuckSpawned DuckHit DuckKilled DuckEscaped WaveStarted WaveEnded`. Later: `DuckLanded LevelEnded PointsChanged ItemBought`
+Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped WaveStarted WaveEnded`. Later: `DuckLanded LevelEnded PointsChanged ItemBought`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
+Until the lobby exists (M2), `WaveStarter` starts wave 1 when you shoot into an empty sky.
 
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.

@@ -1,4 +1,5 @@
 using System.Linq;
+using CouchDuck.Game.Audio;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Rig;
 using CouchDuck.Game.Weapons;
@@ -34,7 +35,9 @@ namespace CouchDuck.Editor
             var vr = RigBuilder.BuildVr(eye);
             var mouse = RigBuilder.BuildMouse(eye);
             boot.Configure(vr, mouse);
-            BuildWeapons(BuildRunner(boot.gameObject), vr, mouse);
+            var runner = BuildRunner(boot.gameObject);
+            BuildWeapons(runner, vr, mouse);
+            DuckBuilder.Build(runner);
 
             BuildParts.EnsureFolder("Assets/CouchDuck/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -47,6 +50,12 @@ namespace CouchDuck.Editor
             TextAsset Json(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/CouchDuck/Content/{file}.json");
             var runner = owner.AddComponent<HuntRunner>();
             runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("controls"));
+            owner.AddComponent<WaveStarter>().Configure(runner);
+
+            var speaker = owner.AddComponent<AudioSource>();
+            speaker.playOnAwake = false;
+            owner.AddComponent<WaveSounds>().Configure(runner, speaker,
+                BuildParts.Sound("wave_start"), BuildParts.Sound("wave_pass"), BuildParts.Sound("wave_fail"));
             return runner;
         }
 

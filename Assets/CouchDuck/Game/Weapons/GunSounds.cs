@@ -14,18 +14,20 @@ namespace CouchDuck.Game.Weapons
         [SerializeField] AudioClip fire;
         [SerializeField] AudioClip dry;
         [SerializeField] AudioClip reload;
+        [SerializeField] AudioClip empty;
 
         EventBus events;
 
-        public AudioClip[] Clips => new[] { fire, dry, reload };
+        public AudioClip[] Clips => new[] { fire, dry, reload, empty };
 
-        public void Configure(Gun owner, AudioSource speaker, AudioClip fireClip, AudioClip dryClip, AudioClip reloadClip)
+        public void Configure(Gun owner, AudioSource speaker, AudioClip fireClip, AudioClip dryClip, AudioClip reloadClip, AudioClip emptyClip)
         {
             gun = owner;
             source = speaker;
             fire = fireClip;
             dry = dryClip;
             reload = reloadClip;
+            empty = emptyClip;
         }
 
         void Start()
@@ -34,6 +36,7 @@ namespace CouchDuck.Game.Weapons
             events.Subscribe<ShotFired>(OnShot);
             events.Subscribe<DryFired>(OnDry);
             events.Subscribe<WeaponReloaded>(OnReload);
+            events.Subscribe<OutOfAmmo>(OnEmpty);
         }
 
         void OnDestroy()
@@ -42,11 +45,14 @@ namespace CouchDuck.Game.Weapons
             events.Unsubscribe<ShotFired>(OnShot);
             events.Unsubscribe<DryFired>(OnDry);
             events.Unsubscribe<WeaponReloaded>(OnReload);
+            events.Unsubscribe<OutOfAmmo>(OnEmpty);
         }
 
         void OnShot(ShotFired shot) => Play(shot.Weapon, fire, PitchSpread);
         void OnDry(DryFired shot) => Play(shot.Weapon, dry, 0f);
         void OnReload(WeaponReloaded shot) => Play(shot.Weapon, reload, 0f);
+
+        void OnEmpty(OutOfAmmo shot) => Play(shot.Weapon, empty, 0f);
 
         void Play(int weapon, AudioClip clip, float spread)
         {

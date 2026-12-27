@@ -57,7 +57,12 @@ namespace CouchDuck.Core
         public bool Reload(PlayerId player, int weaponId)
         {
             var weapon = weapons[weaponId];
-            if (!weapon.Reload()) return false;
+            if (!weapon.Reload())
+            {
+                if (weapon.Loaded < weapon.Magazine) Events.Publish(new OutOfAmmo(player, weaponId, weapon.Type));
+                return false;
+            }
+
             Events.Publish(new WeaponReloaded(player, weaponId, weapon.Type));
             return true;
         }

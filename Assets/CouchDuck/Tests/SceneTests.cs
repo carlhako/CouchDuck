@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
 using CouchDuck.Editor;
+using CouchDuck.Game.Audio;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.Ducks;
 using CouchDuck.Game.Weapons;
 using NUnit.Framework;
 using UnityEditor;
@@ -61,6 +63,26 @@ namespace CouchDuck.Tests
             foreach (var gun in Find<Armoury>(scene).Guns)
                 Assert.That(gun.GetComponent<GunSounds>().Clips, Has.All.Not.Null, gun.name);
         });
+
+        [Test]
+        public void Every_duck_in_the_content_can_be_seen_shot_and_heard() => WithScene(scene =>
+        {
+            var templates = Find<DuckFlock>(scene).Templates;
+            var ids = ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"), Json("controls")).Ducks.Select(d => d.id);
+            Assert.That(templates.Select(t => t.Type), Is.EquivalentTo(ids));
+            foreach (var duck in templates)
+            {
+                Assert.That(duck.gameObject.activeSelf, Is.False, duck.Type);
+                Assert.That(duck.GetComponent<DuckTarget>(), Is.Not.Null, duck.Type);
+                Assert.That(duck.GetComponent<Collider>(), Is.Not.Null, duck.Type);
+                Assert.That(duck.Quack, Is.Not.Null, duck.Type);
+            }
+
+            Assert.That(Find<DuckPop>(scene).Pop, Is.Not.Null);
+            Assert.That(Find<WaveSounds>(scene).Clips, Has.All.Not.Null);
+        });
+
+        static string Json(string file) => System.IO.File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");
 
         [Test]
         public void Every_hand_can_take_guns() => WithScene(scene =>

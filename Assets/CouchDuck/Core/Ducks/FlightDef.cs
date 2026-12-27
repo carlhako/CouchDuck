@@ -1,0 +1,32 @@
+using System;
+
+namespace CouchDuck.Core.Ducks
+{
+    /// <summary>
+    /// How a duck crosses the sky: in from one side, past the couch, out the other side.
+    /// Each flight picks its own numbers from these ranges. Metres and degrees, seen from the couch.
+    /// </summary>
+    [Serializable]
+    public sealed class FlightDef
+    {
+        /// <summary>Metres per second.</summary>
+        public float speed;
+        /// <summary>How far to the side it appears and leaves. 0 is straight ahead.</summary>
+        public RangeDef sideDegrees;
+        public RangeDef startDistance;
+        public RangeDef startHeight;
+        /// <summary>The point it bends towards on the way. It turns before getting there, so it stays further out.</summary>
+        public RangeDef bendDegrees;
+        public RangeDef bendDistance;
+        public RangeDef bendHeight;
+        public RangeDef endDistance;
+        public RangeDef endHeight;
+    }
+
+    [Serializable]
+    public sealed class RangeDef
+    {
+        public float min;
+        public float max;
+    }
+}

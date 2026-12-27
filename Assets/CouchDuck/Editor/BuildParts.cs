@@ -39,6 +39,10 @@ namespace CouchDuck.Editor
             return material;
         }
 
+        /// <summary>Loads a sound made by art/sounds.py.</summary>
+        public static AudioClip Sound(string name) =>
+            AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/CouchDuck/Audio/{name}.wav");
+
         public static Transform Child(string name, Transform parent, Vector3 position = default)
         {
             var child = new GameObject(name).transform;

@@ -74,8 +74,81 @@ def pistol_reload(rng):
     return track
 
 
+def pistol_empty(rng):
+    """Two falling notes and a dead thud: nothing left, however much you flick."""
+    track = silence(0.4)
+    add(track, clack(rng, 700), gain=0.7)
+    add(track, tone(0.14, 0.07, 330), at=0.04, gain=0.5)
+    add(track, tone(0.24, 0.1, 220), at=0.16, gain=0.6)
+    return track
+
+
+def voice(rng, seconds, pitch_at, rasp=0.25):
+    """A buzzing throat pushed through a beak-shaped mouth. `pitch_at` gives the pitch at 0 to 1 of the way."""
+    count, phase, buzz = int(RATE * seconds), 0.0, []
+    for i in range(count):
+        phase = (phase + pitch_at(i / count) / RATE) % 1
+        buzz.append((1 if phase < 0.22 else -0.28) + rng.uniform(-rasp, rasp))
+    out = [0.0] * count
+    for hertz, width, gain in ((950, 260, 1.0), (1650, 320, 0.8), (2700, 500, 0.35)):
+        r = math.exp(-math.pi * width / RATE)
+        a, b, y1, y2 = 2 * r * math.cos(2 * math.pi * hertz / RATE), -r * r, 0.0, 0.0
+        for i, x in enumerate(buzz):
+            y = (1 - r) * x + a * y1 + b * y2
+            y1, y2 = y, y1
+            out[i] += y * gain
+    return [v * min(1, i / 400) * min(1, (count - i) / (count * 0.45)) for i, v in enumerate(out)]
+
+
+def mallard_quack(rng):
+    return voice(rng, 0.2, lambda t: 265 - 75 * t)
+
+
+def duck_pop(rng):
+    track = silence(0.6)
+    add(track, tone(0.12, 0.03, 620, 140, 0.02), gain=0.9)
+    add(track, noise(rng, 0.45, 0.09, low=2600, high=300), gain=0.9)
+    squawk = voice(rng, 0.24, lambda t: 300 + 260 * math.sin(math.pi * min(1, t * 1.6)), 0.4)
+    add(track, squawk, at=0.03, gain=0.8 / max(map(abs, squawk)))
+    return track
+
+
+def horn(seconds, hertz):
+    """A soft toy trumpet."""
+    count = int(RATE * seconds)
+    return [
+        sum(math.sin(2 * math.pi * hertz * n * i / RATE) / n ** 1.4 for n in range(1, 6))
+        * min(1, i / 600) * min(1, (count - i) / 2400)
+        for i in range(count)
+    ]
+
+
+def tune(notes):
+    track, at = silence(sum(length for _, length in notes)), 0.0
+    for hertz, length in notes:
+        add(track, horn(length, hertz), at=at)
+        at += length
+    return track
+
+
+def wave_start(rng):
+    return tune([(294, 0.13), (294, 0.13), (440, 0.4)])
+
+
+def wave_pass(rng):
+    return tune([(392, 0.12), (494, 0.12), (587, 0.12), (784, 0.45)])
+
+
+def wave_fail(rng):
+    return tune([(311, 0.22), (277, 0.22), (233, 0.55)])
+
+
 # Loudest point of each sound, from 0 to 1. This is where to balance them against each other.
-SOUNDS = {pistol_fire: 0.9, pistol_dry: 0.35, pistol_reload: 0.5}
+SOUNDS = {
+    pistol_fire: 0.9, pistol_dry: 0.35, pistol_reload: 0.5, pistol_empty: 0.45,
+    mallard_quack: 0.6, duck_pop: 0.85,
+    wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35,
+}
 
 
 def save(name, track, peak):

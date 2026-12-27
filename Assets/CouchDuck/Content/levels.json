@@ -2,6 +2,7 @@
   "levels": [
     {
       "id": "dawn-1",
+      "restSeconds": 2.5,
       "waves": [
         { "duck": "mallard", "count": 10, "passMark": 6, "secondsBetweenDucks": 1.5 }
       ]

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Waves;
 
 namespace CouchDuck.Core.Content
@@ -27,10 +28,15 @@ namespace CouchDuck.Core.Content
                 Need(IsShare(w.vibration), $"weapon {w.id}: vibration must be from 0 to 1");
             }
 
-            foreach (var d in content.Ducks) Need(d.health > 0, $"duck {d.id}: health must be above 0");
+            foreach (var d in content.Ducks)
+            {
+                Need(d.health > 0, $"duck {d.id}: health must be above 0");
+                CheckFlight(d.flight, $"duck {d.id}", Need);
+            }
 
             foreach (var level in content.Levels)
             {
+                Need(level.restSeconds >= 0, $"level {level.id}: restSeconds must not be negative");
                 var waves = level.waves ?? new WaveDef[0];
                 Need(waves.Length > 0, $"level {level.id}: has no waves");
                 for (var i = 0; i < waves.Length; i++) CheckWave(content, waves[i], $"level {level.id} wave {i + 1}", Need);
@@ -64,6 +70,27 @@ namespace CouchDuck.Core.Content
             need(c.reloadFlickSeconds > 0, "controls: reloadFlickSeconds must be above 0");
             need(IsShare(c.clickVibration), "controls: clickVibration must be from 0 to 1");
             need(IsShare(c.reloadVibration), "controls: reloadVibration must be from 0 to 1");
+        }
+
+        static void CheckFlight(FlightDef f, string name, Check need)
+        {
+            need(f != null, $"{name}: has no flight");
+            if (f == null) return;
+            need(f.speed > 0, $"{name}: speed must be above 0");
+
+            void Within(RangeDef range, string field, float low, float high) =>
+                need(range != null && range.min >= low && range.max <= high && range.min <= range.max,
+                    $"{name}: {field} must run from min to max, between {low} and {high}");
+
+            // Side to side, never behind the couch or straight overhead.
+            Within(f.sideDegrees, "sideDegrees", 0, 80);
+            Within(f.bendDegrees, "bendDegrees", -80, 80);
+            Within(f.startDistance, "startDistance", 5, 200);
+            Within(f.bendDistance, "bendDistance", 5, 200);
+            Within(f.endDistance, "endDistance", 5, 200);
+            Within(f.startHeight, "startHeight", 1, 100);
+            Within(f.bendHeight, "bendHeight", 1, 100);
+            Within(f.endHeight, "endHeight", 1, 100);
         }
 
         static void CheckWave(GameContent content, WaveDef wave, string name, Check need)

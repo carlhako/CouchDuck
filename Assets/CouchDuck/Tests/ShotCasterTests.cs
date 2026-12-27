@@ -36,7 +36,6 @@ namespace CouchDuck.Tests
 
         static DuckTarget Shoot(out Vector3 end)
         {
-            Physics.SyncTransforms();
             var duck = ShotCaster.Cast(new Ray(Here, Vector3.forward), Help, Range, out end);
             end -= Here;
             return duck;

@@ -10,6 +10,8 @@ namespace CouchDuck.Game.Weapons
         /// <returns>The duck it hit, or null.</returns>
         public static DuckTarget Cast(Ray aim, float helpRadius, float range, out Vector3 end)
         {
+            // Ducks have moved since physics last looked.
+            Physics.SyncTransforms();
             var blocked = Physics.Raycast(aim, out var direct, range);
             end = blocked ? direct.point : aim.GetPoint(range);
             var duck = blocked ? direct.collider.GetComponentInParent<DuckTarget>() : null;

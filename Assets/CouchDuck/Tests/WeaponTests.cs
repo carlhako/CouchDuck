@@ -1,3 +1,4 @@
+using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Weapons;
 using NUnit.Framework;
@@ -87,6 +88,7 @@ namespace CouchDuck.Tests
             Assert.That(hunt.Reload(Second, gun.Id), Is.False);
             AssertAmmo(1, 0);
             Assert.That(log.Of<WeaponReloaded>(), Has.Count.EqualTo(1));
+            Assert.That(log.Of<OutOfAmmo>().Single().Player, Is.EqualTo(Second));
         }
 
         [Test]
@@ -94,6 +96,7 @@ namespace CouchDuck.Tests
         {
             Assert.That(hunt.Reload(Second, gun.Id), Is.False);
             Assert.That(log.Of<WeaponReloaded>(), Is.Empty);
+            Assert.That(log.Of<OutOfAmmo>(), Is.Empty);
         }
 
         [Test]

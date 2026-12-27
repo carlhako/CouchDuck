@@ -1,6 +1,5 @@
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Weapons;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -41,13 +40,13 @@ namespace CouchDuck.Editor
 
         static void AddSounds(GameObject root, Gun gun, string type)
         {
-            AudioClip Clip(string what) => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/CouchDuck/Audio/{type}_{what}.wav");
+            AudioClip Clip(string what) => BuildParts.Sound($"{type}_{what}");
             var source = root.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.dopplerLevel = 0f;
             // Mostly from where the gun is, but never all in one ear.
             source.spatialBlend = 0.7f;
-            root.AddComponent<GunSounds>().Configure(gun, source, Clip("fire"), Clip("dry"), Clip("reload"));
+            root.AddComponent<GunSounds>().Configure(gun, source, Clip("fire"), Clip("dry"), Clip("reload"), Clip("empty"));
         }
 
         static GameObject BuildFlash(Transform muzzle)

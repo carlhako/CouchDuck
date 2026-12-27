@@ -30,6 +30,16 @@ namespace CouchDuck.Core
             (Player, Weapon, WeaponType) = (player, weapon, weaponType);
     }
 
+    /// <summary>A reload was tried, but every round for this wave is used up or already in the magazine.</summary>
+    public readonly struct OutOfAmmo
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        public OutOfAmmo(PlayerId player, int weapon, string weaponType) =>
+            (Player, Weapon, WeaponType) = (player, weapon, weaponType);
+    }
+
     public readonly struct DuckSpawned
     {
         public readonly int Duck;

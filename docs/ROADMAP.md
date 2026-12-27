@@ -16,8 +16,8 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 ## M1 Is it fun?
 - [x] Core: events, weapon ammo and reload, duck health, one wave
 - [x] Pistol: grab, shoot, vibration, flick reload, returns to its slot
-- [ ] Mallard with simple flight paths and a feather burst
-- [ ] Placeholder sounds (gun sounds done, duck sounds still to come)
+- [x] Mallard with simple flight paths and a feather burst
+- [x] Placeholder sounds
 - [ ] Skill: add-duck
 
 **Try it:** shoot 10 grey ducks. If it is not fun yet, tune here until it is. Everything after this only adds to it.

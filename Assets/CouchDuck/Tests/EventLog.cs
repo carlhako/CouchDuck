@@ -20,6 +20,7 @@ namespace CouchDuck.Tests
             Record<ShotFired>();
             Record<DryFired>();
             Record<WeaponReloaded>();
+            Record<OutOfAmmo>();
             Record<DuckSpawned>();
             Record<DuckHit>();
             Record<DuckKilled>();
@@ -40,8 +41,8 @@ namespace CouchDuck.Tests
             },
             new[]
             {
-                new Core.Ducks.DuckDef { id = "plain", health = 1 },
-                new Core.Ducks.DuckDef { id = "tough", health = 3 },
+                new Core.Ducks.DuckDef { id = "plain", health = 1, flight = Flight() },
+                new Core.Ducks.DuckDef { id = "tough", health = 3, flight = Flight() },
             },
             new[] { new Core.Waves.LevelDef { id = "one", waves = new[] { Wave("plain", 3, 2) } } },
             new Core.Content.ControlsDef
@@ -49,6 +50,16 @@ namespace CouchDuck.Tests
                 grabReach = 0.2f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, shotRange = 100f,
                 reloadDipDegrees = -40f, reloadRaiseDegrees = 0f, reloadFlickSeconds = 0.3f,
             });
+
+        public static Core.Ducks.FlightDef Flight() => new Core.Ducks.FlightDef
+        {
+            speed = 10f,
+            sideDegrees = Range(50f, 80f), startDistance = Range(20f, 40f), startHeight = Range(1f, 10f),
+            bendDegrees = Range(-30f, 30f), bendDistance = Range(10f, 20f), bendHeight = Range(1f, 12f),
+            endDistance = Range(20f, 60f), endHeight = Range(1f, 20f),
+        };
+
+        static Core.Ducks.RangeDef Range(float min, float max) => new Core.Ducks.RangeDef { min = min, max = max };
 
         public static Core.Waves.WaveDef Wave(string duck, int count, int passMark) =>
             new Core.Waves.WaveDef { duck = duck, count = count, passMark = passMark, secondsBetweenDucks = 1f };
