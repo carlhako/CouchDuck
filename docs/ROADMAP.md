@@ -25,7 +25,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 ## M2 The full loop
 - [x] Levels, waves, pass marks, ammo per wave, fail and retry
 - [x] Points, combos, save file
-- [ ] TV with level select, shop and results
+- [ ] TV with level select, shop and results. During a level it shows the wave (2 of 3), ducks hit against the pass mark, and points so far: by sound alone the owner could not tell a passed wave from a finished level
 - [ ] Three test levels. Skill: add-level
 
 **Try it:** clear a level, buy the second pistol, quit, restart, still own it.
