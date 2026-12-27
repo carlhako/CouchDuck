@@ -19,7 +19,7 @@ namespace CouchDuck.Game.Tv
 
         public TvPage Levels()
         {
-            var page = new TvPage { Title = "Shoot a level to play it", Corner = Bank() };
+            var page = new TvPage { Title = "Pick a level", Corner = Bank() };
             for (var i = 0; i < content.Levels.Count; i++)
             {
                 var level = content.Levels[i];

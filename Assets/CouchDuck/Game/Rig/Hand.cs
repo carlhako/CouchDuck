@@ -14,6 +14,8 @@ namespace CouchDuck.Game.Rig
         public PlayerId Player => new PlayerId(seat);
         /// <summary>The mouse hand cannot lean over to the armrest, so it grabs from anywhere.</summary>
         public bool ReachesEverything => reachesEverything;
+        /// <summary>No gun in it.</summary>
+        public bool Empty { get; private set; } = true;
         public bool GrabHeld { get; private set; }
         /// <summary>True only in the frame the grab began.</summary>
         public bool GrabStarted { get; private set; }
@@ -37,7 +39,11 @@ namespace CouchDuck.Game.Rig
             TriggerPulled = triggerPulled;
         }
 
-        public void ShowEmpty(bool empty) => emptyLook.SetActive(empty);
+        public void ShowEmpty(bool empty)
+        {
+            Empty = empty;
+            emptyLook.SetActive(empty);
+        }
 
         public void Vibrate(float strength, float seconds) => Vibrated?.Invoke(strength, seconds);
     }

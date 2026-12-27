@@ -8,7 +8,8 @@ of them with the ammo you have, bank the points, buy something louder.
 Items marked (proposed) were filled in by Claude and can be changed freely. All numbers are starting points for playtesting.
 
 ## Core loop
-1. **Lobby.** Sit on the couch. An old TV in front shows levels and the shop. Shoot a button to press it.
+1. **Lobby.** Sit on the couch. An old TV in front shows levels and the shop. Shoot a button to press it, or point an empty hand
+   at it and pull the trigger. A dot shows where you point, only on the TV and never in the sky.
    During a level it shows the wave, your hits against the pass mark, and your points.
 2. **Load up.** Put weapons in the couch slots.
 3. **Play a level.** 3 to 5 waves. Ammo refills at the start of each wave.

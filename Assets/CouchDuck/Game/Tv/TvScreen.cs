@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace CouchDuck.Game.Tv
 {
-    /// <summary>Draws a page on the glass and works out which button a gun points at. The looks are in Tv.tss.</summary>
+    /// <summary>Draws a page on the glass, with a dot where each gun points, and works out which button that is. The looks are in Tv.tss.</summary>
     public sealed class TvScreen : MonoBehaviour
     {
         [SerializeField] UIDocument document;
@@ -16,6 +16,7 @@ namespace CouchDuck.Game.Tv
 
         readonly List<(VisualElement element, TvChoice choice)> buttons = new List<(VisualElement, TvChoice)>();
         readonly List<Vector3> aims = new List<Vector3>();
+        readonly List<VisualElement> dots = new List<VisualElement>();
         float readyAt;
 
         /// <summary>A button was shot. False if it cannot be chosen now.</summary>
@@ -58,6 +59,8 @@ namespace CouchDuck.Game.Tv
             if (page.Detail != "") Text(middle, "detail", page.Detail);
             AddButtons(Add(middle, "choices"), "choice", page.Choices);
             AddButtons(Add(screen, "links"), "link", page.Links);
+            // Last, so they are drawn on top of the page.
+            foreach (var dot in dots) root.Add(dot);
         }
 
         void AddButtons(VisualElement parent, string look, List<TvChoice> choices)
@@ -76,7 +79,21 @@ namespace CouchDuck.Game.Tv
         {
             foreach (var (element, _) in buttons)
                 element.EnableInClassList("aimed", aims.Exists(point => element.worldBound.Contains(OnScreen(point))));
+            ShowDots();
             aims.Clear();
+        }
+
+        void ShowDots()
+        {
+            while (dots.Count < aims.Count) dots.Add(Add(document.rootVisualElement, "dot"));
+            for (var i = 0; i < dots.Count; i++)
+            {
+                dots[i].style.display = i < aims.Count ? DisplayStyle.Flex : DisplayStyle.None;
+                if (i >= aims.Count) continue;
+                var spot = OnScreen(aims[i]);
+                dots[i].style.left = spot.x;
+                dots[i].style.top = spot.y;
+            }
         }
 
         void OnShot(Vector3 point)

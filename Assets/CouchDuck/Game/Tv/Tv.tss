@@ -43,3 +43,15 @@
 
 .aimed { border-color: rgb(255, 150, 50); background-color: rgb(58, 92, 94); }
 .off.aimed { border-color: rgb(120, 90, 60); background-color: rgb(24, 40, 43); }
+
+/* Where a gun points. Pulled back by half its size, so the middle is the exact spot. */
+.dot {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    translate: -50% -50%;
+    border-radius: 13px;
+    border-width: 4px;
+    border-color: rgb(255, 255, 255);
+    background-color: rgb(235, 40, 30);
+}

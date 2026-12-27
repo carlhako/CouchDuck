@@ -75,7 +75,7 @@ namespace CouchDuck.Game.Weapons
                 return;
             }
 
-            var panel = PanelInSight(out var point);
+            var panel = ShotPanel.InSight(muzzle.position, transform.forward, out var point);
             if (panel != null) panel.Aim(point);
             if (Holder.TriggerPulled)
             {
@@ -85,13 +85,6 @@ namespace CouchDuck.Game.Weapons
 
             if (gesture.Step(ReloadGesture.PitchOf(transform.forward), Time.deltaTime))
                 runner.Hunt.Reload(Holder.Player, Weapon.Id);
-        }
-
-        ShotPanel PanelInSight(out Vector3 point)
-        {
-            var seen = Physics.Raycast(muzzle.position, transform.forward, out var hit, runner.Content.Controls.shotRange);
-            point = hit.point;
-            return seen ? hit.collider.GetComponent<ShotPanel>() : null;
         }
 
         void Fire()

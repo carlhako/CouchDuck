@@ -56,7 +56,7 @@ Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 ## The TV
 `Tv` picks the page and starts levels. `TvPages` (levels, shop, results) and `TvScoreboard` (during a level) write a `TvPage`,
 which is only text and buttons, so tests can read it. `TvScreen` draws it with UI Toolkit on a texture. The looks are in `Tv.tss`.
-Guns press buttons through `ShotPanel`: anything with one can be aimed at and shot, even with an empty gun.
+Guns and empty hands (`HandPointer`) press buttons through `ShotPanel`. Anything with one can be pointed at and pressed.
 
 Every item in `shop.json` is a gun in the scene, switched off until you own it.
 

@@ -103,6 +103,7 @@ namespace CouchDuck.Tests
         {
             var hands = Find<Armoury>(scene).Hands;
             Assert.That(hands.Select(h => h.name), Is.EquivalentTo(new[] { "Left hand", "Right hand", "Hand" }));
+            Assert.That(hands.Select(h => h.GetComponent<HandPointer>()), Has.All.Not.Null);
             Assert.That(hands.Where(h => h.ReachesEverything).Select(h => h.name), Is.EqualTo(new[] { "Hand" }));
         });
 

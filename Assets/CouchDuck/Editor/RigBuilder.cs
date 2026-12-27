@@ -1,4 +1,5 @@
 using CouchDuck.Game.Rig;
+using CouchDuck.Game.Weapons;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.XR;
@@ -56,6 +57,7 @@ namespace CouchDuck.Editor
             BuildParts.Box("Pointer", shape, new Vector3(0f, 0.01f, 0.1f), new Vector3(0.015f, 0.015f, 0.08f), paint);
             var hand = root.gameObject.AddComponent<Hand>();
             hand.Configure(shape.gameObject, reachesEverything);
+            root.gameObject.AddComponent<HandPointer>().Configure(hand);
             return hand;
         }
 
