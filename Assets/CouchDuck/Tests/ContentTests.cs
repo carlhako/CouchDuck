@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Ducks;
+using CouchDuck.Core.Economy;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
 using CouchDuck.Game.Boot;
@@ -19,7 +20,7 @@ namespace CouchDuck.Tests
         [Test]
         public void The_real_content_has_no_problems()
         {
-            var content = ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"), Json("controls"));
+            var content = ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("controls"));
             Assert.That(ContentRules.Problems(content), Is.Empty);
         }
 
@@ -27,6 +28,7 @@ namespace CouchDuck.Tests
         [TestCase("weapons", typeof(WeaponDef))]
         [TestCase("ducks", typeof(DuckDef), typeof(FlightDef), typeof(RangeDef))]
         [TestCase("controls", typeof(ControlsDef))]
+        [TestCase("scoring", typeof(ScoringDef))]
         [TestCase("levels", typeof(LevelDef), typeof(WaveDef))]
         public void Every_name_in_the_json_is_spelled_right(string file, params Type[] types)
         {
@@ -78,7 +80,7 @@ namespace CouchDuck.Tests
         {
             var good = TestContent.Make();
             var levels = new[] { new LevelDef { id = "bad", waves = new[] { wave } } };
-            var content = new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), levels, good.Controls);
+            var content = new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), levels, good.Scoring, good.Controls);
             Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { $"level bad wave 1: {expected}" }));
         }
     }

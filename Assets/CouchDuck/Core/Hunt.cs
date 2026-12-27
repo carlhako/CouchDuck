@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CouchDuck.Core.Content;
+using CouchDuck.Core.Save;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
 
@@ -17,11 +18,16 @@ namespace CouchDuck.Core
         int ducksSoFar;
 
         public EventBus Events { get; } = new EventBus();
+        public Progress Progress { get; }
         /// <summary>From the first wave to the last, including the rests in between.</summary>
         public bool InLevel => level != null;
         public bool InWave => wave != null;
 
-        public Hunt(GameContent content) => this.content = content;
+        public Hunt(GameContent content, SaveData save)
+        {
+            this.content = content;
+            Progress = new Progress(save);
+        }
 
         /// <summary>Puts a gun on the couch. Its Id is what every other command and event uses.</summary>
         public Weapon AddWeapon(string type)
@@ -35,7 +41,7 @@ namespace CouchDuck.Core
         public void StartLevel(LevelDef def, int seed)
         {
             if (InLevel) throw new InvalidOperationException("The last level is still going");
-            level = new LevelRun(def, seed);
+            level = new LevelRun(def, content.Scoring, seed);
             Events.Publish(new LevelStarted(def.id, level.WaveCount));
             StartNextWave();
         }
@@ -81,7 +87,7 @@ namespace CouchDuck.Core
         /// <summary>One bullet or pellet reached a duck. False if that duck is already dead or gone.</summary>
         public bool HitDuck(PlayerId player, int weaponId, int duckId)
         {
-            if (wave == null || !wave.Hit(player, weapons[weaponId], duckId)) return false;
+            if (wave == null || !wave.Hit(player, weapons[weaponId], duckId, now)) return false;
             EndWaveIfOver();
             return true;
         }
@@ -97,7 +103,7 @@ namespace CouchDuck.Core
         void StartNextWave()
         {
             var def = level.NextWave(out var seed);
-            wave = new Wave(def, content.Duck(def.duck), seed, Events, () => ducksSoFar++);
+            wave = new Wave(def, content.Duck(def.duck), seed, level.Score, Events, () => ducksSoFar++);
             foreach (var weapon in weapons) weapon.Refill();
             Events.Publish(new WaveStarted(level.WaveNumber, level.WaveCount, def.count, def.passMark));
         }
@@ -114,7 +120,7 @@ namespace CouchDuck.Core
         void EndWaveIfOver()
         {
             if (wave == null || !wave.Over) return;
-            var result = wave.Result();
+            var result = wave.Finish();
             wave = null;
             Events.Publish(result);
 
@@ -124,10 +130,12 @@ namespace CouchDuck.Core
                 return;
             }
 
-            var ended = new LevelEnded(level.Id, result.Passed);
+            var ended = new LevelEnded(level.Id, result.Passed, level.Score.Points);
+            if (ended.Passed) Progress.PassLevel(ended.Level, ended.Points);
             // Cleared first, so a listener may start the next level straight away.
             level = null;
             Events.Publish(ended);
+            if (ended.Passed) Events.Publish(new PointsChanged(Progress.Points));
         }
     }
 }

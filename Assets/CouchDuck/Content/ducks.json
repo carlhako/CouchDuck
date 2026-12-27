@@ -3,6 +3,7 @@
     {
       "id": "mallard",
       "health": 1,
+      "points": 10,
       "flight": {
         "speed": 9,
         "fleeSpeed": 30,

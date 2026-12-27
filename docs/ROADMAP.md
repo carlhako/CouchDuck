@@ -24,7 +24,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 
 ## M2 The full loop
 - [x] Levels, waves, pass marks, ammo per wave, fail and retry
-- [ ] Points, combos, save file
+- [x] Points, combos, save file
 - [ ] TV with level select, shop and results
 - [ ] Three test levels. Skill: add-level
 

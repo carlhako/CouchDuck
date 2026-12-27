@@ -1,35 +1,75 @@
+using System;
+using System.IO;
 using CouchDuck.Core;
 using CouchDuck.Core.Content;
+using CouchDuck.Core.Save;
+using CouchDuck.Game.Save;
 using UnityEngine;
 
 namespace CouchDuck.Game.Boot
 {
-    /// <summary>Owns the one Hunt and keeps its clock running. Wakes before anything that needs it.</summary>
+    /// <summary>Owns the one Hunt, keeps its clock running and saves its progress. Wakes before anything that needs it.</summary>
     [DefaultExecutionOrder(-200)]
     public sealed class HuntRunner : MonoBehaviour
     {
         [SerializeField] TextAsset weapons;
         [SerializeField] TextAsset ducks;
         [SerializeField] TextAsset levels;
+        [SerializeField] TextAsset scoring;
         [SerializeField] TextAsset controls;
+
+        SaveFile file;
 
         public GameContent Content { get; private set; }
         public Hunt Hunt { get; private set; }
 
-        public void Configure(TextAsset weaponsJson, TextAsset ducksJson, TextAsset levelsJson, TextAsset controlsJson)
+        public void Configure(TextAsset weaponsJson, TextAsset ducksJson, TextAsset levelsJson, TextAsset scoringJson, TextAsset controlsJson)
         {
             weapons = weaponsJson;
             ducks = ducksJson;
             levels = levelsJson;
+            scoring = scoringJson;
             controls = controlsJson;
         }
 
         void Awake()
         {
-            Content = ContentReader.Read(weapons.text, ducks.text, levels.text, controls.text);
-            Hunt = new Hunt(Content);
+            Content = ContentReader.Read(weapons.text, ducks.text, levels.text, scoring.text, controls.text);
+            Hunt = new Hunt(Content, LoadSave());
+            // Points change whenever there is something worth saving.
+            Hunt.Events.Subscribe<PointsChanged>(_ => Save());
         }
 
         void Update() => Hunt.Tick(Time.deltaTime);
+
+        SaveData LoadSave()
+        {
+            // Test runs with the mouse must never touch the real save.
+            var saveFile = new SaveFile(Path.Combine(Application.persistentDataPath, GameBoot.MouseForced ? "save-mouse.json" : "save.json"));
+            try
+            {
+                var save = saveFile.Load();
+                file = saveFile;
+                return save;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                // There may be a good save in there, so leave it alone.
+                Debug.LogError($"CouchDuck: could not open the save, so this game will not be saved. {e.Message}");
+                return new SaveData();
+            }
+        }
+
+        void Save()
+        {
+            try
+            {
+                file?.Write(Hunt.Progress.ToSave());
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogError($"CouchDuck: could not save. {e.Message}");
+            }
+        }
     }
 }

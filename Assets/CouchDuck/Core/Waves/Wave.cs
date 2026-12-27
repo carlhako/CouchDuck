@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CouchDuck.Core.Ducks;
+using CouchDuck.Core.Economy;
 using CouchDuck.Core.Weapons;
 
 namespace CouchDuck.Core.Waves
@@ -13,6 +14,7 @@ namespace CouchDuck.Core.Waves
     {
         readonly WaveDef def;
         readonly DuckDef duckDef;
+        readonly LevelScore score;
         readonly EventBus events;
         readonly Func<int> nextDuckId;
         readonly Random random;
@@ -24,10 +26,11 @@ namespace CouchDuck.Core.Waves
 
         public bool Over => (fled || spawned == def.count) && flying.Count == 0;
 
-        public Wave(WaveDef def, DuckDef duckDef, int seed, EventBus events, Func<int> nextDuckId)
+        public Wave(WaveDef def, DuckDef duckDef, int seed, LevelScore score, EventBus events, Func<int> nextDuckId)
         {
             this.def = def;
             this.duckDef = duckDef;
+            this.score = score;
             this.events = events;
             this.nextDuckId = nextDuckId;
             random = new Random(seed);
@@ -53,7 +56,7 @@ namespace CouchDuck.Core.Waves
             events.Publish(new DucksFled());
         }
 
-        public bool Hit(PlayerId player, Weapon weapon, int duckId)
+        public bool Hit(PlayerId player, Weapon weapon, int duckId, double now)
         {
             if (!flying.TryGetValue(duckId, out var duck)) return false;
             duck.Hurt(weapon.Damage);
@@ -65,7 +68,9 @@ namespace CouchDuck.Core.Waves
             }
 
             events.Publish(new DuckHit(player, weapon.Id, duckId, duck.Type, duck.Health));
-            if (duck.Dead) events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type));
+            if (!duck.Dead) return true;
+            var points = score.Kill(player, duckDef.points, now, out var combo);
+            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo));
             return true;
         }
 
@@ -77,6 +82,8 @@ namespace CouchDuck.Core.Waves
             return true;
         }
 
-        public WaveEnded Result() => new WaveEnded(killed, def.count, def.passMark);
+        /// <summary>Call once, when it is over.</summary>
+        public WaveEnded Finish() =>
+            new WaveEnded(killed, def.count, def.passMark, killed == def.count ? score.Perfect() : 0);
     }
 }

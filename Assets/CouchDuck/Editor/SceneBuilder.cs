@@ -49,7 +49,7 @@ namespace CouchDuck.Editor
         {
             TextAsset Json(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/CouchDuck/Content/{file}.json");
             var runner = owner.AddComponent<HuntRunner>();
-            runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("controls"));
+            runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("controls"));
             owner.AddComponent<LevelStarter>().Configure(runner);
 
             var speaker = owner.AddComponent<AudioSource>();
@@ -57,6 +57,11 @@ namespace CouchDuck.Editor
             owner.AddComponent<WaveSounds>().Configure(runner, speaker,
                 BuildParts.Sound("wave_start"), BuildParts.Sound("wave_pass"),
                 BuildParts.Sound("wave_fail"), BuildParts.Sound("level_pass"));
+
+            // Its own speaker, because the bell changes pitch.
+            var bell = owner.AddComponent<AudioSource>();
+            bell.playOnAwake = false;
+            owner.AddComponent<ComboSounds>().Configure(runner, bell, BuildParts.Sound("combo_bell"));
             return runner;
         }
 

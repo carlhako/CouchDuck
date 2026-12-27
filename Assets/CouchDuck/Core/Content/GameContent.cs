@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core.Ducks;
+using CouchDuck.Core.Economy;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
 
@@ -13,13 +14,15 @@ namespace CouchDuck.Core.Content
         public IReadOnlyList<WeaponDef> Weapons { get; }
         public IReadOnlyList<DuckDef> Ducks { get; }
         public IReadOnlyList<LevelDef> Levels { get; }
+        public ScoringDef Scoring { get; }
         public ControlsDef Controls { get; }
 
-        public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels, ControlsDef controls)
+        public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels, ScoringDef scoring, ControlsDef controls)
         {
             Weapons = weapons ?? Array.Empty<WeaponDef>();
             Ducks = ducks ?? Array.Empty<DuckDef>();
             Levels = levels ?? Array.Empty<LevelDef>();
+            Scoring = scoring ?? new ScoringDef();
             Controls = controls ?? new ControlsDef();
         }
 

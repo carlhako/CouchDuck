@@ -1,9 +1,11 @@
+using System.Linq;
 using CouchDuck.Core;
+using CouchDuck.Core.Waves;
 using UnityEngine;
 
 namespace CouchDuck.Game.Boot
 {
-    /// <summary>Until the TV arrives: pulling the trigger at the empty sky starts a level. Passing moves on to the next one, failing repeats it, and so does the last.</summary>
+    /// <summary>Until the TV arrives: pulling the trigger at the empty sky starts the first level you have not passed yet, or the last one if you passed them all.</summary>
     public sealed class LevelStarter : MonoBehaviour
     {
         [SerializeField] HuntRunner runner;
@@ -11,7 +13,6 @@ namespace CouchDuck.Game.Boot
         readonly System.Random seeds = new System.Random();
         EventBus events;
         float restedAt;
-        int next;
         bool wanted;
 
         public void Configure(HuntRunner huntRunner) => runner = huntRunner;
@@ -38,17 +39,19 @@ namespace CouchDuck.Game.Boot
         void Want() => wanted = !runner.Hunt.InLevel && Time.time >= restedAt;
 
         // The same breather as between waves, so the last few shots do not start the level again.
-        void OnEnded(LevelEnded level)
-        {
-            restedAt = Time.time + runner.Content.Level(level.Level).restSeconds;
-            if (level.Passed && next < runner.Content.Levels.Count - 1) next++;
-        }
+        void OnEnded(LevelEnded level) => restedAt = Time.time + runner.Content.Level(level.Level).restSeconds;
 
         void Update()
         {
             if (!wanted) return;
             wanted = false;
-            runner.Hunt.StartLevel(runner.Content.Levels[next], seeds.Next());
+            runner.Hunt.StartLevel(Next(), seeds.Next());
+        }
+
+        LevelDef Next()
+        {
+            var levels = runner.Content.Levels;
+            return levels.FirstOrDefault(level => !runner.Hunt.Progress.HasPassed(level.id)) ?? levels.Last();
         }
     }
 }

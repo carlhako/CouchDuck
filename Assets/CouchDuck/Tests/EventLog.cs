@@ -30,6 +30,7 @@ namespace CouchDuck.Tests
             Record<DucksFled>();
             Record<LevelStarted>();
             Record<LevelEnded>();
+            Record<PointsChanged>();
         }
     }
 
@@ -44,10 +45,11 @@ namespace CouchDuck.Tests
             },
             new[]
             {
-                new Core.Ducks.DuckDef { id = "plain", health = 1, flight = Flight() },
-                new Core.Ducks.DuckDef { id = "tough", health = 3, flight = Flight() },
+                new Core.Ducks.DuckDef { id = "plain", health = 1, points = 10, flight = Flight() },
+                new Core.Ducks.DuckDef { id = "tough", health = 3, points = 30, flight = Flight() },
             },
             new[] { new Core.Waves.LevelDef { id = "one", waves = new[] { Wave("plain", 3, 2) } } },
+            new Core.Economy.ScoringDef { comboSeconds = 2f, comboMax = 3, perfectBonus = 50 },
             new Core.Content.ControlsDef
             {
                 grabReach = 0.2f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, shotRange = 100f,

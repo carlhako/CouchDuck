@@ -27,7 +27,7 @@ namespace CouchDuck.Game.Boot
 
         IEnumerator Start()
         {
-            if (!MouseForced() && XRGeneralSettings.Instance != null)
+            if (!MouseForced && XRGeneralSettings.Instance != null)
             {
                 xr = XRGeneralSettings.Instance.Manager;
                 yield return xr.InitializeLoader();
@@ -47,12 +47,16 @@ namespace CouchDuck.Game.Boot
             xr.DeinitializeLoader();
         }
 
-        static bool MouseForced()
+        /// <summary>Someone asked for the mouse rig, which is how the game is tested.</summary>
+        public static bool MouseForced
         {
+            get
+            {
 #if UNITY_EDITOR
-            if (UnityEditor.SessionState.GetBool(ForceMouseKey, false)) return true;
+                if (UnityEditor.SessionState.GetBool(ForceMouseKey, false)) return true;
 #endif
-            return System.Array.IndexOf(System.Environment.GetCommandLineArgs(), ForceMouseArgument) >= 0;
+                return System.Array.IndexOf(System.Environment.GetCommandLineArgs(), ForceMouseArgument) >= 0;
+            }
         }
     }
 }

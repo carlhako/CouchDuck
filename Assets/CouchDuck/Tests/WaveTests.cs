@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using CouchDuck.Core;
+using CouchDuck.Core.Save;
 using NUnit.Framework;
 
 namespace CouchDuck.Tests
@@ -17,7 +18,7 @@ namespace CouchDuck.Tests
         [SetUp]
         public void SetUp()
         {
-            hunt = new Hunt(TestContent.Make());
+            hunt = new Hunt(TestContent.Make(), new SaveData());
             gun = hunt.AddWeapon("gun").Id;
             cannon = hunt.AddWeapon("cannon").Id;
             log = new EventLog(hunt.Events);
@@ -140,7 +141,7 @@ namespace CouchDuck.Tests
             Assert.That(log.Order, Is.EqualTo(new[]
             {
                 typeof(LevelStarted), typeof(WaveStarted), typeof(DuckSpawned), typeof(ShotFired),
-                typeof(DuckHit), typeof(DuckKilled), typeof(WaveEnded), typeof(LevelEnded),
+                typeof(DuckHit), typeof(DuckKilled), typeof(WaveEnded), typeof(LevelEnded), typeof(PointsChanged),
             }));
         }
 

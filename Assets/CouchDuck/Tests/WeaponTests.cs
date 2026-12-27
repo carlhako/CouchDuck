@@ -1,5 +1,6 @@
 using System.Linq;
 using CouchDuck.Core;
+using CouchDuck.Core.Save;
 using CouchDuck.Core.Weapons;
 using NUnit.Framework;
 
@@ -16,7 +17,7 @@ namespace CouchDuck.Tests
         [SetUp]
         public void SetUp()
         {
-            hunt = new Hunt(TestContent.Make());
+            hunt = new Hunt(TestContent.Make(), new SaveData());
             gun = hunt.AddWeapon("gun");
             log = new EventLog(hunt.Events);
         }

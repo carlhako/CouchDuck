@@ -70,8 +70,12 @@ namespace CouchDuck.Core
         public readonly int Weapon;
         public readonly int Duck;
         public readonly string DuckType;
-        public DuckKilled(PlayerId player, int weapon, int duck, string duckType) =>
-            (Player, Weapon, Duck, DuckType) = (player, weapon, duck, duckType);
+        /// <summary>What this kill paid, combo included.</summary>
+        public readonly int Points;
+        /// <summary>What the points were multiplied by. 1 is a kill on its own.</summary>
+        public readonly int Combo;
+        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo) =>
+            (Player, Weapon, Duck, DuckType, Points, Combo) = (player, weapon, duck, duckType, points, combo);
     }
 
     public readonly struct DuckEscaped
@@ -96,7 +100,16 @@ namespace CouchDuck.Core
     {
         public readonly string Level;
         public readonly bool Passed;
-        public LevelEnded(string level, bool passed) => (Level, Passed) = (level, passed);
+        /// <summary>Collected in this attempt. Only a passed level puts them in the bank.</summary>
+        public readonly int Points;
+        public LevelEnded(string level, bool passed, int points) => (Level, Passed, Points) = (level, passed, points);
+    }
+
+    /// <summary>The bank changed. Total is what there is to spend now.</summary>
+    public readonly struct PointsChanged
+    {
+        public readonly int Total;
+        public PointsChanged(int total) => Total = total;
     }
 
     public readonly struct WaveStarted
@@ -115,8 +128,10 @@ namespace CouchDuck.Core
         public readonly int Killed;
         public readonly int DuckCount;
         public readonly int PassMark;
+        /// <summary>Extra points for hitting every duck. 0 if one got away.</summary>
+        public readonly int PerfectBonus;
         public bool Passed => Killed >= PassMark;
-        public WaveEnded(int killed, int duckCount, int passMark) =>
-            (Killed, DuckCount, PassMark) = (killed, duckCount, passMark);
+        public WaveEnded(int killed, int duckCount, int passMark, int perfectBonus) =>
+            (Killed, DuckCount, PassMark, PerfectBonus) = (killed, duckCount, passMark, perfectBonus);
     }
 }

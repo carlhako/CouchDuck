@@ -5,7 +5,7 @@ description: Add a new duck type to CouchDuck, or change how one flies, looks, s
 
 # Add a duck
 
-The id ties everything together: lower case, one word, for example `teal`. Look up health and behaviour in the
+The id ties everything together: lower case, one word, for example `teal`. Look up health, points and behaviour in the
 Ducks table of `docs/DESIGN.md`. If the duck is not there, agree it with the owner and add a row first.
 
 ## Only tuning an existing duck?

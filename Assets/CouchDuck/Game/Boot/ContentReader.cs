@@ -1,6 +1,7 @@
 using System;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Ducks;
+using CouchDuck.Core.Economy;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
 using UnityEngine;
@@ -14,10 +15,12 @@ namespace CouchDuck.Game.Boot
         [Serializable] sealed class DuckFile { public DuckDef[] ducks; }
         [Serializable] sealed class LevelFile { public LevelDef[] levels; }
 
-        public static GameContent Read(string weaponsJson, string ducksJson, string levelsJson, string controlsJson) => new GameContent(
+        public static GameContent Read(string weaponsJson, string ducksJson, string levelsJson, string scoringJson,
+            string controlsJson) => new GameContent(
             JsonUtility.FromJson<WeaponFile>(weaponsJson).weapons,
             JsonUtility.FromJson<DuckFile>(ducksJson).ducks,
             JsonUtility.FromJson<LevelFile>(levelsJson).levels,
+            JsonUtility.FromJson<ScoringDef>(scoringJson),
             JsonUtility.FromJson<ControlsDef>(controlsJson));
     }
 }

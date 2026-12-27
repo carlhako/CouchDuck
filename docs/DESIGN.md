@@ -19,7 +19,7 @@ Items marked (proposed) were filled in by Claude and can be changed freely. All 
 - A wave ends when every duck is dead or gone. After a short rest the next one starts by itself.
 - Every gun empty: remaining ducks speed off and no more come, so nobody sits waiting. It also tells you that you blew it.
 - Missed pass mark: the level fails and restarts from wave 1. A failed level pays nothing: points are only banked when every wave is passed.
-- Hitting every duck in a wave gives a "Perfect" bonus (proposed).
+- Hitting every duck in a wave gives a "Perfect" bonus of 100 points (proposed).
 
 ## Levels in v1: 15 (proposed)
 One marsh, three looks. Changing light and weather is cheap; new places can come later.
@@ -40,7 +40,7 @@ One marsh, three looks. Changing light and weather is cheap; new places can come
 | Balloon duck | 1 | 25 | Explodes and takes nearby ducks with it |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark |
 
-Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark.
+Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 
 ## Weapons
 Each weapon has its own ammo, so bringing more weapons means more ammo. Three slots hold it in check:

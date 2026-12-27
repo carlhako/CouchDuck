@@ -131,6 +131,14 @@ def tune(notes):
     return track
 
 
+def combo_bell(rng):
+    """Rung by a combo. The game plays it higher with every step."""
+    track = silence(0.5)
+    for ratio, gain, fade in ((1, 0.6, 0.12), (2.76, 0.25, 0.06), (5.4, 0.12, 0.03)):
+        add(track, tone(0.5, fade, 880 * ratio), gain=gain)
+    return track
+
+
 def wave_start(rng):
     return tune([(294, 0.13), (294, 0.13), (440, 0.4)])
 
@@ -152,6 +160,7 @@ SOUNDS = {
     pistol_fire: 0.9, pistol_dry: 0.35, pistol_reload: 0.5, pistol_empty: 0.45,
     mallard_quack: 0.6, duck_pop: 0.85,
     wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35, level_pass: 0.4,
+    combo_bell: 0.3,
 }
 
 

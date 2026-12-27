@@ -27,9 +27,9 @@ docs/                     design, architecture, roadmap
 tools/                    check, rebuild, shot, play, balance scripts
 art/                      Blender Python scripts, one per model, and sounds.py for the sounds
 Assets/CouchDuck/
-  Content/                weapons.json ducks.json levels.json controls.json (later upgrades.json)
-  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Content/ (later Economy/ Save/)
-  Game/                   Ducks/ Weapons/ Couch/ Shop/ World/ Effects/ Audio/ Rig/ Boot/
+  Content/                weapons.json ducks.json levels.json scoring.json controls.json (later upgrades.json)
+  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Economy/ Save/ Content/
+  Game/                   Ducks/ Weapons/ Couch/ Shop/ World/ Effects/ Audio/ Save/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
   Models/ Audio/ Shaders/
   Materials/ Scenes/      written by the builders, never by hand
@@ -47,11 +47,12 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points and combo.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded`. Later: `DuckLanded PointsChanged ItemBought`
+Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged`. Later: `DuckLanded ItemBought`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
-Until the lobby exists (M2), `LevelStarter` starts a level when you shoot into an empty sky.
+`LevelScore` counts the points of one attempt. Only a passed level moves them into `Progress`, which is what gets saved.
+Until the lobby exists (M2), `LevelStarter` starts the first level you have not passed when you pull the trigger at an empty sky.
 
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
@@ -78,7 +79,8 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 - All models share one small colour palette texture. Limits: duck 800 triangles, gun 4,000, couch 5,000.
 
 ## Save file
-JSON in the user's app data folder with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.
+`save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.
+A damaged file is kept as `.broken`. `PointsChanged` triggers a save. Mouse test runs use `save-mouse.json`, so they never touch real progress.
 
 ## Ready for later, without building it now
 - **Multiplayer:** Core owns all game state, spawns come from a seed, events carry `PlayerId`, and the couch has two seat positions. No networking package until that milestone.

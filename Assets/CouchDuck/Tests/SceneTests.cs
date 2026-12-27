@@ -68,7 +68,7 @@ namespace CouchDuck.Tests
         public void Every_duck_in_the_content_can_be_seen_shot_and_heard() => WithScene(scene =>
         {
             var templates = Find<DuckFlock>(scene).Templates;
-            var ids = ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"), Json("controls")).Ducks.Select(d => d.id);
+            var ids = ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("controls")).Ducks.Select(d => d.id);
             Assert.That(templates.Select(t => t.Type), Is.EquivalentTo(ids));
             foreach (var duck in templates)
             {
@@ -80,6 +80,7 @@ namespace CouchDuck.Tests
 
             Assert.That(Find<DuckPop>(scene).Pop, Is.Not.Null);
             Assert.That(Find<WaveSounds>(scene).Clips, Has.All.Not.Null);
+            Assert.That(Find<ComboSounds>(scene).Bell, Is.Not.Null);
         });
 
         static string Json(string file) => System.IO.File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");

@@ -31,6 +31,7 @@ namespace CouchDuck.Core.Content
             foreach (var d in content.Ducks)
             {
                 Need(d.health > 0, $"duck {d.id}: health must be above 0");
+                Need(d.points > 0, $"duck {d.id}: points must be above 0");
                 CheckFlight(d.flight, $"duck {d.id}", Need);
             }
 
@@ -41,6 +42,11 @@ namespace CouchDuck.Core.Content
                 Need(waves.Length > 0, $"level {level.id}: has no waves");
                 for (var i = 0; i < waves.Length; i++) CheckWave(content, waves[i], $"level {level.id} wave {i + 1}", Need);
             }
+
+            var scoring = content.Scoring;
+            Need(scoring.comboSeconds > 0, "scoring: comboSeconds must be above 0");
+            Need(scoring.comboMax >= 1, "scoring: comboMax must be at least 1");
+            Need(scoring.perfectBonus >= 0, "scoring: perfectBonus must not be negative");
 
             CheckControls(content.Controls, Need);
             return problems;

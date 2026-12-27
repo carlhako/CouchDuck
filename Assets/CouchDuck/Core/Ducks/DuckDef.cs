@@ -8,6 +8,8 @@ namespace CouchDuck.Core.Ducks
     {
         public string id;
         public int health;
+        /// <summary>What it pays before the combo.</summary>
+        public int points;
         public FlightDef flight;
     }
 }
