@@ -3,7 +3,7 @@
 Seated PC VR duck shooter. The player never moves: they sit on a couch in a marsh and shoot waves of ducks.
 Unity 6.7 LTS (6000.7), URP, OpenXR, C#. Tested on Quest 3 over Link. Windows. MIT, public repo.
 
-**Status: M0 done and tried in the headset. M1 under way: next unticked item in docs/ROADMAP.md.**
+**Status: M0 and M1 done and tried in the headset, and it is fun. Next: M2 in docs/ROADMAP.md.**
 
 The owner does not use the Unity editor. Do editor work yourself through the Unity CLI. If a click is
 truly unavoidable, give exact steps, one at a time.
@@ -31,6 +31,8 @@ Query the editor or use the scripts below instead.
 
 ## Check your work (the editor should be open: `unity open .`)
 - `tools/check.ps1`: compile and run tests. Prints PASS, or the first few errors only.
+- `tools/rebuild.ps1`: regenerates the scene. Run it after changing an editor script, a sound or a new content id.
+  To undo a scene change, undo the script and rebuild. Restoring `Main.unity` with git makes Unity stop and wait on a pop-up.
 - `tools/shot.ps1`: runs the game in mouse mode and saves one screenshot.
 - `play.cmd` (double-click) or `tools/play.ps1`: starts the game in the headset, opening Unity if needed. `-Stop` ends it.
 - `tools/balance.ps1`: bot plays every level and prints one line per level (from M5).

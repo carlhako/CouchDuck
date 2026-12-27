@@ -24,7 +24,7 @@ Rig             VR rig (headset) or Mouse rig (testing without a headset)
 CLAUDE.md                 short rules, loaded in every chat
 docs/                     design, architecture, roadmap
 .claude/skills/           step-by-step recipes, loaded only when used
-tools/                    check, shot, play, balance scripts
+tools/                    check, rebuild, shot, play, balance scripts
 art/                      Blender Python scripts, one per model, and sounds.py for the sounds
 Assets/CouchDuck/
   Content/                weapons.json ducks.json levels.json controls.json (later upgrades.json)

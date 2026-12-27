@@ -22,11 +22,9 @@ namespace CouchDuck.Editor
             root.gameObject.AddComponent<DuckPop>().Configure(flock, BuildFeathers(root), speakers, BuildParts.Sound("duck_pop"));
         }
 
-        // Switched off: the flock copies it for every duck it needs.
         static DuckView BuildMallard(Transform parent)
         {
             var root = BuildParts.Child("Mallard", parent);
-            root.gameObject.SetActive(false);
             var body = BuildParts.Paint("Duck body", new Color(0.5f, 0.5f, 0.52f));
             var dark = BuildParts.Paint("Duck dark", new Color(0.24f, 0.25f, 0.27f));
             var beak = BuildParts.Paint("Duck beak", new Color(0.75f, 0.73f, 0.66f));
@@ -37,16 +35,24 @@ namespace CouchDuck.Editor
             BuildParts.Box("Head", root, new Vector3(0f, 0.15f, 0.44f), new Vector3(0.2f, 0.19f, 0.21f), dark);
             BuildParts.Box("Beak", root, new Vector3(0f, 0.12f, 0.6f), new Vector3(0.12f, 0.05f, 0.14f), beak);
 
+            return Finish(root, "mallard", 0.28f, 1.1f, body, dark);
+        }
+
+        /// <summary>Adds what every duck needs: wings, something to hit, and a voice called {id}_quack.</summary>
+        static DuckView Finish(Transform root, string id, float hitRadius, float hitLength, Material wing, Material wingTip)
+        {
             var hit = root.gameObject.AddComponent<CapsuleCollider>();
             hit.direction = 2;
-            hit.radius = 0.28f;
-            hit.height = 1.1f;
+            hit.radius = hitRadius;
+            hit.height = hitLength;
             hit.center = new Vector3(0f, 0.04f, 0.1f);
 
             var view = root.gameObject.AddComponent<DuckView>();
-            view.Configure("mallard", root.gameObject.AddComponent<DuckTarget>(),
-                BuildWing("Left wing", root, -1f, body, dark), BuildWing("Right wing", root, 1f, body, dark),
-                Speaker(root.gameObject), BuildParts.Sound("mallard_quack"));
+            view.Configure(id, root.gameObject.AddComponent<DuckTarget>(),
+                BuildWing("Left wing", root, -1f, wing, wingTip), BuildWing("Right wing", root, 1f, wing, wingTip),
+                Speaker(root.gameObject), BuildParts.Sound($"{id}_quack"));
+            // Switched off: the flock copies it for every duck it needs.
+            root.gameObject.SetActive(false);
             return view;
         }
 
