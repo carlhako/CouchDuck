@@ -3,7 +3,7 @@
 Seated PC VR duck shooter. The player never moves: they sit on a couch in a marsh and shoot waves of ducks.
 Unity 6.7 LTS (6000.7), URP, OpenXR, C#. Tested on Quest 3 over Link. Windows. MIT, public repo.
 
-**Status: M0 and M1 done and tried in the headset, and it is fun. Next: M2 in docs/ROADMAP.md.**
+**Status: M0 to M2 built. Levels 2 and 3 still need a try in the headset. Next: M3 in docs/ROADMAP.md.**
 
 The owner does not use the Unity editor. Do editor work yourself through the Unity CLI. If a click is
 truly unavoidable, give exact steps, one at a time.

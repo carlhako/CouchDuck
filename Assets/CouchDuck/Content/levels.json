@@ -5,9 +5,29 @@
       "name": "First light",
       "restSeconds": 4,
       "waves": [
-        { "duck": "mallard", "count": 10, "passMark": 6, "secondsBetweenDucks": 1.5, "duckSpeed": 0.75 },
-        { "duck": "mallard", "count": 10, "passMark": 6, "secondsBetweenDucks": 1.5, "duckSpeed": 0.85 },
-        { "duck": "mallard", "count": 10, "passMark": 6, "secondsBetweenDucks": 1.5, "duckSpeed": 1 }
+        { "duck": "mallard", "count": 10, "passMark": 6, "groupSize": 1, "secondsBetweenGroups": 1.5, "duckSpeed": 0.75 },
+        { "duck": "mallard", "count": 10, "passMark": 6, "groupSize": 1, "secondsBetweenGroups": 1.5, "duckSpeed": 0.85 },
+        { "duck": "mallard", "count": 10, "passMark": 6, "groupSize": 1, "secondsBetweenGroups": 1.5, "duckSpeed": 1 }
+      ]
+    },
+    {
+      "id": "dawn-2",
+      "name": "Double trouble",
+      "restSeconds": 4,
+      "waves": [
+        { "duck": "mallard", "count": 12, "passMark": 7, "groupSize": 2, "secondsBetweenGroups": 3, "duckSpeed": 0.85 },
+        { "duck": "mallard", "count": 14, "passMark": 9, "groupSize": 2, "secondsBetweenGroups": 2.7, "duckSpeed": 0.95 },
+        { "duck": "mallard", "count": 16, "passMark": 10, "groupSize": 2, "secondsBetweenGroups": 2.4, "duckSpeed": 1 }
+      ]
+    },
+    {
+      "id": "dawn-3",
+      "name": "Rush hour",
+      "restSeconds": 4,
+      "waves": [
+        { "duck": "mallard", "count": 15, "passMark": 9, "groupSize": 1, "secondsBetweenGroups": 0.9, "duckSpeed": 1 },
+        { "duck": "mallard", "count": 18, "passMark": 11, "groupSize": 3, "secondsBetweenGroups": 3.2, "duckSpeed": 1 },
+        { "duck": "mallard", "count": 24, "passMark": 14, "groupSize": 4, "secondsBetweenGroups": 3.4, "duckSpeed": 1.1 }
       ]
     }
   ]

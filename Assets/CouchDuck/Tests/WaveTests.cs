@@ -48,6 +48,22 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void Ducks_can_come_in_groups_and_the_last_may_be_smaller()
+        {
+            var wave = TestContent.Wave("plain", 5, 1);
+            wave.groupSize = 2;
+            hunt.StartLevel(TestContent.Level(wave), 1);
+            foreach (var expected in new[] { 2, 4, 5, 5 })
+            {
+                hunt.Tick(0.01);
+                Assert.That(log.Of<DuckSpawned>(), Has.Count.EqualTo(expected));
+                hunt.Tick(1);
+            }
+
+            Assert.That(log.Of<DuckSpawned>().Select(d => d.PathSeed).Distinct().Count(), Is.EqualTo(5));
+        }
+
+        [Test]
         public void The_same_seed_gives_the_same_flights()
         {
             int[] Flights(int seed)

@@ -45,6 +45,14 @@ namespace CouchDuck.Tests
             AssertWaveProblem(TestContent.Wave("plain", 2, 3), "passMark is above the duck count");
 
         [Test]
+        public void A_forgotten_group_size_is_caught()
+        {
+            var wave = TestContent.Wave("plain", 2, 1);
+            wave.groupSize = 0;
+            AssertWaveProblem(wave, "groupSize must be above 0");
+        }
+
+        [Test]
         public void A_misspelled_duck_is_caught() =>
             AssertWaveProblem(TestContent.Wave("plian", 2, 1), "there is no duck called 'plian'");
 

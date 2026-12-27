@@ -89,6 +89,9 @@ namespace CouchDuck.Tests
         static Core.Ducks.RangeDef Range(float min, float max) => new Core.Ducks.RangeDef { min = min, max = max };
 
         public static Core.Waves.WaveDef Wave(string duck, int count, int passMark) =>
-            new Core.Waves.WaveDef { duck = duck, count = count, passMark = passMark, secondsBetweenDucks = 1f, duckSpeed = 1f };
+            new Core.Waves.WaveDef
+            {
+                duck = duck, count = count, passMark = passMark, groupSize = 1, secondsBetweenGroups = 1f, duckSpeed = 1f,
+            };
     }
 }

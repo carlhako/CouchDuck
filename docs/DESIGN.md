@@ -17,7 +17,7 @@ Items marked (proposed) were filled in by Claude and can be changed freely. All 
 5. **Spend points.** Everything you buy is permanent.
 
 ## Waves
-- Each wave has a duck count, a pass mark and a spawn pattern. Example, level 1 wave 1: 10 ducks, hit 6 to pass.
+- Each wave has a duck count, a pass mark and a spawn pattern: how many go up together, and how often. Example, level 1 wave 1: 10 ducks, hit 6 to pass.
 - A wave ends when every duck is dead or gone. After a short rest the next one starts by itself.
 - Every gun empty: remaining ducks speed off and no more come, so nobody sits waiting. It also tells you that you blew it.
 - Missed pass mark: the level fails and restarts from wave 1. A failed level pays nothing: points are only banked when every wave is passed.

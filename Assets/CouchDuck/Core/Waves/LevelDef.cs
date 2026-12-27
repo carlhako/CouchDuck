@@ -20,7 +20,9 @@ namespace CouchDuck.Core.Waves
         public string duck;
         public int count;
         public int passMark;
-        public float secondsBetweenDucks;
+        /// <summary>How many go up together. 1 is one by one. The last group may be smaller.</summary>
+        public int groupSize;
+        public float secondsBetweenGroups;
         /// <summary>1 is the duck's own speed, 0.75 is a quarter slower.</summary>
         public float duckSpeed;
     }

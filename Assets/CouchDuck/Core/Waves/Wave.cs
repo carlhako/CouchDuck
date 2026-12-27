@@ -36,11 +36,11 @@ namespace CouchDuck.Core.Waves
             random = new Random(seed);
         }
 
-        /// <summary>The first duck goes up on the first tick.</summary>
+        /// <summary>The first group goes up on the first tick.</summary>
         public void Tick(double seconds)
         {
             elapsed += seconds;
-            while (!fled && spawned < def.count && spawned * (double)def.secondsBetweenDucks <= elapsed)
+            while (!fled && spawned < def.count && spawned / def.groupSize * (double)def.secondsBetweenGroups <= elapsed)
             {
                 var duck = new Duck(nextDuckId(), duckDef);
                 flying.Add(duck.Id, duck);
