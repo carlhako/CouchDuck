@@ -38,6 +38,7 @@ namespace CouchDuck.Editor
             ApplyGraphics();
             KeepOnlyPcQuality();
             ApplyXr();
+            ApplyAudio();
             AssetDatabase.SaveAssets();
         }
 
@@ -68,6 +69,15 @@ namespace CouchDuck.Editor
             var defaults = settings.FindProperty("m_PerPlatformDefaultQuality");
             for (var i = 0; i < defaults.arraySize; i++)
                 defaults.GetArrayElementAtIndex(i).FindPropertyRelative("second").intValue = 0;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Small buffers, so a gunshot is heard about 20 ms after the trigger instead of 85.
+        static void ApplyAudio()
+        {
+            var settings = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/AudioManager.asset").First());
+            settings.FindProperty("m_RequestedDSPBufferSize").intValue = 256;
+            settings.FindProperty("m_DSPBufferSize").intValue = 256;
             settings.ApplyModifiedPropertiesWithoutUndo();
         }
 

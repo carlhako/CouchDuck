@@ -1,5 +1,6 @@
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Weapons;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -34,7 +35,19 @@ namespace CouchDuck.Editor
             gun.Configure(runner, "pistol", slot, muzzle);
             root.gameObject.AddComponent<GunFeedback>().Configure(gun, model, slide, BuildFlash(muzzle));
             root.gameObject.AddComponent<Tracer>().Configure(gun, BuildTracer(root));
+            AddSounds(root.gameObject, gun, "pistol");
             return gun;
+        }
+
+        static void AddSounds(GameObject root, Gun gun, string type)
+        {
+            AudioClip Clip(string what) => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/CouchDuck/Audio/{type}_{what}.wav");
+            var source = root.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.dopplerLevel = 0f;
+            // Mostly from where the gun is, but never all in one ear.
+            source.spatialBlend = 0.7f;
+            root.AddComponent<GunSounds>().Configure(gun, source, Clip("fire"), Clip("dry"), Clip("reload"));
         }
 
         static GameObject BuildFlash(Transform muzzle)

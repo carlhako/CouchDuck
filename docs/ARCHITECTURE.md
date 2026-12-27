@@ -25,7 +25,7 @@ CLAUDE.md                 short rules, loaded in every chat
 docs/                     design, architecture, roadmap
 .claude/skills/           step-by-step recipes, loaded only when used
 tools/                    check, shot, play, balance scripts
-art/                      Blender Python scripts, one per model
+art/                      Blender Python scripts, one per model, and sounds.py for the sounds
 Assets/CouchDuck/
   Content/                weapons.json ducks.json levels.json controls.json (later upgrades.json)
   Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Content/ (later Economy/ Save/)
@@ -53,7 +53,7 @@ Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
-- Names connect things: id `shotgun` uses `shotgun.fbx`, `shotgun.prefab` and `shotgun_fire.ogg`.
+- Names connect things: id `shotgun` uses `shotgun.fbx`, `shotgun.prefab` and `shotgun_fire.wav`.
 - A test loads every file and fails on typos, missing models or impossible waves (pass mark above the duck count, too little ammo).
 - One modifier system changes weapon stats. Upgrades use it now, power-ups use it later.
 

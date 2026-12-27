@@ -56,6 +56,13 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_gun_has_all_its_sounds() => WithScene(scene =>
+        {
+            foreach (var gun in Find<Armoury>(scene).Guns)
+                Assert.That(gun.GetComponent<GunSounds>().Clips, Has.All.Not.Null, gun.name);
+        });
+
+        [Test]
         public void Every_hand_can_take_guns() => WithScene(scene =>
         {
             var hands = Find<Armoury>(scene).Hands;
