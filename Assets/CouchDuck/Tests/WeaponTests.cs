@@ -1,0 +1,110 @@
+using CouchDuck.Core;
+using CouchDuck.Core.Weapons;
+using NUnit.Framework;
+
+namespace CouchDuck.Tests
+{
+    public class WeaponTests
+    {
+        static readonly PlayerId Second = new PlayerId(1);
+
+        Hunt hunt;
+        Weapon gun;
+        EventLog log;
+
+        [SetUp]
+        public void SetUp()
+        {
+            hunt = new Hunt(TestContent.Make());
+            gun = hunt.AddWeapon("gun");
+            log = new EventLog(hunt.Events);
+        }
+
+        bool FireWhenReady()
+        {
+            hunt.Tick(1);
+            return hunt.Fire(Second, gun.Id);
+        }
+
+        [Test]
+        public void Ammo_per_wave_includes_the_loaded_magazine() => AssertAmmo(3, 2);
+
+        [Test]
+        public void A_shot_uses_one_round_and_says_who_fired()
+        {
+            Assert.That(FireWhenReady(), Is.True);
+            AssertAmmo(2, 2);
+            var shot = log.Of<ShotFired>()[0];
+            Assert.That((shot.Player, shot.Weapon, shot.WeaponType), Is.EqualTo((Second, gun.Id, "gun")));
+        }
+
+        [Test]
+        public void An_empty_magazine_clicks_instead_of_firing()
+        {
+            for (var i = 0; i < 3; i++) FireWhenReady();
+            Assert.That(FireWhenReady(), Is.False);
+            Assert.That(log.Of<ShotFired>(), Has.Count.EqualTo(3));
+            Assert.That(log.Of<DryFired>(), Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void Cannot_fire_faster_than_the_fire_rate()
+        {
+            Assert.That(hunt.Fire(Second, gun.Id), Is.True);
+            hunt.Tick(0.4);
+            Assert.That(hunt.Fire(Second, gun.Id), Is.False);
+            hunt.Tick(0.1);
+            Assert.That(hunt.Fire(Second, gun.Id), Is.True);
+            Assert.That(log.Of<DryFired>(), Is.Empty);
+        }
+
+        [Test]
+        public void Each_gun_has_its_own_ammo_and_fire_rate()
+        {
+            var other = hunt.AddWeapon("gun");
+            Assert.That(hunt.Fire(Second, gun.Id), Is.True);
+            Assert.That(hunt.Fire(Second, other.Id), Is.True);
+            Assert.That(other.Loaded, Is.EqualTo(2));
+            AssertAmmo(2, 2);
+        }
+
+        [Test]
+        public void Reloading_early_loses_no_rounds()
+        {
+            FireWhenReady();
+            Assert.That(hunt.Reload(Second, gun.Id), Is.True);
+            AssertAmmo(3, 1);
+            Assert.That(log.Of<WeaponReloaded>()[0].Player, Is.EqualTo(Second));
+        }
+
+        [Test]
+        public void Reload_loads_what_is_left_then_refuses()
+        {
+            for (var i = 0; i < 3; i++) FireWhenReady();
+            Assert.That(hunt.Reload(Second, gun.Id), Is.True);
+            AssertAmmo(2, 0);
+            FireWhenReady();
+            Assert.That(hunt.Reload(Second, gun.Id), Is.False);
+            AssertAmmo(1, 0);
+            Assert.That(log.Of<WeaponReloaded>(), Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void A_full_magazine_does_not_reload()
+        {
+            Assert.That(hunt.Reload(Second, gun.Id), Is.False);
+            Assert.That(log.Of<WeaponReloaded>(), Is.Empty);
+        }
+
+        [Test]
+        public void A_new_wave_refills_every_gun()
+        {
+            for (var i = 0; i < 3; i++) FireWhenReady();
+            hunt.StartWave(TestContent.Wave("plain", 1, 1), 1);
+            AssertAmmo(3, 2);
+        }
+
+        void AssertAmmo(int loaded, int reserve) =>
+            Assert.That((gun.Loaded, gun.Reserve), Is.EqualTo((loaded, reserve)));
+    }
+}

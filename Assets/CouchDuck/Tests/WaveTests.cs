@@ -1,0 +1,160 @@
+using System;
+using System.Linq;
+using CouchDuck.Core;
+using NUnit.Framework;
+
+namespace CouchDuck.Tests
+{
+    public class WaveTests
+    {
+        static readonly PlayerId Me = PlayerId.First;
+
+        Hunt hunt;
+        EventLog log;
+        int gun;
+        int cannon;
+
+        [SetUp]
+        public void SetUp()
+        {
+            hunt = new Hunt(TestContent.Make());
+            gun = hunt.AddWeapon("gun").Id;
+            cannon = hunt.AddWeapon("cannon").Id;
+            log = new EventLog(hunt.Events);
+        }
+
+        /// <summary>Starts a wave and lets every duck into the air.</summary>
+        int[] AllUp(string duck, int count, int passMark, int seed = 1)
+        {
+            hunt.StartWave(TestContent.Wave(duck, count, passMark), seed);
+            for (var i = 0; i < count; i++) hunt.Tick(1);
+            return log.Of<DuckSpawned>().Select(d => d.Duck).ToArray();
+        }
+
+        [Test]
+        public void Ducks_go_up_one_at_a_time()
+        {
+            hunt.StartWave(TestContent.Wave("plain", 3, 2), 1);
+            Assert.That(log.Of<DuckSpawned>(), Is.Empty);
+            hunt.Tick(0.01);
+            Assert.That(log.Of<DuckSpawned>(), Has.Count.EqualTo(1));
+            hunt.Tick(0.9);
+            Assert.That(log.Of<DuckSpawned>(), Has.Count.EqualTo(1));
+            hunt.Tick(0.1);
+            Assert.That(log.Of<DuckSpawned>(), Has.Count.EqualTo(2));
+            hunt.Tick(100);
+            Assert.That(log.Of<DuckSpawned>().Select(d => d.Duck).Distinct().Count(), Is.EqualTo(3));
+        }
+
+        [Test]
+        public void The_same_seed_gives_the_same_flights()
+        {
+            int[] Flights(int seed)
+            {
+                SetUp();
+                AllUp("plain", 5, 1, seed);
+                return log.Of<DuckSpawned>().Select(d => d.PathSeed).ToArray();
+            }
+
+            Assert.That(Flights(7), Is.EqualTo(Flights(7)));
+            Assert.That(Flights(7), Is.Not.EqualTo(Flights(8)));
+        }
+
+        [Test]
+        public void A_tough_duck_takes_several_hits()
+        {
+            var duck = AllUp("tough", 1, 1)[0];
+            hunt.HitDuck(Me, gun, duck);
+            hunt.HitDuck(Me, gun, duck);
+            Assert.That(log.Of<DuckKilled>(), Is.Empty);
+            hunt.HitDuck(Me, gun, duck);
+            Assert.That(log.Of<DuckHit>().Select(h => h.HealthLeft), Is.EqualTo(new[] { 2, 1, 0 }));
+            Assert.That(log.Of<DuckKilled>(), Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void A_big_gun_kills_a_tough_duck_at_once()
+        {
+            var duck = AllUp("tough", 1, 1)[0];
+            hunt.HitDuck(new PlayerId(1), cannon, duck);
+            Assert.That(log.Of<DuckHit>()[0].HealthLeft, Is.EqualTo(0));
+            var kill = log.Of<DuckKilled>()[0];
+            Assert.That((kill.Player, kill.Weapon, kill.Duck, kill.DuckType),
+                Is.EqualTo((new PlayerId(1), cannon, duck, "tough")));
+        }
+
+        [Test]
+        public void A_duck_only_leaves_once()
+        {
+            var ducks = AllUp("plain", 3, 1);
+            Assert.That(hunt.HitDuck(Me, gun, ducks[0]), Is.True);
+            Assert.That(hunt.HitDuck(Me, gun, ducks[0]), Is.False);
+            Assert.That(hunt.DuckGotAway(ducks[0]), Is.False);
+            Assert.That(hunt.DuckGotAway(ducks[1]), Is.True);
+            Assert.That(hunt.HitDuck(Me, gun, ducks[1]), Is.False);
+            Assert.That(log.Of<DuckKilled>(), Has.Count.EqualTo(1));
+            Assert.That(log.Of<DuckEscaped>(), Has.Count.EqualTo(1));
+            Assert.That(hunt.InWave, Is.True);
+        }
+
+        [TestCase(2, true)]
+        [TestCase(1, false)]
+        public void The_pass_mark_decides_the_wave(int kills, bool passed)
+        {
+            var ducks = AllUp("plain", 3, 2);
+            foreach (var duck in ducks.Take(kills)) hunt.HitDuck(Me, gun, duck);
+            foreach (var duck in ducks.Skip(kills)) hunt.DuckGotAway(duck);
+
+            var end = log.Of<WaveEnded>().Single();
+            Assert.That((end.Killed, end.DuckCount, end.Passed), Is.EqualTo((kills, 3, passed)));
+            Assert.That(hunt.InWave, Is.False);
+        }
+
+        [Test]
+        public void An_empty_sky_does_not_end_the_wave_while_ducks_are_still_to_come()
+        {
+            hunt.StartWave(TestContent.Wave("plain", 2, 1), 1);
+            hunt.Tick(0);
+            hunt.HitDuck(Me, gun, log.Of<DuckSpawned>()[0].Duck);
+            Assert.That(hunt.InWave, Is.True);
+        }
+
+        [Test]
+        public void Events_arrive_in_the_order_things_happened()
+        {
+            var duck = AllUp("plain", 1, 1)[0];
+            hunt.Fire(Me, gun);
+            hunt.HitDuck(Me, gun, duck);
+            Assert.That(log.Order, Is.EqualTo(new[]
+            {
+                typeof(WaveStarted), typeof(DuckSpawned), typeof(ShotFired),
+                typeof(DuckHit), typeof(DuckKilled), typeof(WaveEnded),
+            }));
+        }
+
+        [Test]
+        public void The_next_wave_can_start_as_soon_as_one_ends()
+        {
+            var next = TestContent.Wave("plain", 1, 1);
+            void Restart(WaveEnded _)
+            {
+                hunt.Events.Unsubscribe<WaveEnded>(Restart);
+                hunt.StartWave(next, 2);
+            }
+
+            hunt.Events.Subscribe<WaveEnded>(Restart);
+            var first = AllUp("plain", 1, 1)[0];
+            hunt.HitDuck(Me, gun, first);
+            Assert.That(hunt.InWave, Is.True);
+            hunt.Tick(0);
+            Assert.That(log.Of<DuckSpawned>().Last().Duck, Is.Not.EqualTo(first));
+        }
+
+        [Test]
+        public void Two_waves_cannot_run_at_once()
+        {
+            hunt.StartWave(TestContent.Wave("plain", 1, 1), 1);
+            Assert.Throws<InvalidOperationException>(() => hunt.StartWave(TestContent.Wave("plain", 1, 1), 1));
+        }
+    }
+}

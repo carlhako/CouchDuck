@@ -1,0 +1,55 @@
+using System;
+
+namespace CouchDuck.Core.Weapons
+{
+    enum TriggerResult { Fired, Empty, TooSoon }
+
+    /// <summary>One gun on the couch and the rounds it has left. Only Hunt changes it, anyone may read it.</summary>
+    public sealed class Weapon
+    {
+        // Frame times add up with tiny errors. Without slack a shot due exactly now can be refused.
+        const double Slack = 1e-6;
+
+        readonly WeaponDef def;
+        double nextShotAt = double.NegativeInfinity;
+
+        public int Id { get; }
+        public string Type => def.id;
+        public int Damage => def.damage;
+        public int Magazine => def.magazine;
+        public int Loaded { get; private set; }
+        public int Reserve { get; private set; }
+
+        internal Weapon(int id, WeaponDef def)
+        {
+            Id = id;
+            this.def = def;
+            Refill();
+        }
+
+        internal TriggerResult PullTrigger(double now)
+        {
+            if (now + Slack < nextShotAt) return TriggerResult.TooSoon;
+            if (Loaded == 0) return TriggerResult.Empty;
+            Loaded--;
+            nextShotAt = now + 1.0 / def.shotsPerSecond;
+            return TriggerResult.Fired;
+        }
+
+        /// <summary>Tops up the magazine. Rounds still in it are kept, so reloading early costs nothing.</summary>
+        internal bool Reload()
+        {
+            var moved = Math.Min(def.magazine - Loaded, Reserve);
+            if (moved == 0) return false;
+            Loaded += moved;
+            Reserve -= moved;
+            return true;
+        }
+
+        internal void Refill()
+        {
+            Loaded = Math.Min(def.magazine, def.ammoPerWave);
+            Reserve = def.ammoPerWave - Loaded;
+        }
+    }
+}

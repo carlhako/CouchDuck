@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CouchDuck.Core;
+
+namespace CouchDuck.Tests
+{
+    /// <summary>Writes down every Core event in the order it happened.</summary>
+    sealed class EventLog
+    {
+        readonly List<object> all = new List<object>();
+
+        public IEnumerable<Type> Order => all.Select(e => e.GetType());
+        public List<T> Of<T>() => all.OfType<T>().ToList();
+        public void Clear() => all.Clear();
+
+        public EventLog(EventBus events)
+        {
+            void Record<T>() where T : struct => events.Subscribe<T>(e => all.Add(e));
+            Record<ShotFired>();
+            Record<DryFired>();
+            Record<WeaponReloaded>();
+            Record<DuckSpawned>();
+            Record<DuckHit>();
+            Record<DuckKilled>();
+            Record<DuckEscaped>();
+            Record<WaveStarted>();
+            Record<WaveEnded>();
+        }
+    }
+
+    /// <summary>Small made-up content, so tuning the real JSON never breaks a rule test.</summary>
+    static class TestContent
+    {
+        public static Core.Content.GameContent Make() => new Core.Content.GameContent(
+            new[]
+            {
+                new Core.Weapons.WeaponDef { id = "gun", damage = 1, magazine = 3, ammoPerWave = 5, shotsPerSecond = 2f },
+                new Core.Weapons.WeaponDef { id = "cannon", damage = 9, magazine = 1, ammoPerWave = 1, shotsPerSecond = 1f },
+            },
+            new[]
+            {
+                new Core.Ducks.DuckDef { id = "plain", health = 1 },
+                new Core.Ducks.DuckDef { id = "tough", health = 3 },
+            },
+            new[] { new Core.Waves.LevelDef { id = "one", waves = new[] { Wave("plain", 3, 2) } } });
+
+        public static Core.Waves.WaveDef Wave(string duck, int count, int passMark) =>
+            new Core.Waves.WaveDef { duck = duck, count = count, passMark = passMark, secondsBetweenDucks = 1f };
+    }
+}

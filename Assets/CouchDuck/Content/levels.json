@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "id": "dawn-1",
+      "waves": [
+        { "duck": "mallard", "count": 10, "passMark": 6, "secondsBetweenDucks": 1.5 }
+      ]
+    }
+  ]
+}

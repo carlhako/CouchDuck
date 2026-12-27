@@ -14,7 +14,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 **Try it:** sit on a grey couch in VR, see your controllers move, recentre works. Code is on GitHub.
 
 ## M1 Is it fun?
-- [ ] Core: events, weapon ammo and reload, duck health, one wave
+- [x] Core: events, weapon ammo and reload, duck health, one wave
 - [ ] Pistol: grab, shoot, vibration, flick reload, returns to its slot
 - [ ] Mallard with simple flight paths and a feather burst
 - [ ] Placeholder sounds

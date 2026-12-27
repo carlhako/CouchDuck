@@ -1,0 +1,5 @@
+{
+  "weapons": [
+    { "id": "pistol", "damage": 1, "magazine": 8, "ammoPerWave": 24, "shotsPerSecond": 6 }
+  ]
+}

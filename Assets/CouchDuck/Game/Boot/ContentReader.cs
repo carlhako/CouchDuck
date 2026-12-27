@@ -1,0 +1,22 @@
+using System;
+using CouchDuck.Core.Content;
+using CouchDuck.Core.Ducks;
+using CouchDuck.Core.Waves;
+using CouchDuck.Core.Weapons;
+using UnityEngine;
+
+namespace CouchDuck.Game.Boot
+{
+    /// <summary>Turns the text of the Content JSON files into something Core can use.</summary>
+    public static class ContentReader
+    {
+        [Serializable] sealed class WeaponFile { public WeaponDef[] weapons; }
+        [Serializable] sealed class DuckFile { public DuckDef[] ducks; }
+        [Serializable] sealed class LevelFile { public LevelDef[] levels; }
+
+        public static GameContent Read(string weaponsJson, string ducksJson, string levelsJson) => new GameContent(
+            JsonUtility.FromJson<WeaponFile>(weaponsJson).weapons,
+            JsonUtility.FromJson<DuckFile>(ducksJson).ducks,
+            JsonUtility.FromJson<LevelFile>(levelsJson).levels);
+    }
+}

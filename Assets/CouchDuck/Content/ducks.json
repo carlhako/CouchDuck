@@ -1,0 +1,5 @@
+{
+  "ducks": [
+    { "id": "mallard", "health": 1 }
+  ]
+}

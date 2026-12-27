@@ -28,7 +28,7 @@ tools/                    check, shot, play, balance scripts
 art/                      Blender Python scripts, one per model
 Assets/CouchDuck/
   Content/                weapons.json ducks.json levels.json upgrades.json
-  Core/                   Waves/ Weapons/ Ducks/ Economy/ Save/ Events.cs
+  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Content/ (later Economy/ Save/)
   Game/                   Ducks/ Weapons/ Couch/ Shop/ World/ Effects/ Audio/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
   Models/ Audio/ Shaders/
@@ -41,13 +41,13 @@ Assets/XR/ Assets/XRI/   settings files that Unity's VR packages insist on keepi
 Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless compile times hurt.
 
 ## How a shot flows
-1. Rig reports the trigger. Weapon view sends `Fire(player, weapon)` to Core.
+1. Rig reports the trigger. Weapon view calls `Hunt.Fire(player, weapon)`. `Hunt` is the only way into Core.
 2. Core checks ammo, magazine and fire rate, then answers yes or no.
-3. On yes, Game casts the ray and reports which ducks were hit.
+3. On yes, Game casts the ray and calls `Hunt.HitDuck` for each duck in the way.
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points and combo.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events: `ShotFired DuckSpawned DuckHit DuckKilled DuckEscaped DuckLanded WaveStarted WaveEnded LevelEnded PointsChanged ItemBought`
+Events now: `ShotFired DryFired WeaponReloaded DuckSpawned DuckHit DuckKilled DuckEscaped WaveStarted WaveEnded`. Later: `DuckLanded LevelEnded PointsChanged ItemBought`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 

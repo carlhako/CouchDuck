@@ -1,0 +1,68 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using CouchDuck.Core.Content;
+using CouchDuck.Core.Ducks;
+using CouchDuck.Core.Waves;
+using CouchDuck.Core.Weapons;
+using CouchDuck.Game.Boot;
+using NUnit.Framework;
+
+namespace CouchDuck.Tests
+{
+    public class ContentTests
+    {
+        static string Json(string file) => File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");
+
+        [Test]
+        public void The_real_content_has_no_problems()
+        {
+            var content = ContentReader.Read(Json("weapons"), Json("ducks"), Json("levels"));
+            Assert.That(ContentRules.Problems(content), Is.Empty);
+        }
+
+        // Unity's JSON reader skips names it does not know, so a typo would otherwise go unnoticed.
+        [TestCase("weapons", typeof(WeaponDef))]
+        [TestCase("ducks", typeof(DuckDef))]
+        [TestCase("levels", typeof(LevelDef), typeof(WaveDef))]
+        public void Every_name_in_the_json_is_spelled_right(string file, params Type[] types)
+        {
+            var known = types.SelectMany(t => t.GetFields()).Select(f => f.Name).Append(file);
+            var used = Regex.Matches(Json(file), "\"([^\"]*)\"\\s*:").Cast<Match>().Select(m => m.Groups[1].Value);
+            Assert.That(used.Distinct().Except(known), Is.Empty);
+        }
+
+        [Test]
+        public void Good_content_passes() => Assert.That(ContentRules.Problems(TestContent.Make()), Is.Empty);
+
+        [Test]
+        public void An_impossible_pass_mark_is_caught() =>
+            AssertWaveProblem(TestContent.Wave("plain", 2, 3), "passMark is above the duck count");
+
+        [Test]
+        public void A_misspelled_duck_is_caught() =>
+            AssertWaveProblem(TestContent.Wave("plian", 2, 1), "there is no duck called 'plian'");
+
+        // All guns together can kill two tough ducks: five rounds of one damage, and one of nine.
+        [Test]
+        public void Too_little_ammo_is_caught() =>
+            AssertWaveProblem(TestContent.Wave("tough", 5, 3), "too little ammo to reach the pass mark");
+
+        [Test]
+        public void Asking_for_something_that_does_not_exist_names_it()
+        {
+            var error = Assert.Throws<KeyNotFoundException>(() => TestContent.Make().Weapon("banana"));
+            Assert.That(error.Message, Does.Contain("banana"));
+        }
+
+        static void AssertWaveProblem(WaveDef wave, string expected)
+        {
+            var good = TestContent.Make();
+            var levels = new[] { new LevelDef { id = "bad", waves = new[] { wave } } };
+            var content = new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), levels);
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { $"level bad wave 1: {expected}" }));
+        }
+    }
+}
