@@ -31,7 +31,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 **Try it:** clear a level, buy the second pistol, quit, restart, still own it.
 
 ## M3 The arsenal
-- [ ] Drop or burst: the pistol drops ducks out of the sky, stronger guns blow them up. A setting per weapon, see DESIGN
+- [x] Drop or burst: the pistol drops ducks out of the sky, stronger guns blow them up. A setting per weapon, see DESIGN
 - [ ] Two-handed holding and couch slots
 - [ ] Shotgun, rifle, sniper with scope. Skill: add-weapon
 - [ ] Upgrade tracks and specials

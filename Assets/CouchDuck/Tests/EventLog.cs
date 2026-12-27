@@ -49,8 +49,8 @@ namespace CouchDuck.Tests
         public static Core.Content.GameContent Make() => new Core.Content.GameContent(
             new[]
             {
-                new Core.Weapons.WeaponDef { id = "gun", damage = 1, magazine = 3, ammoPerWave = 5, shotsPerSecond = 2f },
-                new Core.Weapons.WeaponDef { id = "cannon", damage = 9, magazine = 1, ammoPerWave = 1, shotsPerSecond = 1f },
+                new Core.Weapons.WeaponDef { id = "gun", damage = 1, magazine = 3, ammoPerWave = 5, shotsPerSecond = 2f, kill = "drop" },
+                new Core.Weapons.WeaponDef { id = "cannon", damage = 9, magazine = 1, ammoPerWave = 1, shotsPerSecond = 1f, kill = "burst" },
             },
             new[]
             {

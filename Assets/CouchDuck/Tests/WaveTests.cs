@@ -113,6 +113,16 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void The_gun_that_kills_it_decides_whether_a_duck_drops_or_bursts()
+        {
+            var ducks = AllUp("tough", 2, 1);
+            for (var i = 0; i < 3; i++) hunt.HitDuck(Me, gun, ducks[0]);
+            hunt.HitDuck(Me, gun, ducks[1]);
+            hunt.HitDuck(Me, cannon, ducks[1]);
+            Assert.That(log.Of<DuckKilled>().Select(k => k.Burst), Is.EqualTo(new[] { false, true }));
+        }
+
+        [Test]
         public void A_duck_only_leaves_once()
         {
             var ducks = AllUp("plain", 3, 1);

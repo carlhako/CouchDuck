@@ -6,5 +6,7 @@ namespace CouchDuck.Game.Ducks
     public sealed class DuckTarget : MonoBehaviour
     {
         public int Duck { get; set; }
+        /// <summary>Off for a duck on its way down, so it never catches a bullet meant for one behind it.</summary>
+        public bool Solid { set => GetComponent<Collider>().enabled = value; }
     }
 }

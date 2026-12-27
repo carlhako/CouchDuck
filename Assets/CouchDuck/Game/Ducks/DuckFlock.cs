@@ -13,13 +13,18 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] DuckView[] templates;
 
         readonly List<DuckView> flying = new List<DuckView>();
+        readonly List<DuckView> falling = new List<DuckView>();
         readonly List<DuckView> resting = new List<DuckView>();
         EventBus events;
 
         public DuckView[] Templates => templates;
 
-        /// <summary>A duck was shot out of the sky here.</summary>
+        /// <summary>A duck was blown up here.</summary>
         public event Action<Vector3> Popped;
+        /// <summary>A duck was shot here and starts to fall.</summary>
+        public event Action<Vector3> Dropped;
+        /// <summary>A dropped duck hit the ground here.</summary>
+        public event Action<Vector3> Landed;
 
         public void Configure(HuntRunner huntRunner, DuckView[] duckTemplates)
         {
@@ -45,11 +50,20 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DucksFled>(OnFled);
         }
 
-        // Backwards, because a duck that gets away leaves the list while we are going through it.
+        // Backwards, because a duck that is done leaves its list while we are going through it.
         void Update()
         {
             for (var i = flying.Count - 1; i >= 0; i--)
                 if (flying[i].Fly(Time.deltaTime)) runner.Hunt.DuckGotAway(flying[i].Duck);
+
+            for (var i = falling.Count - 1; i >= 0; i--)
+            {
+                var view = falling[i];
+                if (view.Fall(Time.deltaTime)) Landed?.Invoke(view.transform.position);
+                if (!view.Gone) continue;
+                falling.RemoveAt(i);
+                Rest(view);
+            }
         }
 
         void OnSpawned(DuckSpawned spawned)
@@ -62,26 +76,44 @@ namespace CouchDuck.Game.Ducks
 
         void OnKilled(DuckKilled killed)
         {
-            var view = Land(killed.Duck);
-            if (view != null) Popped?.Invoke(view.transform.position);
+            var view = LeaveSky(killed.Duck);
+            if (view == null) return;
+            if (killed.Burst)
+            {
+                Rest(view);
+                Popped?.Invoke(view.transform.position);
+                return;
+            }
+
+            view.Drop();
+            falling.Add(view);
+            Dropped?.Invoke(view.transform.position);
         }
 
-        void OnEscaped(DuckEscaped escaped) => Land(escaped.Duck);
+        void OnEscaped(DuckEscaped escaped)
+        {
+            var view = LeaveSky(escaped.Duck);
+            if (view != null) Rest(view);
+        }
 
         void OnFled(DucksFled _)
         {
             foreach (var view in flying) view.Flee(runner.Content.Duck(view.Type).flight.fleeSpeed);
         }
 
-        DuckView Land(int duck)
+        DuckView LeaveSky(int duck)
         {
             var index = flying.FindIndex(view => view.Duck == duck);
             if (index < 0) return null;
             var view = flying[index];
             flying.RemoveAt(index);
+            return view;
+        }
+
+        void Rest(DuckView view)
+        {
             resting.Add(view);
             view.gameObject.SetActive(false);
-            return view;
         }
 
         DuckView Rested(string type)

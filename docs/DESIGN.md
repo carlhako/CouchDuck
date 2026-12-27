@@ -3,7 +3,7 @@
 **Pitch:** You are on a comfy couch in the middle of a marsh. The sky fills with ridiculous ducks. Shoot enough
 of them with the ammo you have, bank the points, buy something louder.
 
-**Tone:** chaotic and silly. Ducks burst into feathers. No blood.
+**Tone:** chaotic and silly. Ducks tumble down or burst into feathers. No blood.
 
 Items marked (proposed) were filled in by Claude and can be changed freely. All numbers are starting points for playtesting.
 
@@ -58,8 +58,8 @@ left armrest, right armrest, side table. Each pistol takes one slot.
 
 - **Prices:** new guns are expensive on purpose, the owner wants a bit of a grind. With two pistols they earned about 1,300 points per
   passed level, so these take roughly 5, 9 and 15 passed levels (proposed). Price upgrades by the same yardstick.
-- **Drop or burst** (from M3, until then every duck bursts): a setting per weapon, because damage alone cannot tell the pistol from a shotgun pellet.
-  - Drop: the duck goes limp, tumbles down with a few loose feathers and lands with a thud. Pistol, and the rifle (proposed).
+- **Drop or burst:** `kill` in `weapons.json`, a setting per weapon, because damage alone cannot tell the pistol from a shotgun pellet.
+  - Drop: the duck goes limp, tumbles down with a few loose feathers, lands with a thud and lies on its back for 3 seconds. Pistol, and the rifle (proposed).
   - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
   - A fully upgraded pistol could earn the burst (proposed).
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.

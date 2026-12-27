@@ -70,7 +70,7 @@ namespace CouchDuck.Core.Waves
             events.Publish(new DuckHit(player, weapon.Id, duckId, duck.Type, duck.Health));
             if (!duck.Dead) return true;
             var points = score.Kill(player, duckDef.points, now, out var combo);
-            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo));
+            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, weapon.Bursts));
             return true;
         }
 

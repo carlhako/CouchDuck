@@ -3,6 +3,7 @@ using System.Linq;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
 using CouchDuck.Core.Waves;
+using CouchDuck.Core.Weapons;
 
 namespace CouchDuck.Core.Content
 {
@@ -28,6 +29,7 @@ namespace CouchDuck.Core.Content
                 Need(w.shotsPerSecond > 0, $"weapon {w.id}: shotsPerSecond must be above 0");
                 Need(w.kickDegrees >= 0, $"weapon {w.id}: kickDegrees must not be negative");
                 Need(IsShare(w.vibration), $"weapon {w.id}: vibration must be from 0 to 1");
+                Need(WeaponDef.Kills.Contains(w.kill), $"weapon {w.id}: kill must be " + string.Join(" or ", WeaponDef.Kills));
             }
 
             foreach (var d in content.Ducks)

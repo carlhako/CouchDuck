@@ -9,7 +9,7 @@ namespace CouchDuck.Editor
     /// <summary>Builds the ducks out of grey boxes until the real models arrive in M4. Nose along +Z, about a metre long.</summary>
     static class DuckBuilder
     {
-        const int PopSpeakers = 6;
+        const int EffectSpeakers = 10;
 
         public static void Build(HuntRunner runner)
         {
@@ -17,9 +17,10 @@ namespace CouchDuck.Editor
             var flock = root.gameObject.AddComponent<DuckFlock>();
             flock.Configure(runner, new[] { BuildMallard(root) });
 
-            var speakers = Enumerable.Range(1, PopSpeakers)
-                .Select(i => Speaker(BuildParts.Child($"Pop speaker {i}", root).gameObject)).ToArray();
-            root.gameObject.AddComponent<DuckPop>().Configure(flock, BuildFeathers(root), speakers, BuildParts.Sound("duck_pop"));
+            var speakers = Enumerable.Range(1, EffectSpeakers)
+                .Select(i => Speaker(BuildParts.Child($"Effect speaker {i}", root).gameObject)).ToArray();
+            root.gameObject.AddComponent<DuckEffects>().Configure(flock, BuildFeathers(root), speakers,
+                BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"));
         }
 
         static DuckView BuildMallard(Transform parent)

@@ -17,6 +17,8 @@ namespace CouchDuck.Core.Weapons
         public string Type => def.id;
         public int Damage => def.damage;
         public int Magazine => def.magazine;
+        /// <summary>Kills blow the duck up. Otherwise it drops out of the sky.</summary>
+        public bool Bursts => def.kill == "burst";
         public int Loaded { get; private set; }
         public int Reserve { get; private set; }
         /// <summary>Not a single round left for this wave.</summary>

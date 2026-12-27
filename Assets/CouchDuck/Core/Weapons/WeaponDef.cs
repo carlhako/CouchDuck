@@ -6,6 +6,8 @@ namespace CouchDuck.Core.Weapons
     [Serializable]
     public sealed class WeaponDef
     {
+        public static readonly string[] Kills = { "drop", "burst" };
+
         public string id;
         public int damage;
         public int magazine;
@@ -16,5 +18,7 @@ namespace CouchDuck.Core.Weapons
         public float kickDegrees;
         /// <summary>Controller vibration per shot, from 0 to 1.</summary>
         public float vibration;
+        /// <summary>What its last hit does to a duck. drop: it tumbles out of the sky. burst: it blows up into feathers.</summary>
+        public string kill;
     }
 }

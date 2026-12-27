@@ -113,6 +113,25 @@ def duck_pop(rng):
     return track
 
 
+def duck_drop(rng):
+    """A dull smack and a startled quack that slides down as the duck does."""
+    track = silence(0.6)
+    add(track, tone(0.1, 0.025, 420, 110, 0.02), gain=0.9)
+    add(track, noise(rng, 0.06, 0.015, low=3000, high=300), gain=0.9)
+    squawk = voice(rng, 0.5, lambda t: 470 - 270 * t + 12 * math.sin(40 * t), 0.3)
+    add(track, squawk, at=0.04, gain=0.8 / max(map(abs, squawk)))
+    return track
+
+
+def duck_thud(rng):
+    """Something soft and heavy meets wet ground."""
+    track = silence(0.4)
+    add(track, tone(0.3, 0.06, 170, 60, 0.03), gain=1.2)
+    add(track, noise(rng, 0.2, 0.04, low=700), gain=1.6)
+    add(track, noise(rng, 0.3, 0.07, low=3500, high=900), at=0.02, gain=0.3)
+    return track
+
+
 def horn(seconds, hertz):
     """A soft toy trumpet."""
     count = int(RATE * seconds)
@@ -176,7 +195,7 @@ def tv_buy(rng):
 # Loudest point of each sound, from 0 to 1. This is where to balance them against each other.
 SOUNDS = {
     pistol_fire: 0.9, pistol_dry: 0.35, pistol_reload: 0.5, pistol_empty: 0.45,
-    mallard_quack: 0.6, duck_pop: 0.85,
+    mallard_quack: 0.6, duck_pop: 0.85, duck_drop: 0.75, duck_thud: 0.8,
     wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35, level_pass: 0.4,
     combo_bell: 0.3, tv_select: 0.3, tv_denied: 0.3, tv_buy: 0.45,
 }

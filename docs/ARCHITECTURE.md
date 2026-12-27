@@ -44,7 +44,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 1. Rig reports the trigger. Weapon view calls `Hunt.Fire(player, weapon)`. `Hunt` is the only way into Core.
 2. Core checks ammo, magazine and fire rate, then answers yes or no.
 3. On yes, Game casts the ray and calls `Hunt.HitDuck` for each duck in the way. Anything with a `DuckTarget` can be shot.
-4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points and combo.
+4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
 Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought`. Later: `DuckLanded`

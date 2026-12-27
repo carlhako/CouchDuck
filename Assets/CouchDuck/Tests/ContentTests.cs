@@ -62,6 +62,14 @@ namespace CouchDuck.Tests
             AssertWaveProblem(TestContent.Wave("tough", 5, 3), "too little ammo to reach the pass mark");
 
         [Test]
+        public void A_misspelled_kill_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Weapon("gun").kill = "brust";
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { "weapon gun: kill must be drop or burst" }));
+        }
+
+        [Test]
         public void A_duck_that_would_fly_behind_the_couch_is_caught()
         {
             var content = TestContent.Make();

@@ -74,8 +74,10 @@ namespace CouchDuck.Core
         public readonly int Points;
         /// <summary>What the points were multiplied by. 1 is a kill on its own.</summary>
         public readonly int Combo;
-        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo) =>
-            (Player, Weapon, Duck, DuckType, Points, Combo) = (player, weapon, duck, duckType, points, combo);
+        /// <summary>True: blown up in the air. False: it drops out of the sky in one piece.</summary>
+        public readonly bool Burst;
+        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo, bool burst) =>
+            (Player, Weapon, Duck, DuckType, Points, Combo, Burst) = (player, weapon, duck, duckType, points, combo, burst);
     }
 
     public readonly struct DuckEscaped
