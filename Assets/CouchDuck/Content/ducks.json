@@ -5,6 +5,7 @@
       "health": 1,
       "flight": {
         "speed": 9,
+        "fleeSpeed": 30,
         "sideDegrees": { "min": 58, "max": 72 },
         "startDistance": { "min": 30, "max": 40 },
         "startHeight": { "min": 2, "max": 8 },

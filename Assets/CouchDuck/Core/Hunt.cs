@@ -11,11 +11,14 @@ namespace CouchDuck.Core
     {
         readonly GameContent content;
         readonly List<Weapon> weapons = new List<Weapon>();
+        LevelRun level;
         Wave wave;
         double now;
         int ducksSoFar;
 
         public EventBus Events { get; } = new EventBus();
+        /// <summary>From the first wave to the last, including the rests in between.</summary>
+        public bool InLevel => level != null;
         public bool InWave => wave != null;
 
         public Hunt(GameContent content) => this.content = content;
@@ -28,19 +31,21 @@ namespace CouchDuck.Core
             return weapon;
         }
 
-        public void StartWave(WaveDef def, int seed)
+        /// <summary>Plays the waves in order. A missed pass mark ends the level, and trying again means starting it again.</summary>
+        public void StartLevel(LevelDef def, int seed)
         {
-            if (InWave) throw new InvalidOperationException("The last wave is still going");
-            wave = new Wave(def, content.Duck(def.duck), seed, Events, () => ducksSoFar++);
-            foreach (var weapon in weapons) weapon.Refill();
-            Events.Publish(new WaveStarted(def.count, def.passMark));
+            if (InLevel) throw new InvalidOperationException("The last level is still going");
+            level = new LevelRun(def, seed);
+            Events.Publish(new LevelStarted(def.id, level.WaveCount));
+            StartNextWave();
         }
 
         /// <summary>Call once a frame.</summary>
         public void Tick(double seconds)
         {
             now += seconds;
-            wave?.Tick(seconds);
+            if (InWave) TickWave(seconds);
+            else if (InLevel && level.Rest(seconds)) StartNextWave();
         }
 
         /// <summary>True if the gun went off. Only then should Game look for ducks in the line of fire.</summary>
@@ -89,13 +94,40 @@ namespace CouchDuck.Core
             return true;
         }
 
+        void StartNextWave()
+        {
+            var def = level.NextWave(out var seed);
+            wave = new Wave(def, content.Duck(def.duck), seed, Events, () => ducksSoFar++);
+            foreach (var weapon in weapons) weapon.Refill();
+            Events.Publish(new WaveStarted(level.WaveNumber, level.WaveCount, def.count, def.passMark));
+        }
+
+        void TickWave(double seconds)
+        {
+            // Checked here and not in Fire, so the very last bullet still gets to hit something.
+            if (weapons.TrueForAll(weapon => weapon.Spent)) wave.Flee();
+            // A listener may already have cleared the sky.
+            wave?.Tick(seconds);
+            EndWaveIfOver();
+        }
+
         void EndWaveIfOver()
         {
             if (wave == null || !wave.Over) return;
             var result = wave.Result();
-            // Cleared first, so a listener may start the next wave straight away.
             wave = null;
             Events.Publish(result);
+
+            if (result.Passed && !level.OnLastWave)
+            {
+                level.StartRest();
+                return;
+            }
+
+            var ended = new LevelEnded(level.Id, result.Passed);
+            // Cleared first, so a listener may start the next level straight away.
+            level = null;
+            Events.Publish(ended);
         }
     }
 }

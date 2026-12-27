@@ -60,6 +60,14 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_duck_that_flees_slower_than_it_flies_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Duck("plain").flight.fleeSpeed = 5f;
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { "duck plain: fleeSpeed must be above speed" }));
+        }
+
+        [Test]
         public void Asking_for_something_that_does_not_exist_names_it()
         {
             var error = Assert.Throws<KeyNotFoundException>(() => TestContent.Make().Weapon("banana"));

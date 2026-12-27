@@ -26,7 +26,7 @@ namespace CouchDuck.Tests
         /// <summary>Starts a wave and lets every duck into the air.</summary>
         int[] AllUp(string duck, int count, int passMark, int seed = 1)
         {
-            hunt.StartWave(TestContent.Wave(duck, count, passMark), seed);
+            hunt.StartLevel(TestContent.Level(TestContent.Wave(duck, count, passMark)), seed);
             for (var i = 0; i < count; i++) hunt.Tick(1);
             return log.Of<DuckSpawned>().Select(d => d.Duck).ToArray();
         }
@@ -34,7 +34,7 @@ namespace CouchDuck.Tests
         [Test]
         public void Ducks_go_up_one_at_a_time()
         {
-            hunt.StartWave(TestContent.Wave("plain", 3, 2), 1);
+            hunt.StartLevel(TestContent.Level(TestContent.Wave("plain", 3, 2)), 1);
             Assert.That(log.Of<DuckSpawned>(), Is.Empty);
             hunt.Tick(0.01);
             Assert.That(log.Of<DuckSpawned>(), Has.Count.EqualTo(1));
@@ -67,7 +67,7 @@ namespace CouchDuck.Tests
         {
             var wave = TestContent.Wave("plain", 1, 1);
             wave.duckSpeed = duckSpeed;
-            hunt.StartWave(wave, 1);
+            hunt.StartLevel(TestContent.Level(wave), 1);
             hunt.Tick(0);
             Assert.That(log.Of<DuckSpawned>().Single().Speed, Is.EqualTo(expected).Within(0.001f));
         }
@@ -125,7 +125,7 @@ namespace CouchDuck.Tests
         [Test]
         public void An_empty_sky_does_not_end_the_wave_while_ducks_are_still_to_come()
         {
-            hunt.StartWave(TestContent.Wave("plain", 2, 1), 1);
+            hunt.StartLevel(TestContent.Level(TestContent.Wave("plain", 2, 1)), 1);
             hunt.Tick(0);
             hunt.HitDuck(Me, gun, log.Of<DuckSpawned>()[0].Duck);
             Assert.That(hunt.InWave, Is.True);
@@ -139,22 +139,22 @@ namespace CouchDuck.Tests
             hunt.HitDuck(Me, gun, duck);
             Assert.That(log.Order, Is.EqualTo(new[]
             {
-                typeof(WaveStarted), typeof(DuckSpawned), typeof(ShotFired),
-                typeof(DuckHit), typeof(DuckKilled), typeof(WaveEnded),
+                typeof(LevelStarted), typeof(WaveStarted), typeof(DuckSpawned), typeof(ShotFired),
+                typeof(DuckHit), typeof(DuckKilled), typeof(WaveEnded), typeof(LevelEnded),
             }));
         }
 
         [Test]
-        public void The_next_wave_can_start_as_soon_as_one_ends()
+        public void The_next_level_can_start_as_soon_as_one_ends()
         {
             var next = TestContent.Wave("plain", 1, 1);
-            void Restart(WaveEnded _)
+            void Restart(LevelEnded _)
             {
-                hunt.Events.Unsubscribe<WaveEnded>(Restart);
-                hunt.StartWave(next, 2);
+                hunt.Events.Unsubscribe<LevelEnded>(Restart);
+                hunt.StartLevel(TestContent.Level(next), 2);
             }
 
-            hunt.Events.Subscribe<WaveEnded>(Restart);
+            hunt.Events.Subscribe<LevelEnded>(Restart);
             var first = AllUp("plain", 1, 1)[0];
             hunt.HitDuck(Me, gun, first);
             Assert.That(hunt.InWave, Is.True);
@@ -163,10 +163,10 @@ namespace CouchDuck.Tests
         }
 
         [Test]
-        public void Two_waves_cannot_run_at_once()
+        public void Two_levels_cannot_run_at_once()
         {
-            hunt.StartWave(TestContent.Wave("plain", 1, 1), 1);
-            Assert.Throws<InvalidOperationException>(() => hunt.StartWave(TestContent.Wave("plain", 1, 1), 1));
+            hunt.StartLevel(TestContent.Level(TestContent.Wave("plain", 1, 1)), 1);
+            Assert.Throws<InvalidOperationException>(() => hunt.StartLevel(TestContent.Level(TestContent.Wave("plain", 1, 1)), 1));
         }
     }
 }

@@ -5,7 +5,10 @@ using CouchDuck.Core.Weapons;
 
 namespace CouchDuck.Core.Waves
 {
-    /// <summary>Sends ducks up on time and ends once every one of them is dead or gone.</summary>
+    /// <summary>
+    /// Sends ducks up on time and ends once every one of them is dead or gone.
+    /// Once they flee, the ones still to come stay away.
+    /// </summary>
     sealed class Wave
     {
         readonly WaveDef def;
@@ -17,8 +20,9 @@ namespace CouchDuck.Core.Waves
         double elapsed;
         int spawned;
         int killed;
+        bool fled;
 
-        public bool Over => spawned == def.count && flying.Count == 0;
+        public bool Over => (fled || spawned == def.count) && flying.Count == 0;
 
         public Wave(WaveDef def, DuckDef duckDef, int seed, EventBus events, Func<int> nextDuckId)
         {
@@ -33,13 +37,20 @@ namespace CouchDuck.Core.Waves
         public void Tick(double seconds)
         {
             elapsed += seconds;
-            while (spawned < def.count && spawned * (double)def.secondsBetweenDucks <= elapsed)
+            while (!fled && spawned < def.count && spawned * (double)def.secondsBetweenDucks <= elapsed)
             {
                 var duck = new Duck(nextDuckId(), duckDef);
                 flying.Add(duck.Id, duck);
                 spawned++;
                 events.Publish(new DuckSpawned(duck.Id, duck.Type, random.Next(), duckDef.flight.speed * def.duckSpeed));
             }
+        }
+
+        public void Flee()
+        {
+            if (fled) return;
+            fled = true;
+            events.Publish(new DucksFled());
         }
 
         public bool Hit(PlayerId player, Weapon weapon, int duckId)

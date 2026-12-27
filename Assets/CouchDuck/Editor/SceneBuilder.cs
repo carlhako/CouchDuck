@@ -50,12 +50,13 @@ namespace CouchDuck.Editor
             TextAsset Json(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/CouchDuck/Content/{file}.json");
             var runner = owner.AddComponent<HuntRunner>();
             runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("controls"));
-            owner.AddComponent<WaveStarter>().Configure(runner);
+            owner.AddComponent<LevelStarter>().Configure(runner);
 
             var speaker = owner.AddComponent<AudioSource>();
             speaker.playOnAwake = false;
             owner.AddComponent<WaveSounds>().Configure(runner, speaker,
-                BuildParts.Sound("wave_start"), BuildParts.Sound("wave_pass"), BuildParts.Sound("wave_fail"));
+                BuildParts.Sound("wave_start"), BuildParts.Sound("wave_pass"),
+                BuildParts.Sound("wave_fail"), BuildParts.Sound("level_pass"));
             return runner;
         }
 

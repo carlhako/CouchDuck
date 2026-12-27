@@ -139,6 +139,10 @@ def wave_pass(rng):
     return tune([(392, 0.12), (494, 0.12), (587, 0.12), (784, 0.45)])
 
 
+def level_pass(rng):
+    return tune([(392, 0.12), (494, 0.12), (587, 0.12), (784, 0.24), (587, 0.12), (784, 0.24), (988, 0.8)])
+
+
 def wave_fail(rng):
     return tune([(311, 0.22), (277, 0.22), (233, 0.55)])
 
@@ -147,7 +151,7 @@ def wave_fail(rng):
 SOUNDS = {
     pistol_fire: 0.9, pistol_dry: 0.35, pistol_reload: 0.5, pistol_empty: 0.45,
     mallard_quack: 0.6, duck_pop: 0.85,
-    wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35,
+    wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35, level_pass: 0.4,
 }
 
 

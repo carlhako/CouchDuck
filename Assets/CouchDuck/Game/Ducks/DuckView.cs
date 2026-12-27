@@ -49,6 +49,13 @@ namespace CouchDuck.Game.Ducks
             gameObject.SetActive(true);
         }
 
+        /// <summary>Speeds off along the same path with a parting quack.</summary>
+        public void Flee(float metresPerSecond)
+        {
+            speed = Mathf.Max(speed, metresPerSecond);
+            nextQuack = Random.Range(0f, 0.4f);
+        }
+
         /// <returns>True once it has reached the end of its flight.</returns>
         public bool Fly(float seconds)
         {

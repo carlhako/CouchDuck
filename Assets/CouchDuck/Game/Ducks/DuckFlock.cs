@@ -33,6 +33,7 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<DuckSpawned>(OnSpawned);
             events.Subscribe<DuckKilled>(OnKilled);
             events.Subscribe<DuckEscaped>(OnEscaped);
+            events.Subscribe<DucksFled>(OnFled);
         }
 
         void OnDestroy()
@@ -41,6 +42,7 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DuckSpawned>(OnSpawned);
             events.Unsubscribe<DuckKilled>(OnKilled);
             events.Unsubscribe<DuckEscaped>(OnEscaped);
+            events.Unsubscribe<DucksFled>(OnFled);
         }
 
         // Backwards, because a duck that gets away leaves the list while we are going through it.
@@ -65,6 +67,11 @@ namespace CouchDuck.Game.Ducks
         }
 
         void OnEscaped(DuckEscaped escaped) => Land(escaped.Duck);
+
+        void OnFled(DucksFled _)
+        {
+            foreach (var view in flying) view.Flee(runner.Content.Duck(view.Type).flight.fleeSpeed);
+        }
 
         DuckView Land(int duck)
         {

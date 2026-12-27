@@ -81,11 +81,33 @@ namespace CouchDuck.Core
         public DuckEscaped(int duck, string duckType) => (Duck, DuckType) = (duck, duckType);
     }
 
+    /// <summary>Every gun on the couch is empty. Ducks still in the air speed off, and the rest of the wave never shows up.</summary>
+    public readonly struct DucksFled { }
+
+    public readonly struct LevelStarted
+    {
+        public readonly string Level;
+        public readonly int WaveCount;
+        public LevelStarted(string level, int waveCount) => (Level, WaveCount) = (level, waveCount);
+    }
+
+    /// <summary>Always follows the WaveEnded that decided it. Passed means every pass mark was met.</summary>
+    public readonly struct LevelEnded
+    {
+        public readonly string Level;
+        public readonly bool Passed;
+        public LevelEnded(string level, bool passed) => (Level, Passed) = (level, passed);
+    }
+
     public readonly struct WaveStarted
     {
+        /// <summary>The first wave of a level is 1.</summary>
+        public readonly int Wave;
+        public readonly int WaveCount;
         public readonly int DuckCount;
         public readonly int PassMark;
-        public WaveStarted(int duckCount, int passMark) => (DuckCount, PassMark) = (duckCount, passMark);
+        public WaveStarted(int wave, int waveCount, int duckCount, int passMark) =>
+            (Wave, WaveCount, DuckCount, PassMark) = (wave, waveCount, duckCount, passMark);
     }
 
     public readonly struct WaveEnded

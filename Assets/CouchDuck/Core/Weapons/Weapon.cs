@@ -19,6 +19,8 @@ namespace CouchDuck.Core.Weapons
         public int Magazine => def.magazine;
         public int Loaded { get; private set; }
         public int Reserve { get; private set; }
+        /// <summary>Not a single round left for this wave.</summary>
+        public bool Spent => Loaded == 0 && Reserve == 0;
 
         internal Weapon(int id, WeaponDef def)
         {

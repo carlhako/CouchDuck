@@ -27,6 +27,9 @@ namespace CouchDuck.Tests
             Record<DuckEscaped>();
             Record<WaveStarted>();
             Record<WaveEnded>();
+            Record<DucksFled>();
+            Record<LevelStarted>();
+            Record<LevelEnded>();
         }
     }
 
@@ -53,11 +56,14 @@ namespace CouchDuck.Tests
 
         public static Core.Ducks.FlightDef Flight() => new Core.Ducks.FlightDef
         {
-            speed = 10f,
+            speed = 10f, fleeSpeed = 20f,
             sideDegrees = Range(50f, 80f), startDistance = Range(20f, 40f), startHeight = Range(1f, 10f),
             bendDegrees = Range(-30f, 30f), bendDistance = Range(10f, 20f), bendHeight = Range(1f, 12f),
             endDistance = Range(20f, 60f), endHeight = Range(1f, 20f),
         };
+
+        public static Core.Waves.LevelDef Level(params Core.Waves.WaveDef[] waves) =>
+            new Core.Waves.LevelDef { id = "test", restSeconds = 2f, waves = waves };
 
         static Core.Ducks.RangeDef Range(float min, float max) => new Core.Ducks.RangeDef { min = min, max = max };
 

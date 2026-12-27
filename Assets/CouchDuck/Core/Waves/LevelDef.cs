@@ -7,7 +7,7 @@ namespace CouchDuck.Core.Waves
     public sealed class LevelDef
     {
         public string id;
-        /// <summary>A breather after each wave, so the last few shots do not start the next one.</summary>
+        /// <summary>A breather between waves. The next wave then starts by itself.</summary>
         public float restSeconds;
         public WaveDef[] waves;
     }

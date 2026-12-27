@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Audio
 {
-    /// <summary>Tells you by ear when a wave starts, and whether you passed it.</summary>
+    /// <summary>Tells you by ear when a wave starts, whether you passed it, and when the whole level is done.</summary>
     public sealed class WaveSounds : MonoBehaviour
     {
         [SerializeField] HuntRunner runner;
@@ -12,18 +12,21 @@ namespace CouchDuck.Game.Audio
         [SerializeField] AudioClip start;
         [SerializeField] AudioClip pass;
         [SerializeField] AudioClip fail;
+        [SerializeField] AudioClip levelPass;
 
         EventBus events;
 
-        public AudioClip[] Clips => new[] { start, pass, fail };
+        public AudioClip[] Clips => new[] { start, pass, fail, levelPass };
 
-        public void Configure(HuntRunner huntRunner, AudioSource speaker, AudioClip startClip, AudioClip passClip, AudioClip failClip)
+        public void Configure(HuntRunner huntRunner, AudioSource speaker, AudioClip startClip,
+            AudioClip passClip, AudioClip failClip, AudioClip levelPassClip)
         {
             runner = huntRunner;
             source = speaker;
             start = startClip;
             pass = passClip;
             fail = failClip;
+            levelPass = levelPassClip;
         }
 
         void Start()
@@ -31,6 +34,7 @@ namespace CouchDuck.Game.Audio
             events = runner.Hunt.Events;
             events.Subscribe<WaveStarted>(OnStarted);
             events.Subscribe<WaveEnded>(OnEnded);
+            events.Subscribe<LevelEnded>(OnLevelEnded);
         }
 
         void OnDestroy()
@@ -38,9 +42,18 @@ namespace CouchDuck.Game.Audio
             if (events == null) return;
             events.Unsubscribe<WaveStarted>(OnStarted);
             events.Unsubscribe<WaveEnded>(OnEnded);
+            events.Unsubscribe<LevelEnded>(OnLevelEnded);
         }
 
         void OnStarted(WaveStarted _) => source.PlayOneShot(start);
         void OnEnded(WaveEnded wave) => source.PlayOneShot(wave.Passed ? pass : fail);
+
+        // Comes right behind the last wave's own tune, so it takes over. A failed level was already said by the wave.
+        void OnLevelEnded(LevelEnded level)
+        {
+            if (!level.Passed) return;
+            source.Stop();
+            source.PlayOneShot(levelPass);
+        }
     }
 }

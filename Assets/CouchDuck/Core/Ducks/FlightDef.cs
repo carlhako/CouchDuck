@@ -11,6 +11,8 @@ namespace CouchDuck.Core.Ducks
     {
         /// <summary>Metres per second.</summary>
         public float speed;
+        /// <summary>Metres per second once every gun is empty, so nobody sits waiting for the sky to clear.</summary>
+        public float fleeSpeed;
         /// <summary>How far to the side it appears and leaves. 0 is straight ahead.</summary>
         public RangeDef sideDegrees;
         public RangeDef startDistance;

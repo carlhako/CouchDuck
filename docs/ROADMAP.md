@@ -23,7 +23,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 **Try it:** shoot 10 grey ducks. If it is not fun yet, tune here until it is. Everything after this only adds to it.
 
 ## M2 The full loop
-- [ ] Levels, waves, pass marks, ammo per wave, fail and retry
+- [x] Levels, waves, pass marks, ammo per wave, fail and retry
 - [ ] Points, combos, save file
 - [ ] TV with level select, shop and results
 - [ ] Three test levels. Skill: add-level

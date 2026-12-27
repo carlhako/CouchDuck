@@ -77,6 +77,7 @@ namespace CouchDuck.Core.Content
             need(f != null, $"{name}: has no flight");
             if (f == null) return;
             need(f.speed > 0, $"{name}: speed must be above 0");
+            need(f.fleeSpeed > f.speed, $"{name}: fleeSpeed must be above speed");
 
             void Within(RangeDef range, string field, float low, float high) =>
                 need(range != null && range.min >= low && range.max <= high && range.min <= range.max,

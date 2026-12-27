@@ -103,7 +103,7 @@ namespace CouchDuck.Tests
         public void A_new_wave_refills_every_gun()
         {
             for (var i = 0; i < 3; i++) FireWhenReady();
-            hunt.StartWave(TestContent.Wave("plain", 1, 1), 1);
+            hunt.StartLevel(TestContent.Level(TestContent.Wave("plain", 1, 1)), 1);
             AssertAmmo(3, 2);
         }
 
@@ -114,7 +114,7 @@ namespace CouchDuck.Tests
             hunt.PutAway(gun.Id);
             AssertAmmo(3, 2);
 
-            hunt.StartWave(TestContent.Wave("plain", 1, 1), 1);
+            hunt.StartLevel(TestContent.Level(TestContent.Wave("plain", 1, 1)), 1);
             FireWhenReady();
             hunt.PutAway(gun.Id);
             AssertAmmo(2, 2);
