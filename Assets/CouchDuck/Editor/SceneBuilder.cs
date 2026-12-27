@@ -13,6 +13,8 @@ namespace CouchDuck.Editor
 
         // Metres. The player faces +Z and the origin is the floor under the middle of the seat.
         public static readonly Vector3 EyePoint = new Vector3(0f, 1.2f, 0f);
+        const float CouchWidth = 1.12f;
+        const float ArmrestWidth = 0.16f;
 
         [MenuItem("CouchDuck/Rebuild scene")]
         public static void Build()
@@ -61,11 +63,14 @@ namespace CouchDuck.Editor
             var frame = BuildParts.Paint("Couch frame", new Color(0.42f, 0.42f, 0.44f));
             var cushion = BuildParts.Paint("Couch cushion", new Color(0.56f, 0.56f, 0.58f));
 
-            BuildParts.Box("Base", couch, new Vector3(0f, 0.15f, 0.05f), new Vector3(1.6f, 0.3f, 0.9f), frame);
-            BuildParts.Box("Cushion", couch, new Vector3(0f, 0.375f, 0.1f), new Vector3(1.16f, 0.15f, 0.8f), cushion);
-            BuildParts.Box("Back", couch, new Vector3(0f, 0.5f, -0.4f), new Vector3(1.6f, 1f, 0.2f), frame);
-            BuildParts.Box("Left armrest", couch, new Vector3(-0.69f, 0.45f, 0.1f), new Vector3(0.22f, 0.3f, 0.8f), frame);
-            BuildParts.Box("Right armrest", couch, new Vector3(0.69f, 0.45f, 0.1f), new Vector3(0.22f, 0.3f, 0.8f), frame);
+            const float seatWidth = CouchWidth - 2f * ArmrestWidth;
+            const float armrestX = (CouchWidth - ArmrestWidth) / 2f;
+
+            BuildParts.Box("Base", couch, new Vector3(0f, 0.15f, 0.05f), new Vector3(CouchWidth, 0.3f, 0.9f), frame);
+            BuildParts.Box("Cushion", couch, new Vector3(0f, 0.375f, 0.1f), new Vector3(seatWidth, 0.15f, 0.8f), cushion);
+            BuildParts.Box("Back", couch, new Vector3(0f, 0.5f, -0.4f), new Vector3(CouchWidth, 1f, 0.2f), frame);
+            BuildParts.Box("Left armrest", couch, new Vector3(-armrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
+            BuildParts.Box("Right armrest", couch, new Vector3(armrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
         }
     }
 }

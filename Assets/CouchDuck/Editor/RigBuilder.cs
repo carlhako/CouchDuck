@@ -44,7 +44,8 @@ namespace CouchDuck.Editor
         static void Hand(string name, Transform space, string device)
         {
             var hand = Child(name, space);
-            Track(hand, device + "/devicePosition", device + "/deviceRotation", device + "/trackingState");
+            // Held at the grip, but turned like a pistol: the grip's own rotation points up along the handle.
+            Track(hand, device + "/devicePosition", device + "/pointerRotation", device + "/trackingState");
             HandShape(hand);
         }
 

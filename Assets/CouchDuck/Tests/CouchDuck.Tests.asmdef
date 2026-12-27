@@ -5,6 +5,7 @@
         "CouchDuck.Core",
         "CouchDuck.Game",
         "CouchDuck.Editor",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
