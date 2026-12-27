@@ -50,7 +50,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped WaveStarted WaveEnded`. Later: `DuckLanded LevelEnded PointsChanged ItemBought`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
-Until the lobby exists (M2), `WaveStarter` starts wave 1 when you shoot into an empty sky.
+Until the lobby exists (M2), `WaveStarter` starts the next wave when you shoot into an empty sky.
 
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.

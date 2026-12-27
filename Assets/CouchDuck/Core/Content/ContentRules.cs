@@ -99,6 +99,7 @@ namespace CouchDuck.Core.Content
             need(wave.passMark > 0, $"{name}: passMark must be above 0");
             need(wave.passMark <= wave.count, $"{name}: passMark is above the duck count");
             need(wave.secondsBetweenDucks > 0, $"{name}: secondsBetweenDucks must be above 0");
+            need(wave.duckSpeed > 0, $"{name}: duckSpeed must be above 0");
 
             var duck = content.Ducks.FirstOrDefault(d => d.id == wave.duck);
             need(duck != null, $"{name}: there is no duck called '{wave.duck}'");

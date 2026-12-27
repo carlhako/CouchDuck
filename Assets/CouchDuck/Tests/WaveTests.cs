@@ -60,6 +60,18 @@ namespace CouchDuck.Tests
             Assert.That(Flights(7), Is.Not.EqualTo(Flights(8)));
         }
 
+        // Test ducks fly at 10 metres per second.
+        [TestCase(1f, 10f)]
+        [TestCase(0.75f, 7.5f)]
+        public void A_wave_can_slow_its_ducks_down(float duckSpeed, float expected)
+        {
+            var wave = TestContent.Wave("plain", 1, 1);
+            wave.duckSpeed = duckSpeed;
+            hunt.StartWave(wave, 1);
+            hunt.Tick(0);
+            Assert.That(log.Of<DuckSpawned>().Single().Speed, Is.EqualTo(expected).Within(0.001f));
+        }
+
         [Test]
         public void A_tough_duck_takes_several_hits()
         {

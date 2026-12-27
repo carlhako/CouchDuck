@@ -38,7 +38,7 @@ namespace CouchDuck.Core.Waves
                 var duck = new Duck(nextDuckId(), duckDef);
                 flying.Add(duck.Id, duck);
                 spawned++;
-                events.Publish(new DuckSpawned(duck.Id, duck.Type, random.Next()));
+                events.Publish(new DuckSpawned(duck.Id, duck.Type, random.Next(), duckDef.flight.speed * def.duckSpeed));
             }
         }
 

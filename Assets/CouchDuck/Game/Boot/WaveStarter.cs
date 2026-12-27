@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Boot
 {
-    /// <summary>Until the TV arrives in M2: a shot into the empty sky starts the first wave of the first level, again and again.</summary>
+    /// <summary>Until the TV arrives in M2: a shot into the empty sky starts the next wave of the first level. A failed wave repeats, and so does the last.</summary>
     public sealed class WaveStarter : MonoBehaviour
     {
         [SerializeField] HuntRunner runner;
@@ -11,6 +11,7 @@ namespace CouchDuck.Game.Boot
         readonly System.Random seeds = new System.Random();
         EventBus events;
         float restedAt;
+        int next;
         bool wanted;
 
         public void Configure(HuntRunner huntRunner) => runner = huntRunner;
@@ -31,13 +32,18 @@ namespace CouchDuck.Game.Boot
 
         void OnShot(ShotFired _) => wanted = !runner.Hunt.InWave && Time.time >= restedAt;
 
-        void OnEnded(WaveEnded _) => restedAt = Time.time + runner.Content.Levels[0].restSeconds;
+        void OnEnded(WaveEnded wave)
+        {
+            var level = runner.Content.Levels[0];
+            restedAt = Time.time + level.restSeconds;
+            if (wave.Passed && next < level.waves.Length - 1) next++;
+        }
 
         void Update()
         {
             if (!wanted) return;
             wanted = false;
-            runner.Hunt.StartWave(runner.Content.Levels[0].waves[0], seeds.Next());
+            runner.Hunt.StartWave(runner.Content.Levels[0].waves[next], seeds.Next());
         }
     }
 }

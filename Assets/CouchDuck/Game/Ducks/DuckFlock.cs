@@ -55,7 +55,7 @@ namespace CouchDuck.Game.Ducks
             var flight = runner.Content.Duck(spawned.DuckType).flight;
             var view = Rested(spawned.DuckType);
             flying.Add(view);
-            view.Launch(spawned.Duck, new FlightPath(flight, spawned.PathSeed), flight.speed);
+            view.Launch(spawned.Duck, new FlightPath(flight, spawned.PathSeed), spawned.Speed);
         }
 
         void OnKilled(DuckKilled killed)

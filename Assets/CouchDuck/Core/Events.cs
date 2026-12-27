@@ -46,8 +46,10 @@ namespace CouchDuck.Core
         public readonly string DuckType;
         /// <summary>Feeds the flight path, so the same wave seed always gives the same flights.</summary>
         public readonly int PathSeed;
-        public DuckSpawned(int duck, string duckType, int pathSeed) =>
-            (Duck, DuckType, PathSeed) = (duck, duckType, pathSeed);
+        /// <summary>Metres per second, after the wave has sped it up or slowed it down.</summary>
+        public readonly float Speed;
+        public DuckSpawned(int duck, string duckType, int pathSeed, float speed) =>
+            (Duck, DuckType, PathSeed, Speed) = (duck, duckType, pathSeed, speed);
     }
 
     public readonly struct DuckHit

@@ -19,5 +19,7 @@ namespace CouchDuck.Core.Waves
         public int count;
         public int passMark;
         public float secondsBetweenDucks;
+        /// <summary>1 is the duck's own speed, 0.75 is a quarter slower.</summary>
+        public float duckSpeed;
     }
 }
