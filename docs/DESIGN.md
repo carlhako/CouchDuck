@@ -52,10 +52,12 @@ left armrest, right armrest, side table. Each pistol takes one slot.
 |---|---|---|---|---|---|
 | Pistol | Free | 1 | 8 | 24 | One hand |
 | Second pistol | 500 | 1 | 8 | 24 | One in each hand |
-| Shotgun | 1,500 | 1 x 8 pellets | 4 | 16 | Pump by hand after each shot |
-| Rifle | 3,000 | 1 | 30 | 90 | Automatic. Second hand steadies it, wild with one hand |
-| Sniper rifle | 4,500 | 5 | 5 | 15 | Two hands, working scope, passes through ducks in a line |
+| Shotgun | 6,000 | 1 x 8 pellets | 4 | 16 | Pump by hand after each shot |
+| Rifle | 12,000 | 1 | 30 | 90 | Automatic. Second hand steadies it, wild with one hand |
+| Sniper rifle | 20,000 | 5 | 5 | 15 | Two hands, working scope, passes through ducks in a line |
 
+- **Prices:** new guns are expensive on purpose, the owner wants a bit of a grind. With two pistols they earned about 1,300 points per
+  passed level, so these take roughly 5, 9 and 15 passed levels (proposed). Price upgrades by the same yardstick.
 - **Drop or burst** (from M3, until then every duck bursts): a setting per weapon, because damage alone cannot tell the pistol from a shotgun pellet.
   - Drop: the duck goes limp, tumbles down with a few loose feathers and lands with a thud. Pistol, and the rifle (proposed).
   - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
