@@ -1,0 +1,68 @@
+# Roadmap
+
+One item per chat. Each milestone ends with something to try in the headset. Do not start the next until it passes.
+
+## M0 Foundations
+- [x] Confirm the owner is happy to delete the tutorial template (robot, stars, tutorials), then remove it. Do this before the first commit so it never enters history
+- [x] Git: Unity `.gitignore`, Git LFS for models, images and audio, MIT `LICENSE`, `README.md`, `CREDITS.md`
+- [x] Test git identity and GitHub sign-in on this PC, create the repo, push
+- [x] Install the Unity CLI and check it can control the open editor
+- [x] Add OpenXR, XR Interaction Toolkit and the Test Framework. Folders and four assemblies
+- [x] `tools/check.ps1`, `tools/shot.ps1`, blocked-file settings for Claude Code
+- [x] Scene builder makes a grey box couch, ground and sky. VR rig and Mouse rig
+
+**Try it:** sit on a grey couch in VR, see your controllers move, recentre works. Code is on GitHub.
+
+## M1 Is it fun?
+- [ ] Core: events, weapon ammo and reload, duck health, one wave
+- [ ] Pistol: grab, shoot, vibration, flick reload, returns to its slot
+- [ ] Mallard with simple flight paths and a feather burst
+- [ ] Placeholder sounds
+- [ ] Skill: add-duck
+
+**Try it:** shoot 10 grey ducks. If it is not fun yet, tune here until it is. Everything after this only adds to it.
+
+## M2 The full loop
+- [ ] Levels, waves, pass marks, ammo per wave, fail and retry
+- [ ] Points, combos, save file
+- [ ] TV with level select, shop and results
+- [ ] Three test levels. Skill: add-level
+
+**Try it:** clear a level, buy the second pistol, quit, restart, still own it.
+
+## M3 The arsenal
+- [ ] Two-handed holding and couch slots
+- [ ] Shotgun, rifle, sniper with scope. Skill: add-weapon
+- [ ] Upgrade tracks and specials
+
+**Try it:** every gun feels different and worth its price.
+
+## M4 Looks and sound
+- [ ] Install Blender, script pipeline, palette. Skill: make-model
+- [ ] Couch, ducks, guns, marsh, TV
+- [ ] Three lighting and weather looks
+- [ ] Effects and final sounds (made here or CC0)
+
+**Try it:** it looks like a real game and holds 90 fps with 60 ducks.
+
+## M5 Content
+- [ ] Remaining duck types and three bosses
+- [ ] 15 levels
+- [ ] Balance bot and price tuning
+
+**Try it:** play all 15 levels start to finish.
+
+## M6 Release 1.0
+- [ ] Settings: handedness, seat height, aim help, volume
+- [ ] Short tutorial in level 1
+- [ ] Windows build script, GitHub Release, README with video
+
+**Try it:** a friend downloads and plays it without help.
+
+## After 1.0, in this order
+- [ ] **Power-ups:** ducks carry them, shoot to collect
+- [ ] **The dog:** fetches landed ducks that carry a power-up
+- [ ] **Two players on one couch:** pick the networking package at this point
+
+## Ideas, not promised
+New places, endless mode, passthrough, more weapons, leaderboards.

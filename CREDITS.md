@@ -1,0 +1,6 @@
+# Credits
+
+Every asset in this repo is either made for CouchDuck or CC0. Add a row in the same commit as the asset.
+
+| Asset | Source | Licence |
+|---|---|---|

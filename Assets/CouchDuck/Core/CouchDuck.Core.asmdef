@@ -1,0 +1,7 @@
+{
+    "name": "CouchDuck.Core",
+    "rootNamespace": "CouchDuck.Core",
+    "references": [],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

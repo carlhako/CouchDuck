@@ -1,0 +1,104 @@
+# Architecture
+
+Goal: any feature or fix should need Claude to open only a few small files.
+
+## Layers
+
+```
+Content (JSON)  numbers: weapons, ducks, levels, upgrades
+      |
+Core (plain C#) rules: waves, ammo, damage, points, shop, save
+      |  events out, commands in
+Game (Unity)    what you see, hear and hold: ducks, guns, couch, TV, effects
+      |
+Rig             VR rig (headset) or Mouse rig (testing without a headset)
+```
+
+- **Core does not know Unity exists.** The compiler enforces this, so rules can be tested in seconds without a headset.
+- **Game decides nothing.** It tells Core "this shot hit duck 14" and shows whatever Core answers.
+- **Features do not know each other.** Sound, feathers and score all listen for `DuckKilled`. Deleting one breaks nothing.
+
+## Folders
+
+```
+CLAUDE.md                 short rules, loaded in every chat
+docs/                     design, architecture, roadmap
+.claude/skills/           step-by-step recipes, loaded only when used
+tools/                    check, shot, play, balance scripts
+art/                      Blender Python scripts, one per model
+Assets/CouchDuck/
+  Content/                weapons.json ducks.json levels.json upgrades.json
+  Core/                   Waves/ Weapons/ Ducks/ Economy/ Save/ Events.cs
+  Game/                   Ducks/ Weapons/ Couch/ Shop/ World/ Effects/ Audio/ Rig/ Boot/
+  Editor/                 scene builder, prefab builder, content checker
+  Models/ Audio/ Shaders/
+  Materials/ Scenes/      written by the builders, never by hand
+  Settings/               graphics quality
+  Tests/
+Assets/XR/ Assets/XRI/   settings files that Unity's VR packages insist on keeping here
+```
+
+Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless compile times hurt.
+
+## How a shot flows
+1. Rig reports the trigger. Weapon view sends `Fire(player, weapon)` to Core.
+2. Core checks ammo, magazine and fire rate, then answers yes or no.
+3. On yes, Game casts the ray and reports which ducks were hit.
+4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points and combo.
+5. Effects, audio, vibration and the TV score each react on their own.
+
+Events: `ShotFired DuckSpawned DuckHit DuckKilled DuckEscaped DuckLanded WaveStarted WaveEnded LevelEnded PointsChanged ItemBought`
+
+Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
+
+## Content
+- JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
+- Names connect things: id `shotgun` uses `shotgun.fbx`, `shotgun.prefab` and `shotgun_fire.ogg`.
+- A test loads every file and fails on typos, missing models or impossible waves (pass mark above the duck count, too little ammo).
+- One modifier system changes weapon stats. Upgrades use it now, power-ups use it later.
+
+## Scenes and prefabs
+Unity's scene and prefab files are huge and easy to break as text. Editor scripts generate them from code instead.
+One scene for the whole game. Lobby and levels only change lighting, weather and what is active.
+
+## VR
+- Unity OpenXR and XR Interaction Toolkit. No Meta SDK, so it also works on other PC VR headsets and keeps licensing simple.
+- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks.
+- Target 90 fps on an RTX 4060, about 11 ms per frame, with 60 ducks on screen.
+- Wing flapping happens in a small shader, not with skeletons. It is fast, and Blender models need no rigging.
+- Ducks, feathers and tracers are pooled and reused.
+- The sniper scope is a second camera that only runs while the scope is near your eye.
+
+## Models from Blender
+- Each model is a Python script in `art/` that builds the model, exports FBX and renders a preview image.
+- Scripts are repeatable, diff well, and changing "longer barrel" is a one-line edit.
+- The official Blender connector is optional, for looking at and nudging a model live. It needs Blender 5.1 or newer.
+- All models share one small colour palette texture. Limits: duck 800 triangles, gun 4,000, couch 5,000.
+
+## Save file
+JSON in the user's app data folder with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.
+
+## Ready for later, without building it now
+- **Multiplayer:** Core owns all game state, spawns come from a seed, events carry `PlayerId`, and the couch has two seat positions. No networking package until that milestone.
+- **Dog and power-ups:** ducks have an optional `carries` field, `DuckLanded` already gives a position, and power-ups reuse the modifier system.
+
+## Keeping token use down
+1. `CLAUDE.md` stays under 80 lines. Everything else loads only when needed.
+2. Unity is driven by its command line tool, not an always-loaded MCP server.
+3. Check scripts print PASS or a few error lines, never full logs.
+4. Claude Code is blocked from reading generated and binary files (set up in M0).
+5. One roadmap item per chat. Clear the chat between items.
+6. Repeated jobs become skills after the second time.
+7. Use a smaller model for content and tuning, a larger one for new systems and hard bugs.
+
+## Bug fixes
+Reproduce it with a failing test in Core, or a screenshot if it is visual. Fix it. Keep the test.
+
+## Decisions
+| Decision | Why |
+|---|---|
+| Unity 6.7 LTS | Already installed, long-term support, good command line control for Claude |
+| PC VR only | Owner's choice. Core and Content would carry over to a Quest build |
+| OpenXR, no Meta SDK | Works on more headsets, fewer licence questions. Costs us Meta's own AI testing tool |
+| Instant-hit bullets | Simple, feels fair with controllers. No need to lead targets |
+| Code-generated scenes | Owner does not use the editor, and Claude edits code far better than scene files |

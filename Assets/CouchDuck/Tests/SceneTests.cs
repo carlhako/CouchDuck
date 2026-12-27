@@ -1,0 +1,39 @@
+using System.Linq;
+using CouchDuck.Editor;
+using CouchDuck.Game.Boot;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace CouchDuck.Tests
+{
+    public class SceneTests
+    {
+        [Test]
+        public void Game_scene_is_the_only_scene_in_the_build()
+        {
+            Assert.That(EditorBuildSettings.scenes.Select(s => s.path), Is.EqualTo(new[] { SceneBuilder.ScenePath }));
+        }
+
+        [Test]
+        public void Boot_has_both_rigs_and_both_start_off()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene(SceneBuilder.ScenePath);
+            try
+            {
+                var boot = scene.GetRootGameObjects().Select(o => o.GetComponent<GameBoot>()).Single(b => b != null);
+                foreach (var rig in new[] { boot.VrRig, boot.MouseRig })
+                {
+                    Assert.That(rig, Is.Not.Null);
+                    Assert.That(rig.activeSelf, Is.False);
+                    Assert.That(rig.GetComponentsInChildren<Camera>(true), Has.Length.EqualTo(1));
+                }
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+    }
+}

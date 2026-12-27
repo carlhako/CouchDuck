@@ -1,0 +1,71 @@
+using CouchDuck.Game.Boot;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace CouchDuck.Editor
+{
+    /// <summary>Generates the one game scene. Change this and rebuild, never edit the scene by hand.</summary>
+    public static class SceneBuilder
+    {
+        public const string ScenePath = "Assets/CouchDuck/Scenes/Main.unity";
+
+        // Metres. The player faces +Z and the origin is the floor under the middle of the seat.
+        public static readonly Vector3 EyePoint = new Vector3(0f, 1.2f, 0f);
+
+        [MenuItem("CouchDuck/Rebuild scene")]
+        public static void Build()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            BuildWorld();
+            BuildCouch();
+
+            var eye = new GameObject("Eye point").transform;
+            eye.position = EyePoint;
+
+            var boot = new GameObject("Boot").AddComponent<GameBoot>();
+            boot.Configure(RigBuilder.BuildVr(eye), RigBuilder.BuildMouse(eye));
+
+            BuildParts.EnsureFolder("Assets/CouchDuck/Scenes");
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+        }
+
+        static void BuildWorld()
+        {
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.2f;
+            sun.color = new Color(1f, 0.96f, 0.88f);
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(40f, -35f, 0f);
+
+            RenderSettings.sun = sun;
+            RenderSettings.skybox = BuildParts.Sky();
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.55f, 0.65f, 0.78f);
+            RenderSettings.ambientEquatorColor = new Color(0.45f, 0.47f, 0.48f);
+            RenderSettings.ambientGroundColor = new Color(0.22f, 0.23f, 0.2f);
+
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground";
+            ground.transform.localScale = new Vector3(50f, 1f, 50f);
+            ground.GetComponent<Renderer>().sharedMaterial = BuildParts.Paint("Ground", new Color(0.36f, 0.42f, 0.33f));
+        }
+
+        static void BuildCouch()
+        {
+            var couch = new GameObject("Couch").transform;
+            var frame = BuildParts.Paint("Couch frame", new Color(0.42f, 0.42f, 0.44f));
+            var cushion = BuildParts.Paint("Couch cushion", new Color(0.56f, 0.56f, 0.58f));
+
+            BuildParts.Box("Base", couch, new Vector3(0f, 0.15f, 0.05f), new Vector3(1.6f, 0.3f, 0.9f), frame);
+            BuildParts.Box("Cushion", couch, new Vector3(0f, 0.375f, 0.1f), new Vector3(1.16f, 0.15f, 0.8f), cushion);
+            BuildParts.Box("Back", couch, new Vector3(0f, 0.5f, -0.4f), new Vector3(1.6f, 1f, 0.2f), frame);
+            BuildParts.Box("Left armrest", couch, new Vector3(-0.69f, 0.45f, 0.1f), new Vector3(0.22f, 0.3f, 0.8f), frame);
+            BuildParts.Box("Right armrest", couch, new Vector3(0.69f, 0.45f, 0.1f), new Vector3(0.22f, 0.3f, 0.8f), frame);
+        }
+    }
+}

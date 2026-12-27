@@ -1,0 +1,11 @@
+{
+    "name": "CouchDuck.Game",
+    "rootNamespace": "CouchDuck.Game",
+    "references": [
+        "CouchDuck.Core",
+        "Unity.InputSystem",
+        "Unity.XR.Management",
+        "Unity.XR.Interaction.Toolkit"
+    ],
+    "autoReferenced": false
+}

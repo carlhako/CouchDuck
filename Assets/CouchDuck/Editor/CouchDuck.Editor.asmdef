@@ -1,0 +1,17 @@
+{
+    "name": "CouchDuck.Editor",
+    "rootNamespace": "CouchDuck.Editor",
+    "references": [
+        "CouchDuck.Core",
+        "CouchDuck.Game",
+        "Unity.InputSystem",
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor",
+        "Unity.XR.OpenXR",
+        "Unity.XR.OpenXR.Editor",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

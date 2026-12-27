@@ -1,0 +1,77 @@
+# Game design
+
+**Pitch:** You are on a comfy couch in the middle of a marsh. The sky fills with ridiculous ducks. Shoot enough
+of them with the ammo you have, bank the points, buy something louder.
+
+**Tone:** chaotic and silly. Ducks burst into feathers. No blood.
+
+Items marked (proposed) were filled in by Claude and can be changed freely. All numbers are starting points for playtesting.
+
+## Core loop
+1. **Lobby.** Sit on the couch. An old TV in front shows levels and the shop.
+2. **Load up.** Put weapons in the couch slots.
+3. **Play a level.** 3 to 5 waves. Ammo refills at the start of each wave.
+4. **Result.** Hit every pass mark to unlock the next level.
+5. **Spend points.** Everything you buy is permanent.
+
+## Waves
+- Each wave has a duck count, a pass mark and a spawn pattern. Example, level 1 wave 1: 10 ducks, hit 6 to pass.
+- A wave ends when every duck is dead or gone.
+- Out of ammo: remaining ducks speed off so nobody sits waiting (proposed).
+- Missed pass mark: the level fails and restarts from wave 1. Points earned are kept (proposed).
+- Hitting every duck in a wave gives a "Perfect" bonus (proposed).
+
+## Levels in v1: 15 (proposed)
+One marsh, three looks. Changing light and weather is cheap; new places can come later.
+
+| Chapter | Levels | Feel | Ends with |
+|---|---|---|---|
+| Dawn | 1 to 5 | Learn the guns, clear sky | Boss: Duck Blimp |
+| Sunset | 6 to 10 | Big flocks, long shadows | Boss: The Flock, hundreds moving as one shape |
+| Night storm | 11 to 15 | Lightning, glowing ducks | Boss: Mother Goose |
+
+## Ducks (proposed)
+
+| Duck | Health | Points | Behaviour |
+|---|---|---|---|
+| Mallard | 1 | 10 | Steady flight |
+| Teal | 1 | 20 | Small, fast, zigzags |
+| Bucket duck | 3 | 30 | Metal bucket on its head, clangs when hit |
+| Balloon duck | 1 | 25 | Explodes and takes nearby ducks with it |
+| Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark |
+
+Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark.
+
+## Weapons
+Each weapon has its own ammo, so bringing more weapons means more ammo. Three slots hold it in check:
+left armrest, right armrest, side table. Each pistol takes one slot.
+
+| Weapon | Price | Damage | Magazine | Ammo per wave | Handling |
+|---|---|---|---|---|---|
+| Pistol | Free | 1 | 8 | 24 | One hand |
+| Second pistol | 500 | 1 | 8 | 24 | One in each hand |
+| Shotgun | 1,500 | 1 x 8 pellets | 4 | 16 | Pump by hand after each shot |
+| Rifle | 3,000 | 1 | 30 | 90 | Automatic. Second hand steadies it, wild with one hand |
+| Sniper rifle | 4,500 | 5 | 5 | 15 | Two hands, working scope, passes through ducks in a line |
+
+- **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
+- **Letting go** returns the gun to its slot, so nothing is ever lost on the floor.
+- **Aim help:** shots are instant and slightly wider than a real bullet. Strength is a setting.
+- **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The view itself never shakes.
+
+### Upgrades
+Four tracks per weapon, three steps each: damage, magazine, ammo, handling.
+A finished weapon unlocks one special (proposed): pistol ricochet, shotgun explosive pellets, rifle fire rounds, sniper freeze shot.
+
+## Comfort and controls
+- Seated only. No movement or turning by stick.
+- Ducks stay within about 80 degrees left or right of centre, and never fly straight overhead.
+- Hold a button to recentre, so the virtual couch lines up with your real one. Seat height is adjustable.
+- Left-handed play supported from the start.
+
+## Later layers
+1. **Power-ups.** Some ducks carry one: slow motion, infinite ammo, giant ducks, feather nuke.
+2. **The dog.** Runs out, collects ducks that landed with a power-up, and brings them to you. Our own original character.
+3. **Multiplayer.** A second player on the other end of the couch, sharing the pass mark.
+
+Not in v1: these three, passthrough, standalone Quest build, online leaderboards.
