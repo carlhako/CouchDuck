@@ -32,7 +32,7 @@ Query the editor or use the scripts below instead.
 ## Check your work (the editor should be open: `unity open .`)
 - `tools/check.ps1`: compile and run tests. Prints PASS, or the first few errors only.
 - `tools/shot.ps1`: runs the game in mouse mode and saves one screenshot.
-- `tools/play.ps1`: starts the game in the headset. `-Stop` ends it.
+- `play.cmd` (double-click) or `tools/play.ps1`: starts the game in the headset, opening Unity if needed. `-Stop` ends it.
 - `tools/balance.ps1`: bot plays every level and prints one line per level (from M5).
 
 A task is done when `check` passes, the change is committed, and ROADMAP is ticked.

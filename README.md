@@ -14,5 +14,8 @@ A seated PC VR duck shooter. Early development: nothing to play yet.
 
 Needs Windows and an OpenXR headset. Tested on Quest 3 over Link.
 
+## Playing it
+Start Quest Link, then double-click `play.cmd`. It opens Unity if needed and starts the game in the headset.
+
 ## Licence
 Code is [MIT](LICENSE). Asset sources are listed in [CREDITS.md](CREDITS.md).

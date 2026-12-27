@@ -42,3 +42,6 @@ LightingData.asset binary
 *.ttf filter=lfs diff=lfs merge=lfs -text
 *.otf filter=lfs diff=lfs merge=lfs -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
+
+# Windows needs CRLF here
+*.cmd text eol=crlf
