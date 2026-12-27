@@ -65,6 +65,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [ ] **The dog:** fetches landed ducks that carry a power-up
 - [ ] **Two players on one couch:** pick the networking package at this point
 - [ ] **Trash talk:** funny, sweary, adult quotes, above all when you fail
+- [ ] **Announcer:** a big arena voice calls out combos, "Double kill!", "Triple kill!"
 
 ## Ideas, not promised
 New places, endless mode, passthrough, more weapons, leaderboards.

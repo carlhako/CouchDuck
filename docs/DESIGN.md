@@ -78,5 +78,6 @@ A finished weapon unlocks one special (proposed): pistol ricochet, shotgun explo
 2. **The dog.** Runs out, collects ducks that landed with a power-up, and brings them to you. Our own original character.
 3. **Multiplayer.** A second player on the other end of the couch, sharing the pass mark.
 4. **Trash talk.** Funny, sweary, adult quotes, above all when you fail.
+5. **Announcer.** A big arena-shooter voice calls out combos: "Double kill!", "Triple kill!" and up. Plays along with the combo bell. Our own recordings, never clips from another game.
 
-Not in v1: these four, passthrough, standalone Quest build, online leaderboards.
+Not in v1: these five, passthrough, standalone Quest build, online leaderboards.
