@@ -13,8 +13,8 @@ namespace CouchDuck.Editor
 
         // Metres. The player faces +Z and the origin is the floor under the middle of the seat.
         public static readonly Vector3 EyePoint = new Vector3(0f, 1.2f, 0f);
-        const float CouchWidth = 1.12f;
-        const float ArmrestWidth = 0.16f;
+        const float CouchWidth = 0.96f;
+        const float ArmrestWidth = 0.14f;
 
         [MenuItem("CouchDuck/Rebuild scene")]
         public static void Build()
