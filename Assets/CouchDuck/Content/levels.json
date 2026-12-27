@@ -12,7 +12,7 @@
     },
     {
       "id": "dawn-2",
-      "name": "Double trouble",
+      "name": "Double up",
       "restSeconds": 4,
       "waves": [
         { "duck": "mallard", "count": 12, "passMark": 7, "groupSize": 2, "secondsBetweenGroups": 3, "duckSpeed": 0.85 },

@@ -15,7 +15,7 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 | Field | Meaning |
 |---|---|
 | `id` | `<chapter>-<number>`, for example `dawn-4` |
-| `name` | On the TV. Up to about 14 letters, or it wraps |
+| `name` | On the TV. Up to about 10 letters, or it spills out of its button |
 | `restSeconds` | Pause between waves. 4 feels right |
 | `duck` | An id from `ducks.json`. One kind per wave. For a new kind use the add-duck skill first |
 | `count`, `passMark` | Ducks in the wave, and how many to hit |
