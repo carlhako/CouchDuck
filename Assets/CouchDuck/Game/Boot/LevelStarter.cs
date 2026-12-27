@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Boot
 {
-    /// <summary>Until the TV arrives: a shot into the empty sky starts a level. Passing moves on to the next one, failing repeats it, and so does the last.</summary>
+    /// <summary>Until the TV arrives: pulling the trigger at the empty sky starts a level. Passing moves on to the next one, failing repeats it, and so does the last.</summary>
     public sealed class LevelStarter : MonoBehaviour
     {
         [SerializeField] HuntRunner runner;
@@ -20,6 +20,7 @@ namespace CouchDuck.Game.Boot
         {
             events = runner.Hunt.Events;
             events.Subscribe<ShotFired>(OnShot);
+            events.Subscribe<DryFired>(OnDryShot);
             events.Subscribe<LevelEnded>(OnEnded);
         }
 
@@ -27,10 +28,14 @@ namespace CouchDuck.Game.Boot
         {
             if (events == null) return;
             events.Unsubscribe<ShotFired>(OnShot);
+            events.Unsubscribe<DryFired>(OnDryShot);
             events.Unsubscribe<LevelEnded>(OnEnded);
         }
 
-        void OnShot(ShotFired _) => wanted = !runner.Hunt.InLevel && Time.time >= restedAt;
+        void OnShot(ShotFired _) => Want();
+        // An empty gun counts too. Otherwise running dry would leave no way to try again.
+        void OnDryShot(DryFired _) => Want();
+        void Want() => wanted = !runner.Hunt.InLevel && Time.time >= restedAt;
 
         // The same breather as between waves, so the last few shots do not start the level again.
         void OnEnded(LevelEnded level)
