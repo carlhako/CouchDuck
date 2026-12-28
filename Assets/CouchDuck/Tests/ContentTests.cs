@@ -78,6 +78,14 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void More_ammo_than_the_counter_can_show_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Weapon("gun").ammoPerWave = 103;
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { "weapon gun: magazine and spare rounds must each stay below 100, the counter has two digits" }));
+        }
+
+        [Test]
         public void A_duck_that_would_fly_behind_the_couch_is_caught()
         {
             var content = TestContent.Make();

@@ -66,6 +66,8 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
 - **Empty:** you can see it on every gun. The top of the pistol stays open, the shotgun and rifle blink orange on top. A click alone was
   not enough: the owner thought the shotgun had run out.
+- **Ammo counter:** a small screen on the back of every gun shows the shots left in the magazine, big, and the spare rounds, small: `6/16`.
+  The big number turns orange for the last quarter of the magazine and red at zero.
 - **Pump:** after a shot the second hand pulls the front of the shotgun back and pushes it forward. Until then a red shell shows
   on top and the trigger only clicks. Reloading does not pump it, or nobody would need the second hand (proposed).
 - **Automatic:** the rifle fires for as long as you hold the trigger, and clicks once when it runs dry.

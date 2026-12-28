@@ -103,6 +103,13 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_gun_has_an_ammo_counter() => WithScene(scene =>
+        {
+            foreach (var gun in Find<Armoury>(scene).Guns)
+                Assert.That(gun.GetComponent<AmmoCounter>(), Is.Not.Null, gun.Item);
+        });
+
+        [Test]
         public void Every_pump_can_be_held_and_heard() => WithScene(scene =>
         {
             var content = TestContent.Real();

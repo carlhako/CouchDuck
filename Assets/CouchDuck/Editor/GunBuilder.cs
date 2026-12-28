@@ -36,7 +36,10 @@ namespace CouchDuck.Editor
             BuildParts.Box("Rear sight left", slide, new Vector3(-0.009f, 0.021f, -0.085f), new Vector3(0.006f, 0.01f, 0.006f), grip);
             BuildParts.Box("Rear sight right", slide, new Vector3(0.009f, 0.021f, -0.085f), new Vector3(0.006f, 0.01f, 0.006f), grip);
 
-            return Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f));
+            var gun = Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f));
+            // On the slide, which would cover it otherwise.
+            CounterBuilder.Add(gun, slide, new Vector3(0f, 0f, -0.097f));
+            return gun;
         }
 
         // Short and without a stock, so it never bumps into the player or the couch.
@@ -69,6 +72,7 @@ namespace CouchDuck.Editor
 
             var gun = Finish(runner, item, slot, model, null, new Vector3(0f, 0.064f, 0.57f), BuildParts.Child("Foregrip", root, pumpAt));
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
+            CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
             root.gameObject.AddComponent<PumpAction>().Configure(gun, pump, port.gameObject, root.GetComponent<AudioSource>(),
                 BuildParts.Sound($"{item.weapon}_pump_back"), BuildParts.Sound($"{item.weapon}_pump_forward"));
             return gun;
@@ -105,6 +109,7 @@ namespace CouchDuck.Editor
 
             var gun = Finish(runner, item, slot, model, bolt, new Vector3(0f, 0.058f, 0.54f), BuildParts.Child("Foregrip", root, frontAt));
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
+            CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
             return gun;
         }
 

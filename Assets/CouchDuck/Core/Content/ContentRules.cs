@@ -29,6 +29,8 @@ namespace CouchDuck.Core.Content
                 Need(w.spreadDegrees >= 0 && w.spreadDegrees < 45, $"weapon {w.id}: spreadDegrees must be from 0 to 45");
                 Need(w.magazine > 0, $"weapon {w.id}: magazine must be above 0");
                 Need(w.ammoPerWave >= w.magazine, $"weapon {w.id}: ammoPerWave must fill at least one magazine");
+                Need(w.magazine < 100 && w.ammoPerWave - w.magazine < 100,
+                    $"weapon {w.id}: magazine and spare rounds must each stay below 100, the counter has two digits");
                 Need(w.shotsPerSecond > 0, $"weapon {w.id}: shotsPerSecond must be above 0");
                 Need(w.wildDegrees >= 0 && w.wildDegrees < 45, $"weapon {w.id}: wildDegrees must be from 0 to 45");
                 Need(w.kickDegrees >= 0, $"weapon {w.id}: kickDegrees must not be negative");
@@ -98,6 +100,7 @@ namespace CouchDuck.Core.Content
             need(c.reloadFlickSeconds > 0, "controls: reloadFlickSeconds must be above 0");
             need(c.pumpPullDistance > 0, "controls: pumpPullDistance must be above 0");
             need(c.pumpPushDistance > 0, "controls: pumpPushDistance must be above 0");
+            need(IsShare(c.lowAmmoShare), "controls: lowAmmoShare must be from 0 to 1");
             need(IsShare(c.clickVibration), "controls: clickVibration must be from 0 to 1");
             need(IsShare(c.reloadVibration), "controls: reloadVibration must be from 0 to 1");
         }
