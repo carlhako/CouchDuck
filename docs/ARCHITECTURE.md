@@ -63,6 +63,7 @@ Guns and empty hands (`HandPointer`) press buttons through `ShotPanel`. Anything
 Every item in `shop.json` is a gun in the scene. `Loadout` (Core) knows which ones are in the slots, `Hunt.PutOnCouch` changes it,
 and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on the couch never counts.
 `Armoury` also decides which hand holds what, and calls `PutOnCouch` when you let go of a gun near a slot (`placeReach` in `controls.json`). A gun with a `Foregrip` can take a second hand, and `TwoHandHold` does the aiming math.
+`CouchBuilder` places the slots, `art/models/couch.py` the stands and holsters you see. Move one and you must move the other, `SceneTests` checks it.
 The foregrip point sits on the gun itself, not on the kicking model.
 `AmmoCounter` is on every gun. Its digits are bars built by `CounterBuilder`, so there is no font. It has two digits per number, and `ContentRules` keeps ammo below 100.
 `WildAim` turns a gun that is fired on and on with one hand, by `wildDegrees` in `weapons.json`. It turns the whole gun, so bullets follow the barrel.

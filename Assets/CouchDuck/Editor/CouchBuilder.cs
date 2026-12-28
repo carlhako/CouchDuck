@@ -4,7 +4,10 @@ using UnityEngine;
 
 namespace CouchDuck.Editor
 {
-    /// <summary>Builds the couch and the places on it where guns wait: one on each armrest, and three holsters on the outside of each.</summary>
+    /// <summary>
+    /// Puts the couch in the scene, and the places on it where guns wait: one on each armrest, and three holsters on the outside of each.
+    /// The stands and holsters you see are in art/models/couch.py. Move a place here and there.
+    /// </summary>
     static class CouchBuilder
     {
         // Metres. The player faces +Z and the origin is the floor under the middle of the seat.
@@ -20,32 +23,8 @@ namespace CouchDuck.Editor
         // High enough that a hand reaching for a gun clears the real couch. Move them together, or they get too close to tell apart.
         const float ArmrestGunY = 0.8f;
         const float HolsterGunY = 0.62f;
-        const float ArmrestTop = 0.6f;
-        const float StandHeight = ArmrestGunY - 0.07f - ArmrestTop;
 
-        public static void Build()
-        {
-            var couch = new GameObject("Couch").transform;
-            var frame = BuildParts.Paint("Couch frame", new Color(0.42f, 0.42f, 0.44f));
-            var cushion = BuildParts.Paint("Couch cushion", new Color(0.56f, 0.56f, 0.58f));
-
-            const float seatWidth = Width - 2f * ArmrestWidth;
-            BuildParts.Box("Base", couch, new Vector3(0f, 0.15f, 0.05f), new Vector3(Width, 0.3f, 0.9f), frame);
-            BuildParts.Box("Cushion", couch, new Vector3(0f, 0.375f, 0.1f), new Vector3(seatWidth, 0.15f, 0.8f), cushion);
-            BuildParts.Box("Back", couch, new Vector3(0f, 0.5f, -0.4f), new Vector3(Width, 1f, 0.2f), frame);
-
-            foreach (var side in new[] { -1f, 1f })
-            {
-                var name = side < 0f ? "Left" : "Right";
-                BuildParts.Box($"{name} armrest", couch, new Vector3(side * ArmrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
-                BuildParts.Box($"{name} gun stand", couch, new Vector3(side * ArmrestX, ArmrestTop + StandHeight / 2f, 0.19f), new Vector3(0.06f, StandHeight, 0.08f), cushion);
-                // The front pouch hangs past the end of the armrest.
-                BuildParts.Box($"{name} holster board", couch, new Vector3(side * (Width / 2f - 0.015f), 0.53f, 0.46f), new Vector3(0.03f, 0.12f, 0.32f), frame);
-                // Wraps the barrel and leaves the grip free.
-                foreach (var (place, z) in Holsters)
-                    BuildParts.Box("Pouch", Holster($"{name} {place} holster", couch, side, z), new Vector3(0f, 0.058f, 0.1f), new Vector3(0.054f, 0.08f, 0.12f), cushion);
-            }
-        }
+        public static void Build() => BuildParts.Model("couch", new GameObject("Couch").transform);
 
         /// <summary>Where the grip of a waiting gun goes, barrel along +Z.</summary>
         public static Transform Slot(string name, Transform parent)

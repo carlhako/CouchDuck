@@ -1,4 +1,4 @@
-"""The building blocks for art/models: boxes, balls, tubes, bodies and plates, each in one colour of the palette.
+"""The building blocks for art/models: boxes, balls, pillows, tubes, bodies and plates, each in one colour of the palette.
 
 Measured like the game: metres, X to the right, Y up, Z forward. Everything is placed from the origin of the whole model,
 also inside a part. Turns are in degrees around X, Y and Z.
@@ -63,6 +63,26 @@ class Part:
         """`size` is how wide it is each way, so it can be an egg."""
         made = bmesh.ops.create_uvsphere(self.mesh, u_segments=sides, v_segments=rings, radius=0.5, matrix=_place(at, turn, size))
         self._paint(_faces(made["verts"]), colour)
+
+    def pillow(self, at, size, colour, turn=(0, 0, 0), firm=5.0, cuts=4):
+        """A stuffed box. `size` is how big it is at its thickest. The firmer it is, the squarer: 2 is a ball, 10 nearly a box."""
+        place, steps, corners = _place(at, turn, size), cuts + 1, {}
+
+        def corner(spot):
+            """The corner at this spot of the grid. Neighbouring faces share theirs."""
+            if spot not in corners:
+                point = Vector(each / steps * 2 - 1 for each in spot)
+                corners[spot] = self.mesh.verts.new(place @ (point / sum(abs(each) ** firm for each in point) ** (1 / firm) / 2))
+            return corners[spot]
+
+        faces = []
+        for axis in range(3):
+            for end in (0, steps):
+                for a in range(steps):
+                    for b in range(steps):
+                        spots = [[a, b], [a + 1, b], [a + 1, b + 1], [a, b + 1]]
+                        faces.append(self.mesh.faces.new([corner((*spot[:axis], end, *spot[axis:])) for spot in spots]))
+        self._paint(faces, colour)
 
     def tube(self, start, end, radius, colour, end_radius=None, sides=8):
         """A rod from one point to another. An `end_radius` of 0 makes it a cone."""

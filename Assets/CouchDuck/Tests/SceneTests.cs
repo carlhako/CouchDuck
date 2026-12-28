@@ -63,6 +63,29 @@ namespace CouchDuck.Tests
             }
         });
 
+        // The slots are placed by CouchBuilder and what you see by art/models/couch.py, so one can move without the other.
+        [Test]
+        public void Every_slot_has_its_stand_or_holster_on_the_couch() => WithScene(scene =>
+        {
+            var couch = scene.GetRootGameObjects().Single(o => o.name == "Couch").GetComponentInChildren<MeshFilter>();
+            var points = couch.sharedMesh.vertices.Select(couch.transform.TransformPoint).ToArray();
+            foreach (var slot in Find<Armoury>(scene).Slots)
+            {
+                var near = points.Select(slot.InverseTransformPoint).ToArray();
+                if (slot.name.Contains("armrest"))
+                {
+                    var top = near.Where(p => Mathf.Abs(p.x) < 0.05f && Mathf.Abs(p.z) < 0.05f).Max(p => p.y);
+                    Assert.That(top, Is.EqualTo(-0.07f).Within(0.01f), slot.name);
+                    continue;
+                }
+                // Only the half away from the couch, where there is nothing but the holster.
+                var holster = near.Where(p => p.x * Mathf.Sign(slot.position.x) > 0f && Vector3.Distance(p, new Vector3(0f, 0.058f, 0.1f)) < 0.12f).ToArray();
+                Assert.That(holster, Is.Not.Empty, slot.name);
+                Assert.That((holster.Min(p => p.y) + holster.Max(p => p.y)) / 2f, Is.EqualTo(0.058f).Within(0.01f), slot.name);
+                Assert.That((holster.Min(p => p.z) + holster.Max(p => p.z)) / 2f, Is.EqualTo(0.1f).Within(0.01f), slot.name);
+            }
+        });
+
         [Test]
         public void Every_gun_in_the_shop_waits_switched_off_in_a_slot() => WithScene(scene =>
         {
