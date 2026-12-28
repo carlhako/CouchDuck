@@ -64,6 +64,9 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
   - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
   - A fully upgraded pistol could earn the burst (proposed).
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
+- **Pump:** after a shot the second hand pulls the front of the shotgun back and pushes it forward. Until then a red shell shows
+  on top and the trigger only clicks. Reloading does not pump it, or nobody would need the second hand (proposed).
+- **Pellets:** one flies exactly where you aim, the rest spread evenly around it. A duck in the edge of the pattern still counts.
 - **Two hands:** one hand on the grip, the other squeezes near the front of the gun and steers the barrel. Opening the grip hand sends the gun home.
 - **Letting go** returns the gun to its slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
 - **Aim help:** shots are instant and slightly wider than a real bullet. Strength is a setting.

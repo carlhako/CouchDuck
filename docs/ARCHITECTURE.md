@@ -25,7 +25,7 @@ CLAUDE.md                 short rules, loaded in every chat
 docs/                     design, architecture, roadmap
 .claude/skills/           step-by-step recipes, loaded only when used
 tools/                    check, rebuild, shot, play, balance scripts
-art/                      Blender Python scripts, one per model, and sounds.py for the sounds
+art/                      Blender Python scripts, one per model, and sounds.py for the sounds (synth.py has its building blocks)
 Assets/CouchDuck/
   Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json (later upgrades.json)
   Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Economy/ Save/ Content/
@@ -43,11 +43,11 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 ## How a shot flows
 1. Rig reports the trigger. Weapon view calls `Hunt.Fire(player, weapon)`. `Hunt` is the only way into Core.
 2. Core checks ammo, magazine and fire rate, then answers yes or no.
-3. On yes, Game casts the ray and calls `Hunt.HitDuck` for each duck in the way. Anything with a `DuckTarget` can be shot.
+3. On yes, Game casts a ray for each pellet (`ShotSpread`) and calls `Hunt.HitDuck` for each duck one reached. Anything with a `DuckTarget` can be shot.
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought CouchChanged`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought CouchChanged`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -63,6 +63,7 @@ Every item in `shop.json` is a gun in the scene. `Loadout` (Core) knows which on
 and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on the couch never counts.
 `Armoury` also decides which hand holds what. A gun with a `Foregrip` can take a second hand, and `TwoHandHold` does the aiming math.
 The foregrip point sits on the gun itself, not on the kicking model.
+`PumpAction` is only on guns with a pump. It watches the distance between the hands and tells Core when the pump went back and forth.
 
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
@@ -76,7 +77,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 
 ## VR
 - Unity OpenXR and XR Interaction Toolkit. No Meta SDK, so it also works on other PC VR headsets and keeps licensing simple.
-- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks. Left click fires, R reloads, E drops or takes the gun.
+- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks. Left click fires, right click pumps, R reloads, E drops or takes the gun.
 - Target 90 fps on an RTX 4060, about 11 ms per frame, with 60 ducks on screen.
 - Wing flapping happens in a small shader, not with skeletons. It is fast, and Blender models need no rigging.
 - Ducks, feathers and tracers are pooled and reused.

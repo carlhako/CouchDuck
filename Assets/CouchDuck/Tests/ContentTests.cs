@@ -70,6 +70,14 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_gun_that_shoots_nothing_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Weapon("gun").pellets = 0;
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { "weapon gun: pellets must be above 0" }));
+        }
+
+        [Test]
         public void A_duck_that_would_fly_behind_the_couch_is_caught()
         {
             var content = TestContent.Make();

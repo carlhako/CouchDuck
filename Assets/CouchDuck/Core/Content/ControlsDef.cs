@@ -18,6 +18,9 @@ namespace CouchDuck.Core.Content
         public float reloadRaiseDegrees;
         /// <summary>The longest a flick may take. Slower is just raising the gun.</summary>
         public float reloadFlickSeconds;
+        /// <summary>Metres the second hand has to come back, then go forward again, to work a pump.</summary>
+        public float pumpPullDistance;
+        public float pumpPushDistance;
         public float clickVibration;
         public float reloadVibration;
     }

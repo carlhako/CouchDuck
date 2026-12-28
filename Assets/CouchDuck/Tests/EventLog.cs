@@ -19,6 +19,7 @@ namespace CouchDuck.Tests
             void Record<T>() where T : struct => events.Subscribe<T>(e => all.Add(e));
             Record<ShotFired>();
             Record<DryFired>();
+            Record<WeaponPumped>();
             Record<WeaponReloaded>();
             Record<OutOfAmmo>();
             Record<DuckSpawned>();
@@ -50,8 +51,8 @@ namespace CouchDuck.Tests
         public static Core.Content.GameContent Make() => new Core.Content.GameContent(
             new[]
             {
-                new Core.Weapons.WeaponDef { id = "gun", damage = 1, magazine = 3, ammoPerWave = 5, shotsPerSecond = 2f, kill = "drop" },
-                new Core.Weapons.WeaponDef { id = "cannon", damage = 9, magazine = 1, ammoPerWave = 1, shotsPerSecond = 1f, kill = "burst" },
+                new Core.Weapons.WeaponDef { id = "gun", damage = 1, pellets = 1, magazine = 3, ammoPerWave = 5, shotsPerSecond = 2f, kill = "drop" },
+                new Core.Weapons.WeaponDef { id = "cannon", damage = 9, pellets = 1, magazine = 1, ammoPerWave = 1, shotsPerSecond = 1f, kill = "burst" },
             },
             new[]
             {
@@ -74,6 +75,7 @@ namespace CouchDuck.Tests
             {
                 grabReach = 0.2f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, shotRange = 100f,
                 reloadDipDegrees = -40f, reloadRaiseDegrees = 0f, reloadFlickSeconds = 0.3f,
+                pumpPullDistance = 0.06f, pumpPushDistance = 0.04f,
             });
 
         public static Core.Ducks.FlightDef Flight() => new Core.Ducks.FlightDef

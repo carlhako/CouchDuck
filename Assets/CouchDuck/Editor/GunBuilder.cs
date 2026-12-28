@@ -1,3 +1,4 @@
+using System.Linq;
 using CouchDuck.Core.Economy;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Weapons;
@@ -15,21 +16,15 @@ namespace CouchDuck.Editor
             switch (item.weapon)
             {
                 case "pistol": return BuildPistol(runner, item, slot);
+                case "shotgun": return BuildShotgun(runner, item, slot);
                 default: throw new System.ArgumentException($"GunBuilder cannot build a '{item.weapon}' yet");
             }
         }
 
         static Gun BuildPistol(HuntRunner runner, ItemDef item, Transform slot)
         {
-            var root = BuildParts.Child(item.name, slot);
-            root.gameObject.SetActive(false);
-            var steel = BuildParts.Paint("Gun steel", new Color(0.3f, 0.31f, 0.33f));
-            var grip = BuildParts.Paint("Gun grip", new Color(0.17f, 0.17f, 0.18f));
-            var sight = BuildParts.Glow("Gun sight", new Color(1f, 0.55f, 0.15f));
-
-            var model = BuildParts.Child("Model", root);
-            var handle = BuildParts.Box("Handle", model, new Vector3(0f, -0.02f, -0.005f), new Vector3(0.03f, 0.11f, 0.045f), grip);
-            handle.transform.localRotation = Quaternion.Euler(12f, 0f, 0f);
+            var root = Begin(item, slot, out var model);
+            var (steel, grip, sight) = (Steel(), Grip(), Sight());
             BuildParts.Box("Frame", model, new Vector3(0f, 0.043f, 0.05f), new Vector3(0.028f, 0.022f, 0.17f), grip);
             BuildParts.Box("Trigger guard", model, new Vector3(0f, 0.018f, 0.055f), new Vector3(0.01f, 0.03f, 0.045f), grip);
             BuildParts.Box("Barrel", model, new Vector3(0f, 0.068f, 0.06f), new Vector3(0.014f, 0.014f, 0.176f), grip);
@@ -40,12 +35,69 @@ namespace CouchDuck.Editor
             BuildParts.Box("Rear sight left", slide, new Vector3(-0.009f, 0.021f, -0.085f), new Vector3(0.006f, 0.01f, 0.006f), grip);
             BuildParts.Box("Rear sight right", slide, new Vector3(0.009f, 0.021f, -0.085f), new Vector3(0.006f, 0.01f, 0.006f), grip);
 
+            return Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f));
+        }
+
+        // Short and without a stock, so it never bumps into the player or the couch.
+        static Gun BuildShotgun(HuntRunner runner, ItemDef item, Transform slot)
+        {
+            var root = Begin(item, slot, out var model);
+            var (steel, grip, sight) = (Steel(), Grip(), Sight());
+            BuildParts.Box("Receiver", model, new Vector3(0f, 0.05f, 0.055f), new Vector3(0.036f, 0.058f, 0.21f), steel);
+            BuildParts.Box("Trigger guard", model, new Vector3(0f, 0.01f, 0.055f), new Vector3(0.01f, 0.03f, 0.05f), grip);
+            BuildParts.Box("Barrel", model, new Vector3(0f, 0.064f, 0.36f), new Vector3(0.024f, 0.024f, 0.4f), steel);
+            BuildParts.Box("Tube", model, new Vector3(0f, 0.036f, 0.34f), new Vector3(0.02f, 0.02f, 0.36f), grip);
+            BuildParts.Box("Front sight", model, new Vector3(0f, 0.081f, 0.55f), new Vector3(0.006f, 0.01f, 0.008f), sight);
+            BuildParts.Box("Rear sight left", model, new Vector3(-0.01f, 0.084f, -0.03f), new Vector3(0.006f, 0.01f, 0.008f), grip);
+            BuildParts.Box("Rear sight right", model, new Vector3(0.01f, 0.084f, -0.03f), new Vector3(0.006f, 0.01f, 0.008f), grip);
+
+            // On top, where you see it while aiming.
+            var port = BuildParts.Child("Open port", model, new Vector3(0f, 0.08f, 0.09f));
+            BuildParts.Box("Shell", port, Vector3.zero, new Vector3(0.018f, 0.008f, 0.05f), BuildParts.Paint("Shell", new Color(0.8f, 0.14f, 0.1f)));
+            BuildParts.Box("Brass", port, new Vector3(0f, 0f, -0.032f), new Vector3(0.018f, 0.008f, 0.014f), BuildParts.Paint("Shell brass", new Color(0.85f, 0.65f, 0.25f)));
+            port.gameObject.SetActive(false);
+
+            var pumpAt = new Vector3(0f, 0.036f, 0.34f);
+            var pump = BuildParts.Child("Pump", model, pumpAt);
+            var wood = BuildParts.Paint("Gun wood", new Color(0.45f, 0.27f, 0.14f));
+            BuildParts.Box("Wood", pump, Vector3.zero, new Vector3(0.042f, 0.036f, 0.14f), wood);
+            for (var i = -2; i <= 2; i++)
+                BuildParts.Box("Rib", pump, new Vector3(0f, 0f, 0.025f * i), new Vector3(0.046f, 0.03f, 0.01f), wood);
+
+            var gun = Finish(runner, item, slot, model, null, new Vector3(0f, 0.064f, 0.57f), BuildParts.Child("Foregrip", root, pumpAt));
+            root.gameObject.AddComponent<PumpAction>().Configure(gun, pump, port.gameObject, root.GetComponent<AudioSource>(),
+                BuildParts.Sound($"{item.weapon}_pump_back"), BuildParts.Sound($"{item.weapon}_pump_forward"));
+            return gun;
+        }
+
+        static Material Steel() => BuildParts.Paint("Gun steel", new Color(0.3f, 0.31f, 0.33f));
+        static Material Grip() => BuildParts.Paint("Gun grip", new Color(0.17f, 0.17f, 0.18f));
+        static Material Sight() => BuildParts.Glow("Gun sight", new Color(1f, 0.55f, 0.15f));
+
+        /// <summary>The start of every gun: the handle, and a model to add the rest to.</summary>
+        static Transform Begin(ItemDef item, Transform slot, out Transform model)
+        {
+            var root = BuildParts.Child(item.name, slot);
+            root.gameObject.SetActive(false);
+            model = BuildParts.Child("Model", root);
+            var handle = BuildParts.Box("Handle", model, new Vector3(0f, -0.02f, -0.005f), new Vector3(0.03f, 0.11f, 0.045f), Grip());
+            handle.transform.localRotation = Quaternion.Euler(12f, 0f, 0f);
+            return root;
+        }
+
+        /// <summary>Makes a gun of the finished model: shooting, kick, flash, tracers and sounds.</summary>
+        /// <param name="slide">The part that jumps back with every shot, or null.</param>
+        /// <param name="foregrip">Where the second hand goes, or null. A child of the root, not of the kicking model.</param>
+        static Gun Finish(HuntRunner runner, ItemDef item, Transform slot, Transform model, Transform slide, Vector3 muzzleAt, Transform foregrip = null)
+        {
             // Not part of the kicking model, so a shot always starts from where the player is aiming.
-            var muzzle = BuildParts.Child("Muzzle", root, new Vector3(0f, 0.069f, 0.15f));
+            var root = model.parent;
+            var muzzle = BuildParts.Child("Muzzle", root, muzzleAt);
             var gun = root.gameObject.AddComponent<Gun>();
-            gun.Configure(runner, item.id, slot, muzzle);
+            gun.Configure(runner, item.id, slot, muzzle, foregrip);
             root.gameObject.AddComponent<GunFeedback>().Configure(gun, model, slide, BuildFlash(muzzle));
-            root.gameObject.AddComponent<Tracer>().Configure(gun, BuildTracer(root));
+            var pellets = runner.ReadContent().Weapon(item.weapon).pellets;
+            root.gameObject.AddComponent<Tracer>().Configure(gun, Enumerable.Range(0, pellets).Select(_ => BuildTracer(root)).ToArray());
             AddSounds(root.gameObject, gun, item.weapon);
             return gun;
         }

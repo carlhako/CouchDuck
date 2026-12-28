@@ -5,7 +5,7 @@ namespace CouchDuck.Game.Rig
 {
     /// <summary>
     /// Flat-screen stand-in for the headset. The view stays still and the hand points at the cursor.
-    /// Left click fires, R reloads, E lets go of the gun or takes it again. Starts with a gun in hand.
+    /// Left click fires, right click pumps, R reloads, E lets go of the gun or takes it again. Starts with a gun in hand.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class MouseRig : MonoBehaviour
@@ -17,6 +17,7 @@ namespace CouchDuck.Game.Rig
         [SerializeField] Hand hand;
 
         readonly MouseFlick flick = new MouseFlick();
+        readonly MousePump pump = new MousePump();
         bool holding = true;
 
         public void Configure(Camera viewCamera, Hand mouseHand)
@@ -32,7 +33,8 @@ namespace CouchDuck.Game.Rig
             if (keys != null && keys.rKey.wasPressedThisFrame) flick.Start();
 
             var mouse = Mouse.current;
-            hand.Feed(holding, mouse != null && mouse.leftButton.wasPressedThisFrame);
+            if (mouse != null && mouse.rightButton.wasPressedThisFrame) pump.Start();
+            hand.Feed(holding, mouse != null && mouse.leftButton.wasPressedThisFrame, pump.Step(Time.deltaTime));
             if (mouse != null) Point(mouse.position.ReadValue());
         }
 

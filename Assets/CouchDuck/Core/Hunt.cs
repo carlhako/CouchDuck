@@ -98,8 +98,17 @@ namespace CouchDuck.Core
             var weapon = weapons[weaponId];
             var result = weapon.PullTrigger(now);
             if (result == TriggerResult.Fired) Events.Publish(new ShotFired(player, weaponId, weapon.Type));
-            if (result == TriggerResult.Empty) Events.Publish(new DryFired(player, weaponId, weapon.Type));
+            if (result == TriggerResult.Empty || result == TriggerResult.NotPumped) Events.Publish(new DryFired(player, weaponId, weapon.Type));
             return result == TriggerResult.Fired;
+        }
+
+        /// <summary>The pump went back and forth. False if the gun had no need for it.</summary>
+        public bool Pump(PlayerId player, int weaponId)
+        {
+            var weapon = weapons[weaponId];
+            if (!weapon.Pump()) return false;
+            Events.Publish(new WeaponPumped(player, weaponId, weapon.Type));
+            return true;
         }
 
         /// <summary>False if the magazine is already full or there is nothing left to load.</summary>

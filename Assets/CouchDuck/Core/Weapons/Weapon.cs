@@ -2,7 +2,7 @@ using System;
 
 namespace CouchDuck.Core.Weapons
 {
-    enum TriggerResult { Fired, Empty, TooSoon }
+    enum TriggerResult { Fired, Empty, NotPumped, TooSoon }
 
     /// <summary>One gun on the couch and the rounds it has left. Only Hunt changes it, anyone may read it.</summary>
     public sealed class Weapon
@@ -23,6 +23,8 @@ namespace CouchDuck.Core.Weapons
         public bool Bursts => def.kill == "burst";
         public int Loaded { get; private set; }
         public int Reserve { get; private set; }
+        /// <summary>Fired, and it will not fire again until it is pumped. Reloading does not help.</summary>
+        public bool NeedsPump { get; private set; }
         /// <summary>Not a single round left for this wave.</summary>
         public bool Spent => Loaded == 0 && Reserve == 0;
 
@@ -38,9 +40,19 @@ namespace CouchDuck.Core.Weapons
         {
             if (now + Slack < nextShotAt) return TriggerResult.TooSoon;
             if (Loaded == 0) return TriggerResult.Empty;
+            if (NeedsPump) return TriggerResult.NotPumped;
             Loaded--;
+            NeedsPump = def.pump;
             nextShotAt = now + 1.0 / def.shotsPerSecond;
             return TriggerResult.Fired;
+        }
+
+        /// <summary>False if there was no need to.</summary>
+        internal bool Pump()
+        {
+            var needed = NeedsPump;
+            NeedsPump = false;
+            return needed;
         }
 
         /// <summary>Tops up the magazine. Rounds still in it are kept, so reloading early costs nothing.</summary>
@@ -57,6 +69,7 @@ namespace CouchDuck.Core.Weapons
         {
             Loaded = Math.Min(def.magazine, def.ammoPerWave);
             Reserve = def.ammoPerWave - Loaded;
+            NeedsPump = false;
         }
     }
 }

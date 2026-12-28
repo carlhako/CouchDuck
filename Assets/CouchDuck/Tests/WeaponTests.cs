@@ -121,6 +121,62 @@ namespace CouchDuck.Tests
             AssertAmmo(2, 2);
         }
 
+        /// <summary>The same gun, but with a pump.</summary>
+        void UsePump()
+        {
+            var content = TestContent.Make();
+            content.Weapon("gun").pump = true;
+            hunt = new Hunt(content, new SaveData());
+            gun = hunt.AddWeapon("gun");
+            log = new EventLog(hunt.Events);
+        }
+
+        [Test]
+        public void A_pump_gun_clicks_until_it_is_pumped()
+        {
+            UsePump();
+            Assert.That(FireWhenReady(), Is.True);
+            Assert.That(FireWhenReady(), Is.False);
+            Assert.That(log.Of<DryFired>(), Has.Count.EqualTo(1));
+            AssertAmmo(2, 2);
+            Assert.That(hunt.Pump(Second, gun.Id), Is.True);
+            Assert.That(log.Of<WeaponPumped>().Single().Player, Is.EqualTo(Second));
+            Assert.That(FireWhenReady(), Is.True);
+        }
+
+        [Test]
+        public void Pumping_without_need_does_nothing()
+        {
+            FireWhenReady();
+            Assert.That(hunt.Pump(Second, gun.Id), Is.False);
+            UsePump();
+            Assert.That(hunt.Pump(Second, gun.Id), Is.False);
+            AssertAmmo(3, 2);
+            Assert.That(log.Of<WeaponPumped>(), Is.Empty);
+        }
+
+        // Otherwise a flick after every shot would save you the second hand.
+        [Test]
+        public void Reloading_is_no_substitute_for_pumping()
+        {
+            UsePump();
+            FireWhenReady();
+            hunt.Reload(Second, gun.Id);
+            Assert.That(FireWhenReady(), Is.False);
+            hunt.Pump(Second, gun.Id);
+            Assert.That(FireWhenReady(), Is.True);
+        }
+
+        [Test]
+        public void A_refilled_gun_is_ready_to_fire()
+        {
+            UsePump();
+            FireWhenReady();
+            hunt.PutAway(gun.Id);
+            Assert.That(gun.NeedsPump, Is.False);
+            Assert.That(FireWhenReady(), Is.True);
+        }
+
         void AssertAmmo(int loaded, int reserve) =>
             Assert.That((gun.Loaded, gun.Reserve), Is.EqualTo((loaded, reserve)));
     }

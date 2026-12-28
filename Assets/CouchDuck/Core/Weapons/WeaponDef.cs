@@ -9,11 +9,18 @@ namespace CouchDuck.Core.Weapons
         public static readonly string[] Kills = { "drop", "burst" };
 
         public string id;
+        /// <summary>Taken from a duck by each bullet or pellet that reaches it.</summary>
         public int damage;
+        /// <summary>How many fly out per shot. 1 for anything but a shotgun.</summary>
+        public int pellets;
+        /// <summary>The widest a pellet strays from where you aim. The first one always flies straight.</summary>
+        public float spreadDegrees;
         public int magazine;
         /// <summary>Every round for the wave, including the ones already in the magazine.</summary>
         public int ammoPerWave;
         public float shotsPerSecond;
+        /// <summary>Has to be pumped by hand after every shot.</summary>
+        public bool pump;
         /// <summary>How far the muzzle jumps. Only for show, it never moves the aim.</summary>
         public float kickDegrees;
         /// <summary>Controller vibration per shot, from 0 to 1.</summary>

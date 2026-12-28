@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using CouchDuck.Core.Weapons;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Rig;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace CouchDuck.Game.Weapons
 {
@@ -16,6 +18,7 @@ namespace CouchDuck.Game.Weapons
         [SerializeField] Transform muzzle;
         [SerializeField] Transform foregrip;
 
+        readonly List<int> ducksHit = new List<int>();
         ReloadGesture gesture;
         Pose droppedAt;
         float returned = 1f;
@@ -33,7 +36,7 @@ namespace CouchDuck.Game.Weapons
         /// <summary>The second hand, on the foregrip. Null if there is none.</summary>
         public Hand Support { get; private set; }
 
-        /// <summary>A bullet went from the first point to the second.</summary>
+        /// <summary>A bullet or pellet went from the first point to the second.</summary>
         public event Action<Vector3, Vector3> Shot;
 
         public void Configure(HuntRunner huntRunner, string shopItem, Transform homeSlot, Transform muzzlePoint, Transform secondHandPoint = null)
@@ -149,10 +152,18 @@ namespace CouchDuck.Game.Weapons
         {
             if (!runner.Hunt.Fire(Holder.Player, Weapon.Id)) return;
             var controls = runner.Content.Controls;
-            var aim = new Ray(muzzle.position, transform.forward);
-            var duck = ShotCaster.Cast(aim, controls.aimHelpRadius, controls.shotRange, out var end);
-            Shot?.Invoke(muzzle.position, end);
-            if (duck != null) runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck.Duck);
+            var turn = Random.Range(0f, 360f);
+            ducksHit.Clear();
+            for (var i = 0; i < Def.pellets; i++)
+            {
+                var aim = new Ray(muzzle.position, ShotSpread.Direction(transform.rotation, i, Def.pellets, Def.spreadDegrees, turn));
+                var duck = ShotCaster.Cast(aim, controls.aimHelpRadius, controls.shotRange, out var end);
+                Shot?.Invoke(muzzle.position, end);
+                if (duck != null) ducksHit.Add(duck.Duck);
+            }
+
+            // Only now, because all pellets fly at once. None may slip through a duck that another one just killed.
+            foreach (var duck in ducksHit) runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck);
         }
 
         void FlyFromHere()

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core.Ducks;
@@ -24,6 +25,8 @@ namespace CouchDuck.Core.Content
             foreach (var w in content.Weapons)
             {
                 Need(w.damage > 0, $"weapon {w.id}: damage must be above 0");
+                Need(w.pellets > 0, $"weapon {w.id}: pellets must be above 0");
+                Need(w.spreadDegrees >= 0 && w.spreadDegrees < 45, $"weapon {w.id}: spreadDegrees must be from 0 to 45");
                 Need(w.magazine > 0, $"weapon {w.id}: magazine must be above 0");
                 Need(w.ammoPerWave >= w.magazine, $"weapon {w.id}: ammoPerWave must fill at least one magazine");
                 Need(w.shotsPerSecond > 0, $"weapon {w.id}: shotsPerSecond must be above 0");
@@ -92,6 +95,8 @@ namespace CouchDuck.Core.Content
             need(c.reloadDipDegrees > -90 && c.reloadDipDegrees < c.reloadRaiseDegrees && c.reloadRaiseDegrees < 90,
                 "controls: reloadDipDegrees must be below reloadRaiseDegrees, both between -90 and 90");
             need(c.reloadFlickSeconds > 0, "controls: reloadFlickSeconds must be above 0");
+            need(c.pumpPullDistance > 0, "controls: pumpPullDistance must be above 0");
+            need(c.pumpPushDistance > 0, "controls: pumpPushDistance must be above 0");
             need(IsShare(c.clickVibration), "controls: clickVibration must be from 0 to 1");
             need(IsShare(c.reloadVibration), "controls: reloadVibration must be from 0 to 1");
         }
@@ -133,7 +138,8 @@ namespace CouchDuck.Core.Content
 
             // With the best guns in the shop on the couch. Whether a cheaper loadout is enough is a balance question.
             var killable = content.Shop.SelectMany(i => content.Weapons.Where(w => w.id == i.weapon && w.damage > 0))
-                .Select(w => w.ammoPerWave / ((duck.health + w.damage - 1) / w.damage))
+                .Select(w => (w.ammoPerWave, perShot: w.damage * Math.Max(1, w.pellets)))
+                .Select(w => w.ammoPerWave / ((duck.health + w.perShot - 1) / w.perShot))
                 .OrderByDescending(kills => kills).Take(ItemDef.Slots.Length).Sum();
             need(killable >= wave.passMark, $"{name}: too little ammo to reach the pass mark");
         }

@@ -21,6 +21,8 @@ namespace CouchDuck.Game.Rig
         public bool GrabStarted { get; private set; }
         /// <summary>True only in the frame the trigger was pulled.</summary>
         public bool TriggerPulled { get; private set; }
+        /// <summary>Metres this hand works a pump by itself. Only the mouse does, as it has no second hand.</summary>
+        public float PumpPull { get; private set; }
 
         /// <summary>Strength from 0 to 1, then seconds.</summary>
         public event Action<float, float> Vibrated;
@@ -32,11 +34,12 @@ namespace CouchDuck.Game.Rig
         }
 
         /// <summary>Called by the rig once a frame, before any gun looks at the hand.</summary>
-        public void Feed(bool grabHeld, bool triggerPulled)
+        public void Feed(bool grabHeld, bool triggerPulled, float pumpPull = 0f)
         {
             GrabStarted = grabHeld && !GrabHeld;
             GrabHeld = grabHeld;
             TriggerPulled = triggerPulled;
+            PumpPull = pumpPull;
         }
 
         public void ShowEmpty(bool empty)

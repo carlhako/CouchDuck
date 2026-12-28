@@ -1,0 +1,48 @@
+---
+name: add-weapon
+description: Add a new gun to CouchDuck, or change how one shoots, kicks, sounds, looks or what it costs. Use for any work on weapons.json, or a weapon in docs/DESIGN.md that is not in the game yet.
+---
+
+# Add a weapon
+
+The id ties everything together: lower case, one word, for example `rifle`. Look up damage, magazine, ammo, price and
+handling in the Weapons table of `docs/DESIGN.md`. If it is not there, agree it with the owner and add a row first.
+
+## Only tuning an existing gun?
+Edit `Assets/CouchDuck/Content/weapons.json` or `shop.json`, run `tools/check.ps1`, done. Changing `pellets` needs a
+rebuild too, because every pellet has its own tracer. Dips, flicks, pumping and aim help are the same for all guns and
+live in `controls.json`.
+
+## Steps
+1. **Numbers.** Add an entry to `Assets/CouchDuck/Content/weapons.json`. Every field is explained in
+   `Core/Weapons/WeaponDef.cs`. Write all of them down, a missing one silently becomes 0.
+2. **Shop.** Add an entry to `Assets/CouchDuck/Content/shop.json` with the price and the slot it goes to when bought.
+3. **Sounds.** In `art/sounds.py` add `<id>_fire`, `<id>_dry`, `<id>_reload` and `<id>_empty`, plus `<id>_pump_back` and
+   `<id>_pump_forward` for a pump gun. List them in `SOUNDS` with their loudness. The building blocks are in
+   `art/synth.py`. Run `python art/sounds.py`. Existing files must not change.
+4. **Looks.** In `Assets/CouchDuck/Editor/GunBuilder.cs` add `Build<Name>` next to `BuildShotgun` and a `case` in `Build`.
+   `Begin` gives you the handle, `Finish` adds everything a gun does. The origin is the grip, barrel along +Z.
+   - Two hands: pass `Finish` a `Foregrip`, a child of the root and not of the model, because the model kicks.
+   - Keep it short and without a long stock: it must fit a holster and not poke the player.
+   - Before the file passes 250 lines, split it.
+5. **Rebuild and check.** `tools/rebuild.ps1`, then `tools/check.ps1`. The tests cover the new gun by themselves:
+   spelling, impossible numbers, that it waits in a slot, and that it has all its sounds.
+6. **Look at it** in the running game with `tools/shot.ps1`. The mouse run has its own save, `save-mouse.json` in
+   `AppData/LocalLow/CouchDuck/CouchDuck`: put the gun in `ownedItems` and `couch` for the test, and put the file back after.
+   Never touch `save.json`, that is the owner's progress. Mouse: left click fires, right click pumps, R reloads, E lets go.
+7. Commit, including the new `.wav`, the `.meta` files, the materials and the scene.
+
+## If it does something new
+A gun that only differs in numbers, looks and sound needs no other code. Otherwise:
+
+| New behaviour | Where |
+|---|---|
+| Rules: when it may fire, what a shot uses up, what a hit does | `Core/Weapons/`, with tests first. Add a field to `WeaponDef`, check it in `ContentRules`, announce it with an event |
+| Where bullets go: spread, passing through ducks | `ShotSpread` and `ShotCaster` in `Game/Weapons/`, called from `Gun.Fire` |
+| Something you do with your hands | A plain class like `PumpGesture` with tests, a component like `PumpAction` that only that gun gets, and a way to act it out in `MouseRig` |
+| Holding the trigger down | `Hand` only knows the moment it is pulled. Both rigs have to feed it more |
+
+Never write `if (type == "rifle")`. Give it a field in `weapons.json` that any gun could use.
+
+## Finish
+End with what the owner should try in the headset: does it feel different from the other guns, and is it worth its price?

@@ -1,5 +1,6 @@
 {
   "weapons": [
-    { "id": "pistol", "damage": 1, "magazine": 8, "ammoPerWave": 24, "shotsPerSecond": 6, "kickDegrees": 14, "vibration": 0.7, "kill": "drop" }
+    { "id": "pistol", "damage": 1, "pellets": 1, "spreadDegrees": 0, "magazine": 8, "ammoPerWave": 24, "shotsPerSecond": 6, "pump": false, "kickDegrees": 14, "vibration": 0.7, "kill": "drop" },
+    { "id": "shotgun", "damage": 1, "pellets": 8, "spreadDegrees": 3.5, "magazine": 4, "ammoPerWave": 16, "shotsPerSecond": 4, "pump": true, "kickDegrees": 24, "vibration": 1, "kill": "burst" }
   ]
 }

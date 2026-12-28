@@ -96,6 +96,20 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_pump_can_be_held_and_heard() => WithScene(scene =>
+        {
+            var content = TestContent.Real();
+            foreach (var gun in Find<Armoury>(scene).Guns)
+            {
+                var pump = gun.GetComponent<PumpAction>();
+                Assert.That(pump != null, Is.EqualTo(content.Weapon(content.Item(gun.Item).weapon).pump), gun.Item);
+                if (pump == null) continue;
+                Assert.That(gun.Foregrip, Is.Not.Null, gun.Item);
+                Assert.That(pump.Clips, Has.All.Not.Null, gun.Item);
+            }
+        });
+
+        [Test]
         public void Every_duck_in_the_content_can_be_seen_shot_and_heard() => WithScene(scene =>
         {
             var templates = Find<DuckFlock>(scene).Templates;

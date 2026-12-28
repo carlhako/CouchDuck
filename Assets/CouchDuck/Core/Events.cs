@@ -11,13 +11,23 @@ namespace CouchDuck.Core
             (Player, Weapon, WeaponType) = (player, weapon, weaponType);
     }
 
-    /// <summary>The trigger was pulled on an empty magazine.</summary>
+    /// <summary>The trigger was pulled on an empty magazine, or on a gun that still has to be pumped.</summary>
     public readonly struct DryFired
     {
         public readonly PlayerId Player;
         public readonly int Weapon;
         public readonly string WeaponType;
         public DryFired(PlayerId player, int weapon, string weaponType) =>
+            (Player, Weapon, WeaponType) = (player, weapon, weaponType);
+    }
+
+    /// <summary>Ready for the next shot, if there is a round left in it.</summary>
+    public readonly struct WeaponPumped
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        public WeaponPumped(PlayerId player, int weapon, string weaponType) =>
             (Player, Weapon, WeaponType) = (player, weapon, weaponType);
     }
 

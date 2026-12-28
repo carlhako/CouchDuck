@@ -2,20 +2,21 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Weapons
 {
-    /// <summary>A bright line along the last shot. One per gun, reused, because it is gone before the next shot.</summary>
+    /// <summary>Bright lines along the last shot, one for each pellet. Reused, because they are gone before the next shot.</summary>
     public sealed class Tracer : MonoBehaviour
     {
         const float Seconds = 0.06f;
 
         [SerializeField] Gun gun;
-        [SerializeField] LineRenderer line;
+        [SerializeField] LineRenderer[] lines;
 
+        int next;
         float left;
 
-        public void Configure(Gun owner, LineRenderer lineRenderer)
+        public void Configure(Gun owner, LineRenderer[] onePerPellet)
         {
             gun = owner;
-            line = lineRenderer;
+            lines = onePerPellet;
         }
 
         void OnEnable() => gun.Shot += Show;
@@ -23,6 +24,8 @@ namespace CouchDuck.Game.Weapons
 
         void Show(Vector3 from, Vector3 to)
         {
+            var line = lines[next];
+            next = (next + 1) % lines.Length;
             line.SetPosition(0, from);
             line.SetPosition(1, to);
             line.enabled = true;
@@ -31,9 +34,12 @@ namespace CouchDuck.Game.Weapons
 
         void LateUpdate()
         {
-            if (!line.enabled) return;
-            if (left <= 0f) line.enabled = false;
-            line.widthMultiplier = Mathf.Clamp01(left / Seconds);
+            foreach (var line in lines)
+            {
+                if (left <= 0f) line.enabled = false;
+                line.widthMultiplier = Mathf.Clamp01(left / Seconds);
+            }
+
             left -= Time.deltaTime;
         }
     }
