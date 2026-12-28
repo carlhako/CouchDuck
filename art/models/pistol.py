@@ -51,19 +51,25 @@ def grip(frame):
 
 def badge(frame, side, on_grip):
     """A warning sign for ducks: one in a red circle, crossed out. This gun is not for making friends."""
-    middle, back = on_grip(side * 0.0187, 0, -0.001), on_grip(side * 0.014, 0, -0.001)
-    # The duck swims the way the barrel points, on both sides.
+    def spot(out, up, forward):
+        return on_grip(side * out, up, forward - 0.001)
+
+    # The neck, beak and tail lie half in the plate, so nothing comes near the cross.
+    face, sunk = 0.0187, 0.0174
+    frame.tube(spot(0.014, 0, 0), spot(face, 0, 0), 0.0165, "cream", sides=32)
+
+    # It swims the way the barrel points. The beak ends just before the cross, or you cannot tell what it is.
+    frame.ball(spot(face, -0.004, -0.002), (0.002, 0.0095, 0.021), "black", turn=(RAKE, 0, 0), sides=12, rings=8)
+    frame.tube(spot(sunk, -0.003, 0.003), spot(sunk, 0.008, 0.001), 0.0023, "black", sides=8)
+    frame.ball(spot(face, 0.009, 0.001), (0.0022, 0.0085, 0.0085), "black", sides=10, rings=8)
+    frame.tube(spot(sunk + 0.0006, 0.009, 0.004), spot(sunk + 0.0006, 0.0092, 0.0087), 0.0017, "orange", end_radius=0.0009, sides=6)
+    frame.tube(spot(sunk, -0.003, -0.008), spot(face, 0.0045, -0.0132), 0.0028, "black", end_radius=0, sides=6)
+
+    # The circle and the cross are one piece, and stand out above the duck.
     forward, up = leaning((0, 0, 0), 0, 1, RAKE), leaning((0, 0, 0), 1, 0, RAKE)
-    frame.sign(middle, forward, up, back, [
+    frame.sign(spot(face + 0.0022, 0, 0), forward, up, spot(0.0162, 0, 0), [
         ("red", oval(0, 0, 37, 37, 32)),
-        ("cream", oval(0, 0, 31, 31, 32)),
-        ("black", oval(-0.5, -4.5, 23, 10.5)),
-        ("black", [(-7, -4), (-13.4, 4.6), (-11.5, -4)]),
-        ("black", [(-3.5, -2), (-2.4, 8), (2.6, 8), (4.5, -2)]),
-        ("orange", [(3, 11.6), (3, 8.8), (7.4, 9.7), (7.4, 10.4)]),
-        ("black", oval(0.2, 9.8, 8, 7.6, 16)),
-        ("cream", oval(1.6, 10.6, 1.7, 1.7, 8)),
-        # Cuts through the duck, and runs on into the circle.
+        (None, oval(0, 0, 31, 31, 32)),
         *(("red", bar(34, 2.3, degrees)) for degrees in (-45, 45)),
     ])
 

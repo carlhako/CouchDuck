@@ -20,6 +20,7 @@ def bar(length, width, degrees):
 
 def cut(layers):
     """Cuts a picture into triangles. Each layer is (colour, points around the edge), and the later ones cover the earlier ones.
+    The colour None cuts a hole.
     Gives the points, and (colour, three point numbers) for every triangle."""
     points, outlines = [], []
     for _, outline in layers:
@@ -28,4 +29,5 @@ def cut(layers):
         clockwise = sum(a * d - b * c for (a, b), (c, d) in zip(outline, outline[1:] + outline[:1])) < 0
         points += [Vector(point) for point in (outline[::-1] if clockwise else outline)]
     corners, _, triangles, _, _, covering = delaunay_2d_cdt(points, [], outlines, 1, 1e-4)
-    return corners, [(layers[max(under)][0], triangle) for triangle, under in zip(triangles, covering) if under]
+    seen = [(layers[max(under)][0], triangle) for triangle, under in zip(triangles, covering) if under]
+    return corners, [(colour, triangle) for colour, triangle in seen if colour]
