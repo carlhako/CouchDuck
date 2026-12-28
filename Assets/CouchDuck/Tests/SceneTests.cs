@@ -167,12 +167,27 @@ namespace CouchDuck.Tests
                 Assert.That(duck.GetComponent<DuckTarget>(), Is.Not.Null, duck.Type);
                 Assert.That(duck.GetComponent<Collider>(), Is.Not.Null, duck.Type);
                 Assert.That(duck.Quack, Is.Not.Null, duck.Type);
+                Assert.That(duck.Wings, Has.All.Not.Null, duck.Type);
             }
 
             Assert.That(Find<DuckEffects>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<SpecialEffects>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<WaveSounds>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<ComboSounds>(scene).Bell, Is.Not.Null);
+        });
+
+        [Test]
+        public void You_hit_a_duck_where_you_see_it() => WithScene(scene =>
+        {
+            foreach (var duck in Find<DuckFlock>(scene).Templates)
+            {
+                var body = duck.GetComponentsInChildren<Transform>(true).Single(t => t.name == "Body").GetComponent<MeshFilter>().sharedMesh.bounds;
+                var hit = duck.GetComponent<CapsuleCollider>();
+                var size = new Vector3(hit.radius * 2f, hit.radius * 2f, hit.height);
+                var hitBox = new Bounds(hit.center, size + Vector3.one * 0.1f);
+                Assert.That(hitBox.Contains(body.min) && hitBox.Contains(body.max), $"{duck.Type}: body {body}, hit shape {hitBox}");
+                Assert.That(body.size.z, Is.GreaterThan(hit.height * 0.8f), duck.Type);
+            }
         });
 
         [Test]

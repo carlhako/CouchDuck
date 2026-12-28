@@ -43,8 +43,8 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 **Try it:** every gun feels different and worth its price.
 
 ## M4 Looks and sound
-- [ ] Install Blender, script pipeline, palette. Skill: make-model
-- [ ] Couch, ducks, guns, marsh, TV
+- [x] Install Blender, script pipeline, palette. Skill: make-model
+- [ ] Couch, ducks, guns, marsh, TV. The mallard is done, it was the trial run of the pipeline
 - [ ] Three lighting and weather looks
 - [ ] Effects and final sounds (made here or CC0)
 

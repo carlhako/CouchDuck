@@ -24,8 +24,9 @@ Rig             VR rig (headset) or Mouse rig (testing without a headset)
 CLAUDE.md                 short rules, loaded in every chat
 docs/                     design, architecture, roadmap
 .claude/skills/           step-by-step recipes, loaded only when used
-tools/                    check, rebuild, shot, play, balance scripts
-art/                      Blender Python scripts, one per model, and sounds.py for the sounds (synth.py has its building blocks)
+tools/                    check, rebuild, model, shot, play, balance scripts
+art/                      models/ (one script per model, kit.py has the building blocks), palette.py (all colours), make_model.py (runs in Blender),
+                          and sounds.py for the sounds (synth.py has its building blocks)
 Assets/CouchDuck/
   Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json
   Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Economy/ Save/ Content/
@@ -98,10 +99,13 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 - The sniper scope is a second camera that only runs while the scope is near your eye.
 
 ## Models from Blender
-- Each model is a Python script in `art/` that builds the model, exports FBX and renders a preview image.
+- Each model is a Python script in `art/models/`. `tools/model.ps1 <id>` builds it, exports `Models/<id>.fbx` and renders a preview to `tools/out/`.
+- Scripts use the game's measurements and axes. `to_blender` in `art/kit.py` is the only place that knows Blender's are different.
+- `ModelImport` (Editor) sets the import settings, `BuildParts.Model` puts a model in the scene with the shared `Palette` material.
+- Parts that move, like wings, are separate objects in the model, with their origin at the hinge.
 - Scripts are repeatable, diff well, and changing "longer barrel" is a one-line edit.
 - The official Blender connector is optional, for looking at and nudging a model live. It needs Blender 5.1 or newer.
-- All models share one small colour palette texture. Limits: duck 800 triangles, gun 4,000, couch 5,000.
+- All models share one small colour palette texture, `Models/palette.png`, made by `art/palette.py`. Limits per kind are in `art/make_model.py`: duck 800 triangles, gun 4,000, couch 5,000.
 
 ## Save file
 `save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.

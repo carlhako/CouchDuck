@@ -17,15 +17,14 @@ To make one wave easier or harder, change `duckSpeed` for that wave in `levels.j
    explained in `Core/Ducks/FlightDef.cs`. The mallard flies at 9 m/s, which players found slightly hard.
 2. **Voice.** In `art/sounds.py` add a function `<id>_quack(rng)` and list it in `SOUNDS` with its loudness.
    `voice()` makes quacks: higher pitch sounds smaller. Run `python art/sounds.py`. Existing files must not change.
-3. **Looks.** In `Assets/CouchDuck/Editor/DuckBuilder.cs` add `Build<Name>` next to `BuildMallard`. Make the body
-   from boxes, nose along +Z, then end with `return Finish(root, "<id>", hitRadius, hitLength, wing, wingTip)`.
-   Add it to the array in `Build`. Give it an outline you can tell from the other ducks at 20 metres.
-   Before the file passes 250 lines, split it.
+3. **Looks.** Make the model with the make-model skill, starting from `art/models/mallard.py`. It needs the parts `Body`, `Left wing`
+   and `Right wing`, wings lying flat. Give it an outline you can tell from the other ducks at 20 metres.
+   Then add `BuildDuck(root, "<id>", hitRadius, hitLength)` to the array in `Build` in `Assets/CouchDuck/Editor/DuckBuilder.cs`.
 4. **Put it in a wave.** Use the id as `duck` in `Assets/CouchDuck/Content/levels.json`. Skip this if no level needs it yet.
 5. **Rebuild and check.** `tools/rebuild.ps1`, then `tools/check.ps1`. The tests cover the new duck by themselves:
-   spelling, impossible waves, 300 flights staying in the front arc, and that it can be seen, shot and heard.
+   spelling, impossible waves, 300 flights staying in the front arc, and that it can be seen, heard, and hit where you see it.
 6. **Look at it** in the running game before calling it done. It needs a wave, so use step 4 even if only for the test.
-7. Commit, including the new `.wav`, the `.meta` files, the materials and the scene.
+7. Commit, including the new `.wav`, `.fbx`, the `.meta` files and the scene.
 
 ## If it does something new
 A duck that only differs in numbers, looks and sound needs no other code. Otherwise:

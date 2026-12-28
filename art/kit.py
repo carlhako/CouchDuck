@@ -1,0 +1,167 @@
+"""The building blocks for art/models: boxes, balls, tubes, bodies and plates, each in one colour of the palette.
+
+Measured like the game: metres, X to the right, Y up, Z forward. Everything is placed from the origin of the whole model,
+also inside a part. Turns are in degrees around X, Y and Z.
+"""
+import math
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+import palette
+
+# Edges flatter than this are smoothed over, sharper ones stay crisp.
+SMOOTH_DEGREES = 35
+
+
+class Model:
+    def __init__(self, name):
+        self.name = name
+        self.parts = []
+
+    def part(self, name, at=(0, 0, 0)):
+        """A piece that can move on its own in the game. `at` is the point it turns around."""
+        part = Part(name, at)
+        self.parts.append(part)
+        return part
+
+    def mirror(self, part, name):
+        """The same part on the other side."""
+        x, y, z = part.at
+        twin = self.part(name, (-x, y, z))
+        twin.mesh = part.mesh.copy()
+        twin.colour_at = twin.mesh.loops.layers.uv.active
+        for corner in twin.mesh.verts:
+            corner.co.x = -corner.co.x
+        return twin
+
+    @property
+    def triangles(self):
+        return sum(len(face.verts) - 2 for part in self.parts for face in part.mesh.faces)
+
+
+class Part:
+    def __init__(self, name, at):
+        self.name = name
+        self.at = at
+        self.mesh = bmesh.new()
+        self.colour_at = self.mesh.loops.layers.uv.new("palette")
+
+    def box(self, at, size, colour, turn=(0, 0, 0), bevel=0.0):
+        """`bevel` rounds the edges off by that many metres."""
+        made = bmesh.ops.create_cube(self.mesh, matrix=_place(at, turn, size))
+        faces = _faces(made["verts"])
+        if bevel:
+            others = set(self.mesh.faces) - set(faces)
+            edges = list(dict.fromkeys(edge for face in faces for edge in face.edges))
+            bmesh.ops.bevel(self.mesh, geom=edges, offset=bevel, segments=1, affect="EDGES", profile=0.5)
+            faces = [face for face in self.mesh.faces if face not in others]
+        self._paint(faces, colour)
+
+    def ball(self, at, size, colour, turn=(0, 0, 0), sides=8, rings=5):
+        """`size` is how wide it is each way, so it can be an egg."""
+        made = bmesh.ops.create_uvsphere(self.mesh, u_segments=sides, v_segments=rings, radius=0.5, matrix=_place(at, turn, size))
+        self._paint(_faces(made["verts"]), colour)
+
+    def tube(self, start, end, radius, colour, end_radius=None, sides=8):
+        """A rod from one point to another. An `end_radius` of 0 makes it a cone."""
+        start, end = Vector(start), Vector(end)
+        way = end - start
+        turn = way.to_track_quat("Z", "Y").to_matrix().to_4x4()
+        made = bmesh.ops.create_cone(self.mesh, cap_ends=True, segments=sides, radius1=radius,
+                                     radius2=radius if end_radius is None else end_radius,
+                                     depth=way.length, matrix=Matrix.Translation((start + end) / 2) @ turn)
+        self._paint(_faces(made["verts"]), colour)
+
+    def body(self, rings, sides=8):
+        """A skin around ovals, one after the other along Z. Each ring is (z, y, width, height, colour).
+        The colour runs from that ring to the next, the one of the last ring closes the end."""
+        loops = []
+        for z, y, width, height, _ in rings:
+            # Half a step round, so there is a flat side on top and below.
+            angles = [2 * math.pi * (i + 0.5) / sides for i in range(sides)]
+            loops.append([self.mesh.verts.new((math.cos(a) * width / 2, y + math.sin(a) * height / 2, z)) for a in angles])
+        for ring, here, there in zip(rings, loops, loops[1:]):
+            around = [(i, (i + 1) % sides) for i in range(sides)]
+            self._paint([self.mesh.faces.new((here[a], here[b], there[b], there[a])) for a, b in around], ring[4])
+        self._paint([self.mesh.faces.new(loops[0][::-1])], rings[0][4])
+        self._paint([self.mesh.faces.new(loops[-1])], rings[-1][4])
+
+    def plate(self, outline, thickness, colour):
+        """A flat shape, given by the points around its edge, for wings and tails. The points must lie in one plane."""
+        points = [Vector(point) for point in outline]
+        middle = sum(points, Vector()) / len(points)
+        across = sum(((a - middle).cross(b - middle) for a, b in zip(points, points[1:] + points[:1])), Vector())
+        half = across.normalized() * thickness / 2
+        top = [self.mesh.verts.new(point + half) for point in points]
+        under = [self.mesh.verts.new(point - half) for point in points]
+        faces = [self.mesh.faces.new(top), self.mesh.faces.new(under[::-1])]
+        for i in range(len(points)):
+            j = (i + 1) % len(points)
+            faces.append(self.mesh.faces.new((top[j], top[i], under[i], under[j])))
+        self._paint(faces, colour)
+
+    def _paint(self, faces, colour):
+        spot = palette.uv(colour)
+        for face in faces:
+            for corner in face.loops:
+                corner[self.colour_at].uv = spot
+
+    def to_object(self, material):
+        """Turns it into a Blender object, facing the way Blender likes to look at things."""
+        mesh = self.mesh.copy()
+        for corner in mesh.verts:
+            corner.co = to_blender(corner.co - Vector(self.at))
+        # Also puts right what mirroring and switching axes turned inside out.
+        bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
+        mesh = _in_order(mesh)
+        for face in mesh.faces:
+            face.smooth = True
+        for edge in mesh.edges:
+            edge.smooth = edge.calc_face_angle(math.pi) < math.radians(SMOOTH_DEGREES)
+        data = bpy.data.meshes.new(self.name)
+        mesh.to_mesh(data)
+        mesh.free()
+        data.materials.append(material)
+        made = bpy.data.objects.new(self.name, data)
+        made.location = to_blender(self.at)
+        return made
+
+
+def to_blender(point):
+    """Blender has Z up and looks at the front of things along Y. The game is a mirror image of that."""
+    x, y, z = point
+    return Vector((-x, -z, y))
+
+
+def _place(at, turn, size):
+    angles = [math.radians(degrees) for degrees in turn]
+    # The same order as Quaternion.Euler in Unity: Z first, then X, then Y.
+    turned = Matrix.Rotation(angles[1], 4, "Y") @ Matrix.Rotation(angles[0], 4, "X") @ Matrix.Rotation(angles[2], 4, "Z")
+    return Matrix.Translation(at) @ turned @ Matrix.Diagonal((*size, 1))
+
+
+def _faces(verts):
+    # A dict and not a set, which would give another order every time.
+    return list(dict.fromkeys(face for vert in verts for face in vert.link_faces))
+
+
+def _in_order(mesh):
+    """Blender makes balls and tubes with their faces in another order every run. Sorted, the same script gives the same file."""
+    mesh.verts.index_update()
+    colour_at = mesh.loops.layers.uv.active
+    faces = []
+    for face in mesh.faces:
+        around = [vert.index for vert in face.verts]
+        first = around.index(min(around))
+        faces.append((around[first:] + around[:first], tuple(face.loops[0][colour_at].uv)))
+
+    tidy = bmesh.new()
+    spots = tidy.loops.layers.uv.new("palette")
+    verts = [tidy.verts.new(vert.co) for vert in mesh.verts]
+    for around, spot in sorted(faces):
+        for corner in tidy.faces.new([verts[i] for i in around]).loops:
+            corner[spots].uv = spot
+    mesh.free()
+    return tidy

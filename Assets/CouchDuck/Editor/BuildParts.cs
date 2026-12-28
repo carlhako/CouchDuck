@@ -30,6 +30,27 @@ namespace CouchDuck.Editor
             return material;
         }
 
+        /// <summary>Puts a model made by art/make_model.py in the scene. Its parts are children with the names they have in the script.</summary>
+        public static Transform Model(string id, Transform parent)
+        {
+            var file = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelImport.Folder}/{id}.fbx");
+            if (file == null) throw new FileNotFoundException($"There is no model '{id}'. Make it with: tools/model.ps1 {id}");
+            var model = Object.Instantiate(file, parent, false).transform;
+            model.name = "Model";
+            foreach (var part in model.GetComponentsInChildren<Renderer>()) part.sharedMaterial = Palette();
+            return model;
+        }
+
+        /// <summary>The one material all models share.</summary>
+        static Material Palette()
+        {
+            var material = Load("Palette", "Universal Render Pipeline/Lit");
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ModelImport.Palette));
+            material.SetFloat("_Smoothness", 0.1f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>Flat bright colour that ignores the light, for flashes and tracers.</summary>
         public static Material Glow(string name, Color color)
         {

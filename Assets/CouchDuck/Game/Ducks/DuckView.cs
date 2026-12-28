@@ -14,6 +14,7 @@ namespace CouchDuck.Game.Ducks
         const float ShrinkSeconds = 0.4f;
 
         static readonly int BaseColour = Shader.PropertyToID("_BaseColor");
+        static readonly int Picture = Shader.PropertyToID("_BaseMap");
         static readonly Color Ice = new Color(0.55f, 0.85f, 1f);
 
         [SerializeField] string type;
@@ -37,6 +38,7 @@ namespace CouchDuck.Game.Ducks
 
         public string Type => type;
         public AudioClip Quack => quack;
+        public Transform[] Wings => new[] { leftWing, rightWing };
         public int Duck => target.Duck;
         /// <summary>Only for show, Core decides what the fire does.</summary>
         public bool Burning { get; set; }
@@ -82,6 +84,8 @@ namespace CouchDuck.Game.Ducks
             (frozenFor, slowTo) = (seconds, shareOfSpeed);
             var colour = new MaterialPropertyBlock();
             colour.SetColor(BaseColour, Ice);
+            // Ice all over, or a dark head would hardly change.
+            colour.SetTexture(Picture, Texture2D.whiteTexture);
             Tint(colour);
         }
 

@@ -12,6 +12,8 @@ A seated PC VR duck shooter. Early development: nothing to play yet.
 1. Install [Git LFS](https://git-lfs.com) before cloning.
 2. Open the folder with Unity 6000.7.1f1.
 
+The models are in the repo. To change one, install [Blender](https://www.blender.org) 5.3 and run `tools/model.ps1`.
+
 Needs Windows and an OpenXR headset. Tested on Quest 3 over Link.
 
 ## Playing it
