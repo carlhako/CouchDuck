@@ -103,6 +103,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 - Each model is a Python script in `art/models/`. `tools/model.ps1 <id>` builds it, exports `Models/<id>.fbx` and renders a preview to `tools/out/`.
 - Scripts use the game's measurements and axes. `to_blender` in `art/kit.py` is the only place that knows Blender's are different.
 - `ModelImport` (Editor) sets the import settings, `BuildParts.Model` puts a model in the scene with the shared `Palette` material.
+- Two colours in the same spot flicker in the headset. `art/flicker.py` finds them, and then `model.ps1` refuses the model.
 - Parts that move, like wings, are separate objects in the model, with their origin at the hinge.
 - Scripts are repeatable, diff well, and changing "longer barrel" is a one-line edit.
 - The official Blender connector is optional, for looking at and nudging a model live. It needs Blender 5.1 or newer.

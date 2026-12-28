@@ -134,7 +134,7 @@ class Part:
         for corner in mesh.verts:
             corner.co = to_blender(corner.co - Vector(self.at))
         # Also puts right what mirroring and switching axes turned inside out.
-        bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
+        face_outwards(mesh)
         mesh = _in_order(mesh)
         for face in mesh.faces:
             face.smooth = True
@@ -147,6 +147,32 @@ class Part:
         made = bpy.data.objects.new(self.name, data)
         made.location = to_blender(self.at)
         return made
+
+
+def face_outwards(mesh):
+    """Turns every shape right side out. Blender's own way makes the faces of a shape agree, but on thin shapes it can pick the inside."""
+    bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
+    seen = set()
+    for first in mesh.faces:
+        if first in seen:
+            continue
+        seen.add(first)
+        shape = [first]
+        # Grows while it runs, until it holds every face that hangs together with the first.
+        for face in shape:
+            for near in (near for edge in face.edges for near in edge.link_faces):
+                if near not in seen:
+                    seen.add(near)
+                    shape.append(near)
+        # The volume comes out negative when the faces look inwards.
+        start = first.verts[0].co.copy()
+        volume = 0
+        for face in shape:
+            a, *rest = [vert.co - start for vert in face.verts]
+            volume += sum(a.dot(b.cross(c)) for b, c in zip(rest, rest[1:]))
+        if volume < 0:
+            for face in shape:
+                face.normal_flip()
 
 
 def to_blender(point):

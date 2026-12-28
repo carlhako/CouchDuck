@@ -34,7 +34,7 @@ def build(model):
 
 def frame(couch):
     # A little inside the armrests and the back. Two surfaces in the same place flicker.
-    couch.box((0, 0.195, 0.015), (0.82, 0.23, 0.92), "couch dark", bevel=0.02)
+    couch.box((0, 0.2, 0.015), (0.82, 0.22, 0.92), "couch dark", bevel=0.02)
     couch.box((0, 0.5, -0.435), (0.84, 0.84, 0.13), "couch", bevel=0.02)
     couch.tube((-0.41, 1 - ROLL, BACK + ROLL), (0.41, 1 - ROLL, BACK + ROLL), ROLL, "couch", sides=12)
     for side in (-1, 1):
@@ -118,7 +118,7 @@ def wear_and_tear(couch):
     couch.tube((0.285, 0.41, 0.024), (0.24, 0.562, 0.024), 0.0045, "straw", sides=5)
 
     # How high the water came, and what grew there since.
-    couch.box((0, 0.105, 0.03), (0.848, 0.04, 0.928), "mud", bevel=0.01)
+    couch.box((0, 0.105, 0.03), (0.852, 0.04, 0.934), "mud", bevel=0.006)
     for x, y, z, wide in ((0.37, 0.1, 0.48, 0.11), (0.29, 0.095, 0.49, 0.08), (-0.38, 0.11, -0.47, 0.13),
                           (-0.27, 0.1, -0.49, 0.09), (-0.05, 0.095, 0.49, 0.07)):
         couch.ball((x, y, z), (wide, 0.06, 0.05), "moss", sides=7, rings=5)

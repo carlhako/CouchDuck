@@ -18,6 +18,7 @@ sys.dont_write_bytecode = True
 import bpy  # noqa: E402
 from mathutils import Euler, Vector  # noqa: E402
 
+import flicker  # noqa: E402
 import palette  # noqa: E402
 from kit import Model  # noqa: E402
 
@@ -110,6 +111,10 @@ def main(name):
     limit = LIMITS[recipe.KIND]
     if model.triangles > limit:
         sys.exit(f"{name} has {model.triangles} triangles, a {recipe.KIND} may have {limit}")
+
+    overlaps = flicker.find(model.parts)
+    if overlaps:
+        sys.exit("\n".join([f"{name} would flicker, two colours lie in the same spot:", *overlaps[:4]]))
 
     palette.save()
     bpy.ops.wm.read_factory_settings(use_empty=True)
