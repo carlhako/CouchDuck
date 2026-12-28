@@ -71,7 +71,9 @@ namespace CouchDuck.Game.Tv
             {
                 var button = Add(parent, look);
                 button.EnableInClassList("off", choice.Chosen == null);
+                button.EnableInClassList("big", choice.Detail != "");
                 Text(button, "label", choice.Label);
+                if (choice.Detail != "") Text(button, "gain", choice.Detail);
                 if (choice.Note != "") Text(button, "note", choice.Note);
                 buttons.Add((button, choice));
             }

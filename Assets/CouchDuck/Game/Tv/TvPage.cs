@@ -26,9 +26,12 @@ namespace CouchDuck.Game.Tv
     {
         public readonly string Label;
         public readonly string Note;
+        /// <summary>A line between the two that says what you get. Makes the button bigger. Mostly empty.</summary>
+        public readonly string Detail;
         /// <summary>Null if it cannot be chosen now.</summary>
         public readonly Action Chosen;
 
-        public TvChoice(string label, string note, Action chosen) => (Label, Note, Chosen) = (label, note, chosen);
+        public TvChoice(string label, string note, Action chosen, string detail = "") =>
+            (Label, Note, Chosen, Detail) = (label, note, chosen, detail);
     }
 }

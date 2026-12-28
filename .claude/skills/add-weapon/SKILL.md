@@ -9,7 +9,7 @@ The id ties everything together: lower case, one word, for example `rifle`. Look
 handling in the Weapons table of `docs/DESIGN.md`. If it is not there, agree it with the owner and add a row first.
 
 ## Only tuning an existing gun?
-Edit `Assets/CouchDuck/Content/weapons.json` or `shop.json`, run `tools/check.ps1`, done. Changing `pellets` needs a
+Edit `weapons.json`, `shop.json` or `upgrades.json` in `Assets/CouchDuck/Content/`, run `tools/check.ps1`, done. Changing `pellets` needs a
 rebuild too, because every pellet has its own tracer. Dips, flicks, pumping and aim help are the same for all guns and
 live in `controls.json`.
 
@@ -17,6 +17,7 @@ live in `controls.json`.
 1. **Numbers.** Add an entry to `Assets/CouchDuck/Content/weapons.json`. Every field is explained in
    `Core/Weapons/WeaponDef.cs`. Write all of them down, a missing one silently becomes 0.
 2. **Shop.** Add an entry to `Assets/CouchDuck/Content/shop.json` with the price and the slot it goes to when bought.
+   Then its four tracks in `upgrades.json`, one line each. A finished track costs about half the gun. A test fails if one is missing.
 3. **Sounds.** In `art/sounds.py` add `<id>_fire`, `<id>_dry`, `<id>_reload` and `<id>_empty`, plus `<id>_pump_back` and
    `<id>_pump_forward` for a pump gun. List them in `SOUNDS` with their loudness. The building blocks are in
    `art/synth.py`. Run `python art/sounds.py`. Existing files must not change.

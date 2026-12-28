@@ -21,6 +21,7 @@ namespace CouchDuck.Core
 
         public EventBus Events { get; } = new EventBus();
         public Progress Progress { get; }
+        public Upgrades Upgrades { get; }
         /// <summary>From the first wave to the last, including the rests in between.</summary>
         public bool InLevel => level != null;
         public bool InWave => wave != null;
@@ -29,13 +30,14 @@ namespace CouchDuck.Core
         {
             this.content = content;
             Progress = new Progress(save);
+            Upgrades = new Upgrades(content, Progress);
             FillCouch(save.couch ?? Array.Empty<string>());
         }
 
         /// <summary>Makes the gun of a shop item usable. Its Id is what every other command and event uses.</summary>
         public Weapon AddWeapon(string item)
         {
-            var weapon = new Weapon(weapons.Count, item, content.Weapon(content.Item(item).weapon));
+            var weapon = new Weapon(weapons.Count, item, Upgrades.Stats(content.Item(item).weapon));
             weapons.Add(weapon);
             return weapon;
         }
@@ -52,6 +54,19 @@ namespace CouchDuck.Core
             if (!Progress.Couch.PutInEmpty(content.Item(item))) Progress.Couch.Put(item, content.Item(item).slot);
             Events.Publish(new ItemBought(item));
             Events.Publish(new CouchChanged());
+            Events.Publish(new PointsChanged(Progress.Points));
+            return true;
+        }
+
+        /// <summary>One step better, for every gun of this kind. False if there is no reason to, it is too expensive, or a level is going on.</summary>
+        public bool Upgrade(string weaponType, string track)
+        {
+            var upgrade = content.Upgrade(weaponType, track);
+            if (InLevel || !content.Shop.Any(i => i.weapon == weaponType && Owns(i.id))) return false;
+            if (Upgrades.Finished(upgrade) || !Upgrades.Helps(upgrade) || Progress.Points < Upgrades.Price(upgrade)) return false;
+            Progress.Upgrade(weaponType, track, Upgrades.Steps(upgrade) + 1, Upgrades.Price(upgrade));
+            foreach (var weapon in weapons.Where(w => w.Type == weaponType)) weapon.Upgrade(Upgrades.Stats(weaponType));
+            Events.Publish(new UpgradeBought(weaponType, track));
             Events.Publish(new PointsChanged(Progress.Points));
             return true;
         }

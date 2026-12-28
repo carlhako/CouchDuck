@@ -38,6 +38,9 @@
 .link .label { white-space: nowrap; }
 .note { font-size: 32px; color: rgb(255, 200, 80); }
 
+.choice.big { width: 440px; height: 164px; }
+.gain { font-size: 32px; }
+
 .pairs .choice { flex-direction: row; justify-content: space-between; width: 464px; height: 78px; margin: 6px 4px; padding: 0 12px; }
 .pairs .label { font-size: 34px; white-space: nowrap; }
 .pairs .note { font-size: 30px; }

@@ -34,6 +34,7 @@ namespace CouchDuck.Tests
             Record<PointsChanged>();
             Record<ItemBought>();
             Record<CouchChanged>();
+            Record<UpgradeBought>();
         }
     }
 
@@ -45,7 +46,7 @@ namespace CouchDuck.Tests
         {
             string Json(string file) => System.IO.File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");
             return Game.Boot.ContentReader.Read(
-                Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"));
+                Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"), Json("upgrades"));
         }
 
         public static Core.Content.GameContent Make() => new Core.Content.GameContent(
@@ -76,7 +77,18 @@ namespace CouchDuck.Tests
                 grabReach = 0.2f, placeReach = 0.15f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, shotRange = 100f,
                 reloadDipDegrees = -40f, reloadRaiseDegrees = 0f, reloadFlickSeconds = 0.3f,
                 pumpPullDistance = 0.06f, pumpPushDistance = 0.04f, scopeReach = 0.4f,
+            },
+            new[]
+            {
+                Upgrade("gun", "magazine", "magazine", 1f), Upgrade("gun", "damage", "damage", 1f), Upgrade("cannon", "ammo", "ammoPerWave", 2f),
             });
+
+        /// <summary>Two steps, for 10 and 20.</summary>
+        public static Core.Economy.UpgradeDef Upgrade(string weapon, string track, string stat, float add) => new Core.Economy.UpgradeDef
+        {
+            weapon = weapon, track = track, prices = new[] { 10, 20 },
+            eachStep = new[] { new Core.Weapons.StatChange { stat = stat, add = add } },
+        };
 
         public static Core.Ducks.FlightDef Flight() => new Core.Ducks.FlightDef
         {

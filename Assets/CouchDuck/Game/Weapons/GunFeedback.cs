@@ -56,7 +56,7 @@ namespace CouchDuck.Game.Weapons
             kick = 1f;
             flashLeft = FlashSeconds;
             flash.SetActive(true);
-            gun.Vibrate(gun.Def.vibration, 0.08f);
+            gun.Vibrate(gun.Stats.vibration, 0.08f);
         }
 
         void OnDry(DryFired dry)
@@ -72,7 +72,7 @@ namespace CouchDuck.Game.Weapons
         // Only the model kicks. The aim and the view stay where the player put them.
         void LateUpdate()
         {
-            model.localRotation = Quaternion.Euler(-gun.Def.kickDegrees * kick, 0f, 0f);
+            model.localRotation = Quaternion.Euler(-gun.Stats.kickDegrees * kick, 0f, 0f);
             model.localPosition = Vector3.back * (KickBack * kick);
             // Stays open on an empty magazine, like a real pistol, so you can see it is time to reload.
             var open = gun.Weapon.Loaded == 0 ? 1f : kick;

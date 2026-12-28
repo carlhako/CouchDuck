@@ -41,7 +41,7 @@ namespace CouchDuck.Game.Weapons
             var used = gun.Holder != null && eye != null
                 && ScopeOptics.InUse(at, eye.transform.position, gun.Runner.Content.Controls.scopeReach);
             Show(used);
-            if (used) view.fieldOfView = ScopeOptics.FieldOfView(glassRadius, Vector3.Distance(at.position, eye.transform.position), gun.Def.zoom);
+            if (used) view.fieldOfView = ScopeOptics.FieldOfView(glassRadius, Vector3.Distance(at.position, eye.transform.position), gun.Stats.zoom);
         }
 
         void Show(bool on)

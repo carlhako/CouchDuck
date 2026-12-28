@@ -88,7 +88,20 @@ The owner finds the sniper rifle hard to use on normal levels. Leave it as it is
 - **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The view itself never shakes.
 
 ### Upgrades
-Four tracks per weapon, three steps each: damage, magazine, ammo, handling.
+Four tracks per weapon, three steps each: damage, magazine, ammo, handling. Bought on the TV under Upgrades, for guns you own.
+An upgrade counts for every gun of that kind, so both pistols get better (proposed). All amounts are proposed too:
+
+| Weapon | Prices of the steps | Damage | Magazine | Ammo per wave | Handling, per step |
+|---|---|---|---|---|---|
+| Pistol | 300, 600, 1,100 | 1 to 4 | 8 to 14 | 24 to 42 | Hits 5 cm wider |
+| Shotgun | 500, 1,000, 1,500 | 1 to 4 per pellet | 4 to 7 | 16 to 28 | Hits 5 cm wider |
+| Rifle | 1,000, 2,000, 3,000 | 1 to 4 | 30 to 60 | 90 to 126 | Hits 3 cm wider, and a quarter less wild |
+| Sniper rifle | 2,000, 3,000, 5,000 | 5 to 11 | 5 to 8 | 15 to 24 | Hits 3 cm wider, and about a quarter less drift |
+
+- **Prices:** one finished track costs half of what the gun did. The pistol was free, so its tracks cost 2,000.
+- **Damage** is only for sale while a duck in some level survives one bullet. Until then the TV says "No tough ducks yet",
+  because nobody should pay for nothing. It opens by itself when such a duck is added to a level.
+
 A finished weapon unlocks one special (proposed): pistol ricochet, shotgun explosive pellets, rifle fire rounds, sniper freeze shot.
 
 ## Comfort and controls

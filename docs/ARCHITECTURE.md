@@ -27,7 +27,7 @@ docs/                     design, architecture, roadmap
 tools/                    check, rebuild, shot, play, balance scripts
 art/                      Blender Python scripts, one per model, and sounds.py for the sounds (synth.py has its building blocks)
 Assets/CouchDuck/
-  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json (later upgrades.json)
+  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json
   Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Economy/ Save/ Content/
   Game/                   Ducks/ Weapons/ Tv/ Couch/ World/ Effects/ Audio/ Save/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
@@ -47,14 +47,14 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought CouchChanged`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought CouchChanged`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
 `LevelScore` counts the points of one attempt. Only a passed level moves them into `Progress`, which is what gets saved.
 
 ## The TV
-`Tv` picks the page and starts levels. `TvPages` (levels, shop, results) and `TvScoreboard` (during a level) write a `TvPage`,
+`Tv` picks the page and starts levels. `TvPages` (levels, shop, guns, upgrades, results) and `TvScoreboard` (during a level) write a `TvPage`,
 which is only text and buttons, so tests can read it. `TvScreen` draws it with UI Toolkit on a texture. The looks are in `Tv.tss`.
 Guns and empty hands (`HandPointer`) press buttons through `ShotPanel`. Anything with one can be pointed at and pressed.
 
@@ -69,11 +69,16 @@ The foregrip point sits on the gun itself, not on the kicking model.
 `Scope` is only on guns with `zoom`. Its camera sits at the muzzle, so the crosshair is always true, and `ScopeOptics` works out how wide it looks.
 `PumpAction` is only on guns with a pump. It watches the distance between the hands and tells Core when the pump went back and forth.
 
+## Upgrades
+`upgrades.json` says per weapon and track what each step costs and which numbers in `weapons.json` it changes. `Hunt.Upgrade` buys a step,
+and `Upgrades` (Core) adds everything up. Always read a gun's numbers from `Weapon.Stats`, never from `Content.Weapon`, or its upgrades are missing.
+`UpgradeRules` tries every mix of finished tracks, so no upgrade can make an impossible gun.
+
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
 - Names connect things: id `shotgun` uses `shotgun.fbx`, `shotgun.prefab` and `shotgun_fire.wav`.
 - A test loads every file and fails on typos, missing models or impossible waves (pass mark above the duck count, too little ammo).
-- One modifier system changes weapon stats. Upgrades use it now, power-ups use it later.
+- One modifier system, `StatChange`, changes weapon stats. Upgrades use it now, power-ups use it later.
 
 ## Scenes and prefabs
 Unity's scene and prefab files are huge and easy to break as text. Editor scripts generate them from code instead.
@@ -95,7 +100,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 
 ## Save file
 `save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.
-A damaged file is kept as `.broken`. `PointsChanged` and `CouchChanged` trigger a save. Mouse test runs use `save-mouse.json`, so they never touch real progress.
+A damaged file is kept as `.broken`. `PointsChanged` (every purchase) and `CouchChanged` trigger a save. Mouse test runs use `save-mouse.json`, so they never touch real progress.
 
 ## Ready for later, without building it now
 - **Multiplayer:** Core owns all game state, spawns come from a seed, events carry `PlayerId`, and the couch has two seat positions. No networking package until that milestone.

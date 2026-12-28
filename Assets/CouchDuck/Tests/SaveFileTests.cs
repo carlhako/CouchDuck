@@ -43,6 +43,16 @@ namespace CouchDuck.Tests
             Assert.That(save.passedLevels, Is.EqualTo(new[] { "one" }));
         }
 
+        [Test]
+        public void Upgrades_come_back_and_an_old_save_has_none()
+        {
+            file.Write(new SaveData { upgrades = new[] { new SavedUpgrade { weapon = "gun", track = "ammo", steps = 2 } } });
+            var saved = file.Load().upgrades[0];
+            Assert.That((saved.weapon, saved.track, saved.steps), Is.EqualTo(("gun", "ammo", 2)));
+            File.WriteAllText(path, "{ \"version\": 1, \"points\": 7 }");
+            Assert.That((file.Load().points, file.Load().upgrades.Length), Is.EqualTo((7, 0)));
+        }
+
         [TestCase("")]
         [TestCase("{ \"version\": 1, \"points\": 2")]
         [TestCase("{}")]

@@ -22,23 +22,7 @@ namespace CouchDuck.Core.Content
             CheckIds("levels", content.Levels.Select(l => l.id), Need);
             CheckIds("shop", content.Shop.Select(i => i.id), Need);
 
-            foreach (var w in content.Weapons)
-            {
-                Need(w.damage > 0, $"weapon {w.id}: damage must be above 0");
-                Need(w.pellets > 0, $"weapon {w.id}: pellets must be above 0");
-                Need(w.spreadDegrees >= 0 && w.spreadDegrees < 45, $"weapon {w.id}: spreadDegrees must be from 0 to 45");
-                Need(w.magazine > 0, $"weapon {w.id}: magazine must be above 0");
-                Need(w.ammoPerWave >= w.magazine, $"weapon {w.id}: ammoPerWave must fill at least one magazine");
-                Need(w.magazine < 100 && w.ammoPerWave - w.magazine < 100,
-                    $"weapon {w.id}: magazine and spare rounds must each stay below 100, the counter has two digits");
-                Need(w.shotsPerSecond > 0, $"weapon {w.id}: shotsPerSecond must be above 0");
-                Need(w.wildDegrees >= 0 && w.wildDegrees < 45, $"weapon {w.id}: wildDegrees must be from 0 to 45");
-                Need(w.swayDegrees >= 0 && w.swayDegrees < 45, $"weapon {w.id}: swayDegrees must be from 0 to 45");
-                Need(w.zoom == 0 || (w.zoom >= 1 && w.zoom <= 20), $"weapon {w.id}: zoom must be 0 for no scope, or from 1 to 20");
-                Need(w.kickDegrees >= 0, $"weapon {w.id}: kickDegrees must not be negative");
-                Need(IsShare(w.vibration), $"weapon {w.id}: vibration must be from 0 to 1");
-                Need(WeaponDef.Kills.Contains(w.kill), $"weapon {w.id}: kill must be " + string.Join(" or ", WeaponDef.Kills));
-            }
+            foreach (var weapon in content.Weapons) CheckWeapon(weapon, $"weapon {weapon.id}", Need);
 
             foreach (var d in content.Ducks)
             {
@@ -62,11 +46,31 @@ namespace CouchDuck.Core.Content
             Need(scoring.perfectBonus >= 0, "scoring: perfectBonus must not be negative");
 
             CheckShop(content, Need);
+            UpgradeRules.Check(content, Need);
             CheckControls(content.Controls, Need);
             return problems;
         }
 
-        delegate void Check(bool ok, string problem);
+        internal delegate void Check(bool ok, string problem);
+
+        internal static void CheckWeapon(WeaponDef w, string name, Check need)
+        {
+            need(w.damage > 0, $"{name}: damage must be above 0");
+            need(w.pellets > 0, $"{name}: pellets must be above 0");
+            need(w.spreadDegrees >= 0 && w.spreadDegrees < 45, $"{name}: spreadDegrees must be from 0 to 45");
+            need(w.magazine > 0, $"{name}: magazine must be above 0");
+            need(w.ammoPerWave >= w.magazine, $"{name}: ammoPerWave must fill at least one magazine");
+            need(w.magazine < 100 && w.ammoPerWave - w.magazine < 100,
+                $"{name}: magazine and spare rounds must each stay below 100, the counter has two digits");
+            need(w.shotsPerSecond > 0, $"{name}: shotsPerSecond must be above 0");
+            need(w.wildDegrees >= 0 && w.wildDegrees < 45, $"{name}: wildDegrees must be from 0 to 45");
+            need(w.swayDegrees >= 0 && w.swayDegrees < 45, $"{name}: swayDegrees must be from 0 to 45");
+            need(w.zoom == 0 || (w.zoom >= 1 && w.zoom <= 20), $"{name}: zoom must be 0 for no scope, or from 1 to 20");
+            need(w.aimHelpExtra >= 0 && w.aimHelpExtra <= 1, $"{name}: aimHelpExtra must be from 0 to 1");
+            need(w.kickDegrees >= 0, $"{name}: kickDegrees must not be negative");
+            need(IsShare(w.vibration), $"{name}: vibration must be from 0 to 1");
+            need(WeaponDef.Kills.Contains(w.kill), $"{name}: kill must be " + string.Join(" or ", WeaponDef.Kills));
+        }
 
         static void CheckIds(string file, IEnumerable<string> ids, Check need)
         {

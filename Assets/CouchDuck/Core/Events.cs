@@ -124,6 +124,15 @@ namespace CouchDuck.Core
         public ItemBought(string item) => Item = item;
     }
 
+    /// <summary>Every gun of this kind is better from now on, and freshly loaded. A PointsChanged follows.</summary>
+    public readonly struct UpgradeBought
+    {
+        public readonly string WeaponType;
+        /// <summary>One of UpgradeDef.Tracks.</summary>
+        public readonly string Track;
+        public UpgradeBought(string weaponType, string track) => (WeaponType, Track) = (weaponType, track);
+    }
+
     /// <summary>Guns moved to other slots, on to the couch or off it. Hunt.Progress.Couch says what is where now.</summary>
     public readonly struct CouchChanged { }
 

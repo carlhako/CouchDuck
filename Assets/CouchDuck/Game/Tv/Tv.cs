@@ -8,6 +8,8 @@ namespace CouchDuck.Game.Tv
     public sealed class Tv : MonoBehaviour
     {
         const float LockAfterLevel = 1.5f;
+        // The same button is there again with the next step, and a quick second shot should not pay for that too.
+        const float LockAfterUpgrade = 0.5f;
 
         [SerializeField] HuntRunner runner;
         [SerializeField] TvScreen screen;
@@ -45,6 +47,8 @@ namespace CouchDuck.Game.Tv
                 OpenShop = () => screen.Show(pages.Shop()),
                 OpenGuns = () => screen.Show(pages.Guns()),
                 OpenSlot = slot => screen.Show(pages.Slot(slot)),
+                OpenUpgrades = () => screen.Show(pages.Upgrades()),
+                OpenWeapon = weapon => screen.Show(pages.Weapon(weapon)),
             };
 
             hunt.Events.Subscribe<LevelEnded>(ended =>
@@ -53,6 +57,11 @@ namespace CouchDuck.Game.Tv
             {
                 speaker.PlayOneShot(buy);
                 screen.Show(pages.Shop());
+            });
+            hunt.Events.Subscribe<UpgradeBought>(bought =>
+            {
+                speaker.PlayOneShot(buy);
+                screen.Show(pages.Weapon(bought.WeaponType), LockAfterUpgrade);
             });
             screen.Pressed += works => speaker.PlayOneShot(works ? select : denied);
             screen.Show(pages.Levels());

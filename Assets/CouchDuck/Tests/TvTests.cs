@@ -88,6 +88,48 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void Upgrades_are_sold_per_kind_of_gun_you_own()
+        {
+            Load(15);
+            string opened = null;
+            pages.OpenWeapon = weapon => opened = weapon;
+            var kinds = pages.Upgrades().Choices;
+            Assert.That(kinds.Select(c => (c.Label, c.Note)), Is.EqualTo(new[] { ("Gun", "0 of 4") }));
+            kinds[0].Chosen();
+            Assert.That(opened, Is.EqualTo("gun"));
+
+            pages.Weapon("gun").Choices[1].Chosen();
+            Assert.That(pages.Upgrades().Choices[0].Note, Is.EqualTo("1 of 4"));
+        }
+
+        [Test]
+        public void An_upgrade_shows_what_you_get_and_what_it_costs()
+        {
+            (string, string, string, bool) Magazine()
+            {
+                var choice = pages.Weapon("gun").Choices[1];
+                return (choice.Label, choice.Detail, choice.Note, choice.Chosen != null);
+            }
+
+            Load(29);
+            Assert.That(Magazine(), Is.EqualTo(("Magazine 0/2", "3 > 4", "10 points", true)));
+            hunt.Upgrade("gun", "magazine");
+            Assert.That(Magazine(), Is.EqualTo(("Magazine 1/2", "4 > 5", "20 points", false)));
+            Load(30);
+            hunt.Upgrade("gun", "magazine");
+            hunt.Upgrade("gun", "magazine");
+            Assert.That(Magazine(), Is.EqualTo(("Magazine 2/2", "5", "Finished", false)));
+        }
+
+        [Test]
+        public void Damage_that_would_not_help_is_not_for_sale()
+        {
+            Load(500);
+            var damage = pages.Weapon("gun").Choices[0];
+            Assert.That((damage.Detail, damage.Note, damage.Chosen == null), Is.EqualTo(("1", "No tough ducks yet", true)));
+        }
+
+        [Test]
         public void Passing_offers_the_next_level_first()
         {
             Load();

@@ -31,11 +31,15 @@ namespace CouchDuck.Core.Weapons
         public bool piercing;
         /// <summary>How many times bigger things look through its scope. 0 for a gun without one.</summary>
         public float zoom;
+        /// <summary>Metres on top of aimHelpRadius in controls.json, so this gun forgives more. Upgrades raise it.</summary>
+        public float aimHelpExtra;
         /// <summary>How far the muzzle jumps. Only for show, it never moves the aim.</summary>
         public float kickDegrees;
         /// <summary>Controller vibration per shot, from 0 to 1.</summary>
         public float vibration;
         /// <summary>What its last hit does to a duck. drop: it tumbles out of the sky. burst: it blows up into feathers.</summary>
         public string kill;
+
+        internal WeaponDef Copy() => (WeaponDef)MemberwiseClone();
     }
 }

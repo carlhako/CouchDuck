@@ -1,0 +1,20 @@
+{
+  "upgrades": [
+    { "weapon": "pistol", "track": "damage", "effect": "", "prices": [300, 600, 1100], "eachStep": [{ "stat": "damage", "add": 1 }] },
+    { "weapon": "pistol", "track": "magazine", "effect": "", "prices": [300, 600, 1100], "eachStep": [{ "stat": "magazine", "add": 2 }] },
+    { "weapon": "pistol", "track": "ammo", "effect": "", "prices": [300, 600, 1100], "eachStep": [{ "stat": "ammoPerWave", "add": 6 }] },
+    { "weapon": "pistol", "track": "handling", "effect": "Hits a bit wider", "prices": [300, 600, 1100], "eachStep": [{ "stat": "aimHelpExtra", "add": 0.05 }] },
+    { "weapon": "shotgun", "track": "damage", "effect": "", "prices": [500, 1000, 1500], "eachStep": [{ "stat": "damage", "add": 1 }] },
+    { "weapon": "shotgun", "track": "magazine", "effect": "", "prices": [500, 1000, 1500], "eachStep": [{ "stat": "magazine", "add": 1 }] },
+    { "weapon": "shotgun", "track": "ammo", "effect": "", "prices": [500, 1000, 1500], "eachStep": [{ "stat": "ammoPerWave", "add": 4 }] },
+    { "weapon": "shotgun", "track": "handling", "effect": "Hits a bit wider", "prices": [500, 1000, 1500], "eachStep": [{ "stat": "aimHelpExtra", "add": 0.05 }] },
+    { "weapon": "rifle", "track": "damage", "effect": "", "prices": [1000, 2000, 3000], "eachStep": [{ "stat": "damage", "add": 1 }] },
+    { "weapon": "rifle", "track": "magazine", "effect": "", "prices": [1000, 2000, 3000], "eachStep": [{ "stat": "magazine", "add": 10 }] },
+    { "weapon": "rifle", "track": "ammo", "effect": "", "prices": [1000, 2000, 3000], "eachStep": [{ "stat": "ammoPerWave", "add": 12 }] },
+    { "weapon": "rifle", "track": "handling", "effect": "Calmer, hits wider", "prices": [1000, 2000, 3000], "eachStep": [{ "stat": "wildDegrees", "add": -1.5 }, { "stat": "aimHelpExtra", "add": 0.03 }] },
+    { "weapon": "sniper", "track": "damage", "effect": "", "prices": [2000, 3000, 5000], "eachStep": [{ "stat": "damage", "add": 2 }] },
+    { "weapon": "sniper", "track": "magazine", "effect": "", "prices": [2000, 3000, 5000], "eachStep": [{ "stat": "magazine", "add": 1 }] },
+    { "weapon": "sniper", "track": "ammo", "effect": "", "prices": [2000, 3000, 5000], "eachStep": [{ "stat": "ammoPerWave", "add": 3 }] },
+    { "weapon": "sniper", "track": "handling", "effect": "Steadier, hits wider", "prices": [2000, 3000, 5000], "eachStep": [{ "stat": "swayDegrees", "add": -0.8 }, { "stat": "aimHelpExtra", "add": 0.03 }] }
+  ]
+}

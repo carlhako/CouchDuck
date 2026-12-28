@@ -21,6 +21,9 @@ namespace CouchDuck.Game.Tv
         public Action OpenGuns = () => { };
         /// <summary>Asks which gun goes in this slot.</summary>
         public Action<string> OpenSlot = _ => { };
+        public Action OpenUpgrades = () => { };
+        /// <summary>Asks what to improve about this kind of gun.</summary>
+        public Action<string> OpenWeapon = _ => { };
 
         public TvPages(Hunt hunt, GameContent content) => (this.hunt, this.content) = (hunt, content);
 
@@ -36,6 +39,7 @@ namespace CouchDuck.Game.Tv
             }
 
             page.Links.Add(new TvChoice("Shop", "", OpenShop));
+            page.Links.Add(new TvChoice("Upgrades", "", OpenUpgrades));
             page.Links.Add(new TvChoice("Guns", "", OpenGuns));
             return page;
         }
@@ -85,9 +89,57 @@ namespace CouchDuck.Game.Tv
             }
 
             page.Links.Add(new TvChoice("Levels", "", OpenLevels));
+            page.Links.Add(new TvChoice("Upgrades", "", OpenUpgrades));
             page.Links.Add(new TvChoice("Guns", "", OpenGuns));
             return page;
         }
+
+        /// <summary>Every kind of gun you own. Both pistols are one kind.</summary>
+        public TvPage Upgrades()
+        {
+            var page = new TvPage { Title = "Upgrades", Corner = Bank() };
+            foreach (var kind in content.Shop.Where(i => hunt.Owns(i.id)).GroupBy(i => i.weapon))
+            {
+                var upgrades = hunt.Upgrades.For(kind.Key).ToList();
+                if (upgrades.Count == 0) continue;
+                page.Choices.Add(new TvChoice(KindName(kind.Key), $"{upgrades.Sum(hunt.Upgrades.Steps)} of {upgrades.Sum(u => u.prices.Length)}",
+                    () => OpenWeapon(kind.Key)));
+            }
+
+            page.Links.Add(new TvChoice("Levels", "", OpenLevels));
+            page.Links.Add(new TvChoice("Shop", "", OpenShop));
+            return page;
+        }
+
+        /// <summary>What can be improved about one kind of gun.</summary>
+        public TvPage Weapon(string weapon)
+        {
+            var page = new TvPage { Title = $"{KindName(weapon)} upgrades", Corner = Bank() };
+            foreach (var upgrade in hunt.Upgrades.For(weapon))
+            {
+                var finished = hunt.Upgrades.Finished(upgrade);
+                var helps = hunt.Upgrades.Helps(upgrade);
+                var note = finished ? "Finished" : helps ? $"{hunt.Upgrades.Price(upgrade):N0} points" : "No tough ducks yet";
+                var canBuy = !finished && helps && hunt.Progress.Points >= hunt.Upgrades.Price(upgrade);
+                page.Choices.Add(new TvChoice($"{Capital(upgrade.track)} {hunt.Upgrades.Steps(upgrade)}/{upgrade.prices.Length}", note,
+                    canBuy ? () => hunt.Upgrade(weapon, upgrade.track) : (Action)null, Gain(upgrade, finished || !helps)));
+            }
+
+            page.Links.Add(new TvChoice("Back", "", OpenUpgrades));
+            page.Links.Add(new TvChoice("Levels", "", OpenLevels));
+            return page;
+        }
+
+        string Gain(UpgradeDef upgrade, bool nothingToBuy)
+        {
+            if (!string.IsNullOrEmpty(upgrade.effect)) return upgrade.effect;
+            var number = upgrade.eachStep[0];
+            var now = $"{number.Read(hunt.Upgrades.Stats(upgrade.weapon)):0.##}";
+            return nothingToBuy ? now : $"{now} > {number.Read(hunt.Upgrades.StatsAfter(upgrade)):0.##}";
+        }
+
+        // The first one in the shop, so Pistol and not Second pistol.
+        string KindName(string weapon) => content.Shop.First(i => i.weapon == weapon).name;
 
         public TvPage Result(LevelEnded ended, WaveEnded lastWave, int waveNumber)
         {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CouchDuck.Core;
 using CouchDuck.Core.Weapons;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Ducks;
@@ -32,7 +33,8 @@ namespace CouchDuck.Game.Weapons
         public Transform Slot => slot;
         /// <summary>Where a second hand can hold it. Null for a gun that needs only one.</summary>
         public Transform Foregrip => foregrip;
-        public WeaponDef Def { get; private set; }
+        /// <summary>Its numbers, upgrades included.</summary>
+        public WeaponDef Stats => Weapon.Stats;
         public Weapon Weapon { get; private set; }
         /// <summary>Null while the gun is in its slot or on the way there.</summary>
         public Hand Holder { get; private set; }
@@ -53,11 +55,17 @@ namespace CouchDuck.Game.Weapons
 
         void Awake()
         {
-            Def = runner.Content.Weapon(runner.Content.Item(item).weapon);
             Weapon = runner.Hunt.AddWeapon(item);
             gesture = new ReloadGesture(runner.Content.Controls);
-            wild = new WildAim(Def.wildDegrees);
-            heavy = new HeavyAim(Def.swayDegrees);
+            FitAim();
+            // The Hunt goes away together with the scene, and so does this gun.
+            runner.Hunt.Events.Subscribe<UpgradeBought>(_ => FitAim());
+        }
+
+        void FitAim()
+        {
+            wild = new WildAim(Stats.wildDegrees);
+            heavy = new HeavyAim(Stats.swayDegrees);
         }
 
         void OnEnable() => Application.onBeforeRender += FollowHands;
@@ -172,16 +180,17 @@ namespace CouchDuck.Game.Weapons
         {
             if (!runner.Hunt.Fire(Holder.Player, Weapon.Id, held)) return;
             var controls = runner.Content.Controls;
+            var help = controls.aimHelpRadius + Stats.aimHelpExtra;
             var turn = Random.Range(0f, 360f);
             ducksHit.Clear();
-            for (var i = 0; i < Def.pellets; i++)
+            for (var i = 0; i < Stats.pellets; i++)
             {
-                var aim = new Ray(muzzle.position, ShotSpread.Direction(transform.rotation, i, Def.pellets, Def.spreadDegrees, turn));
+                var aim = new Ray(muzzle.position, ShotSpread.Direction(transform.rotation, i, Stats.pellets, Stats.spreadDegrees, turn));
                 Vector3 end;
-                if (Def.piercing) ShotCaster.CastThrough(aim, controls.aimHelpRadius, controls.shotRange, ducksHit, out end);
+                if (Stats.piercing) ShotCaster.CastThrough(aim, help, controls.shotRange, ducksHit, out end);
                 else
                 {
-                    var duck = ShotCaster.Cast(aim, controls.aimHelpRadius, controls.shotRange, out end);
+                    var duck = ShotCaster.Cast(aim, help, controls.shotRange, out end);
                     if (duck != null) ducksHit.Add(duck);
                 }
 

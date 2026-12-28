@@ -23,12 +23,21 @@ namespace CouchDuck.Tests
             Assert.That(ContentRules.Problems(content), Is.Empty);
         }
 
+        [Test]
+        public void Every_gun_has_all_its_upgrades()
+        {
+            var content = TestContent.Real();
+            foreach (var weapon in content.Weapons)
+                Assert.That(content.Upgrades.Where(u => u.weapon == weapon.id).Select(u => u.track), Is.EquivalentTo(UpgradeDef.Tracks), weapon.id);
+        }
+
         // Unity's JSON reader skips names it does not know, so a typo would otherwise go unnoticed.
         [TestCase("weapons", typeof(WeaponDef))]
         [TestCase("ducks", typeof(DuckDef), typeof(FlightDef), typeof(RangeDef))]
         [TestCase("controls", typeof(ControlsDef))]
         [TestCase("scoring", typeof(ScoringDef))]
         [TestCase("shop", typeof(ItemDef))]
+        [TestCase("upgrades", typeof(UpgradeDef), typeof(StatChange))]
         [TestCase("levels", typeof(LevelDef), typeof(WaveDef))]
         public void Every_name_in_the_json_is_spelled_right(string file, params Type[] types)
         {
@@ -120,7 +129,8 @@ namespace CouchDuck.Tests
         {
             var good = TestContent.Make();
             var levels = new[] { new LevelDef { id = "bad", name = "Bad", waves = new[] { wave } } };
-            var content = new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), levels, good.Scoring, good.Shop.ToArray(), good.Controls);
+            var content = new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), levels, good.Scoring, good.Shop.ToArray(), good.Controls,
+                good.Upgrades.ToArray());
             Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { $"level bad wave 1: {expected}" }));
         }
     }
