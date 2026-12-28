@@ -96,6 +96,13 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_gun_shows_when_it_is_empty() => WithScene(scene =>
+        {
+            foreach (var gun in Find<Armoury>(scene).Guns)
+                Assert.That(gun.GetComponent<GunFeedback>().HasSlide || gun.GetComponent<ReloadLight>() != null, gun.Item);
+        });
+
+        [Test]
         public void Every_pump_can_be_held_and_heard() => WithScene(scene =>
         {
             var content = TestContent.Real();

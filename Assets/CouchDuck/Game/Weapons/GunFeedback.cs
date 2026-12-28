@@ -16,6 +16,9 @@ namespace CouchDuck.Game.Weapons
         [SerializeField] Transform slide;
         [SerializeField] GameObject flash;
 
+        /// <summary>Its top stays open on an empty magazine.</summary>
+        public bool HasSlide => slide != null;
+
         EventBus events;
         Vector3 slideHome;
         float kick;

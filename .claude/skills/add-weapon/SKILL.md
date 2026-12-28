@@ -23,6 +23,7 @@ live in `controls.json`.
 4. **Looks.** In `Assets/CouchDuck/Editor/GunBuilder.cs` add `Build<Name>` next to `BuildShotgun` and a `case` in `Build`.
    `Begin` gives you the handle, `Finish` adds everything a gun does. The origin is the grip, barrel along +Z.
    - Two hands: pass `Finish` a `Foregrip`, a child of the root and not of the model, because the model kicks.
+   - Show that it is empty: pass `Finish` a sliding top, or add a `ReloadLight` like the shotgun has.
    - Keep it short and without a long stock: it must fit a holster and not poke the player.
    - Before the file passes 250 lines, split it.
 5. **Rebuild and check.** `tools/rebuild.ps1`, then `tools/check.ps1`. The tests cover the new gun by themselves:

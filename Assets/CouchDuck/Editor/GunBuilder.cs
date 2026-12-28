@@ -56,6 +56,8 @@ namespace CouchDuck.Editor
             BuildParts.Box("Shell", port, Vector3.zero, new Vector3(0.018f, 0.008f, 0.05f), BuildParts.Paint("Shell", new Color(0.8f, 0.14f, 0.1f)));
             BuildParts.Box("Brass", port, new Vector3(0f, 0f, -0.032f), new Vector3(0.018f, 0.008f, 0.014f), BuildParts.Paint("Shell brass", new Color(0.85f, 0.65f, 0.25f)));
             port.gameObject.SetActive(false);
+            var light = BuildParts.Box("Reload light", model, new Vector3(0f, 0.081f, 0.085f), new Vector3(0.026f, 0.012f, 0.075f), sight);
+            light.SetActive(false);
 
             var pumpAt = new Vector3(0f, 0.036f, 0.34f);
             var pump = BuildParts.Child("Pump", model, pumpAt);
@@ -65,6 +67,7 @@ namespace CouchDuck.Editor
                 BuildParts.Box("Rib", pump, new Vector3(0f, 0f, 0.025f * i), new Vector3(0.046f, 0.03f, 0.01f), wood);
 
             var gun = Finish(runner, item, slot, model, null, new Vector3(0f, 0.064f, 0.57f), BuildParts.Child("Foregrip", root, pumpAt));
+            root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             root.gameObject.AddComponent<PumpAction>().Configure(gun, pump, port.gameObject, root.GetComponent<AudioSource>(),
                 BuildParts.Sound($"{item.weapon}_pump_back"), BuildParts.Sound($"{item.weapon}_pump_forward"));
             return gun;

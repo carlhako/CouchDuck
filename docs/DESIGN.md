@@ -64,6 +64,8 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
   - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
   - A fully upgraded pistol could earn the burst (proposed).
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
+- **Empty:** you can see it on every gun. The top of the pistol stays open, the shotgun blinks orange on top. A click alone was
+  not enough: the owner thought the shotgun had run out.
 - **Pump:** after a shot the second hand pulls the front of the shotgun back and pushes it forward. Until then a red shell shows
   on top and the trigger only clicks. Reloading does not pump it, or nobody would need the second hand (proposed).
 - **Pellets:** one flies exactly where you aim, the rest spread evenly around it. A duck in the edge of the pattern still counts.
