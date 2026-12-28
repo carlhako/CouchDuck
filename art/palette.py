@@ -29,6 +29,9 @@ COLOURS = {
     "mallard belly": "cfc8ba", "beak": "f2b01e", "foot": "ec7a22", "gold": "f2b632",
     # Couch
     "couch": "a8432f", "couch dark": "7c2f24", "couch light": "c85c40", "patch": "3f7f8c",
+    # The rifle, and the blood on it
+    "blood": "f01a1e", "blood shine": "ff8a80", "gun blue": "41464c",
+    "ak wood": "a3481d", "ak grain": "7d3214", "ak grip": "5a251e",
 }
 
 

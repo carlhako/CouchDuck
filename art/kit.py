@@ -123,9 +123,10 @@ class Part:
             faces.append(self.mesh.faces.new((top[j], top[i], under[i], under[j])))
         self._paint(faces, colour)
 
-    def sign(self, at, right, up, back, layers):
+    def sign(self, at, right, up, back, layers, stuck=False):
         """A flat plate with a picture on it, all in one surface. `at` is the middle of the picture, `right` and `up` are its directions,
-        and `back` is the middle of the other side of the plate. The layers are in millimetres, see drawing.py. The first is the whole plate."""
+        and `back` is the middle of the other side of the plate. The layers are in millimetres, see drawing.py. The first is the whole plate.
+        One that is `stuck` to something needs no back, which saves a lot of triangles."""
         at, right, up = Vector(at), Vector(right).normalized() / 1000, Vector(up).normalized() / 1000
         points, triangles = drawing.cut(layers)
         front = [self.mesh.verts.new(at + right * x + up * y) for x, y in points]
@@ -133,9 +134,10 @@ class Part:
         sides = {side for _, (a, b, c) in triangles for side in ((a, b), (b, c), (c, a))}
         for colour, triangle in triangles:
             self._paint([self.mesh.faces.new([front[i] for i in triangle])], colour)
-        plain = [self.mesh.faces.new([behind[i] for i in reversed(triangle)]) for _, triangle in triangles]
+        plain = [] if stuck else [self.mesh.faces.new([behind[i] for i in reversed(triangle)]) for _, triangle in triangles]
         # A side that only one triangle has is on the edge of the plate.
         plain += [self.mesh.faces.new((front[b], front[a], behind[a], behind[b])) for a, b in sorted(sides) if (b, a) not in sides]
+        bmesh.ops.delete(self.mesh, geom=[corner for corner in behind if not corner.link_faces], context="VERTS")
         self._paint(plain, layers[0][0])
 
     def _paint(self, faces, colour):
