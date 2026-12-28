@@ -10,6 +10,9 @@ namespace CouchDuck.Editor
     /// <summary>Builds the guns: the pistol from its model, the others out of grey boxes until theirs arrive. The origin is the grip, barrel along +Z.</summary>
     static class GunBuilder
     {
+        // A magazine and a half, so there is always something lying around.
+        const int ShellsPerGun = 12;
+
         /// <summary>One gun per shop item. Starts switched off, the Armoury puts out the ones you own.</summary>
         public static Gun Build(HuntRunner runner, ItemDef item, Transform slot)
         {
@@ -30,7 +33,9 @@ namespace CouchDuck.Editor
             var slide = model.Find("Slide");
             BuildParts.Box("Front sight", slide, new Vector3(0f, 0.021f, 0.085f), new Vector3(0.004f, 0.01f, 0.006f), Sight());
 
-            var gun = Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f));
+            var gun = Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f), slideTravel: 0.045f);
+            var port = BuildParts.Child("Shell port", model, new Vector3(0.016f, 0.08f, 0.03f));
+            gun.gameObject.AddComponent<ShellEjector>().Configure(gun, port, Enumerable.Range(0, ShellsPerGun).Select(_ => BuildShell(gun.transform)).ToArray());
             // On the slide, which would cover it otherwise.
             CounterBuilder.Add(gun, slide, new Vector3(0f, 0f, -0.097f));
             return gun;
@@ -138,6 +143,15 @@ namespace CouchDuck.Editor
             return gun;
         }
 
+        static Transform BuildShell(Transform root)
+        {
+            var shell = BuildParts.Model("pistol_shell", root);
+            shell.name = "Empty shell";
+            foreach (var part in shell.GetComponentsInChildren<Renderer>()) part.shadowCastingMode = ShadowCastingMode.Off;
+            shell.gameObject.SetActive(false);
+            return shell;
+        }
+
         static Material Steel() => BuildParts.Paint("Gun steel", new Color(0.3f, 0.31f, 0.33f));
         static Material Grip() => BuildParts.Paint("Gun grip", new Color(0.17f, 0.17f, 0.18f));
         static Material Sight() => BuildParts.Glow("Gun sight", new Color(1f, 0.55f, 0.15f));
@@ -162,15 +176,16 @@ namespace CouchDuck.Editor
 
         /// <summary>Makes a gun of the finished model: shooting, kick, flash, tracers and sounds.</summary>
         /// <param name="slide">The part that jumps back with every shot, or null.</param>
+        /// <param name="slideTravel">How far that part jumps, in metres.</param>
         /// <param name="foregrip">Where the second hand goes, or null. A child of the root, not of the kicking model.</param>
-        static Gun Finish(HuntRunner runner, ItemDef item, Transform slot, Transform model, Transform slide, Vector3 muzzleAt, Transform foregrip = null)
+        static Gun Finish(HuntRunner runner, ItemDef item, Transform slot, Transform model, Transform slide, Vector3 muzzleAt, Transform foregrip = null, float slideTravel = 0.035f)
         {
             // Not part of the kicking model, so a shot always starts from where the player is aiming.
             var root = model.parent;
             var muzzle = BuildParts.Child("Muzzle", root, muzzleAt);
             var gun = root.gameObject.AddComponent<Gun>();
             gun.Configure(runner, item.id, slot, muzzle, foregrip);
-            root.gameObject.AddComponent<GunFeedback>().Configure(gun, model, slide, BuildFlash(muzzle));
+            root.gameObject.AddComponent<GunFeedback>().Configure(gun, model, slide, slideTravel, BuildFlash(muzzle));
             var pellets = runner.ReadContent().Weapon(item.weapon).pellets;
             root.gameObject.AddComponent<Tracer>().Configure(gun, Enumerable.Range(0, pellets).Select(_ => BuildTracer(root)).ToArray());
             AddSounds(root.gameObject, gun, item.weapon);

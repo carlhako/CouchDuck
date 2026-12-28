@@ -126,6 +126,18 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_pistol_throws_out_empty_shells() => WithScene(scene =>
+        {
+            var weapons = TestContent.Real().Shop.ToDictionary(i => i.id, i => i.weapon);
+            foreach (var gun in Find<Armoury>(scene).Guns.Where(g => weapons[g.Item] == "pistol"))
+            {
+                var shells = gun.GetComponent<ShellEjector>().Shells;
+                Assert.That(shells, Is.Not.Empty.And.All.Not.Null, gun.Item);
+                Assert.That(shells.Select(s => s.gameObject.activeSelf), Has.All.False, gun.Item);
+            }
+        });
+
+        [Test]
         public void Every_gun_has_an_ammo_counter() => WithScene(scene =>
         {
             foreach (var gun in Find<Armoury>(scene).Guns)

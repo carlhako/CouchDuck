@@ -4,6 +4,8 @@ The origin is the grip, barrel along Z. The glowing front sight and the ammo cou
 """
 import math
 
+from drawing import bar, oval
+
 KIND = "gun"
 
 RAKE = 12  # how far the grip leans, in degrees
@@ -49,22 +51,21 @@ def grip(frame):
 
 def badge(frame, side, on_grip):
     """A warning sign for ducks: one in a red circle, crossed out. This gun is not for making friends."""
-    def spot(out, up, forward):
-        return on_grip(side * out, up, forward - 0.001)
-
-    # A big red disc with a smaller pale one on top, which leaves the red edge.
-    frame.tube(spot(0.014, 0, 0), spot(0.0187, 0, 0), 0.0185, "red", sides=28)
-    frame.tube(spot(0.0165, 0, 0), spot(0.0204, 0, 0), 0.0155, "cream", sides=28)
-
-    # It swims the way the barrel points. The head is between the arms of the cross, or you cannot tell what it is.
-    out = 0.0204
-    frame.ball(spot(out, -0.0045, -0.001), (0.003, 0.0095, 0.021), "black", turn=(RAKE, 0, 0), sides=10, rings=6)
-    frame.tube(spot(out, -0.002, 0.001), spot(out, 0.008, 0), 0.0022, "black", sides=6)
-    frame.ball(spot(out, 0.0093, 0), (0.0034, 0.0085, 0.0085), "black", sides=8, rings=6)
-    frame.tube(spot(out, 0.0095, 0.003), spot(out, 0.0095, 0.0085), 0.0018, "orange", end_radius=0.001, sides=6)
-    frame.tube(spot(out, -0.003, -0.008), spot(out, 0.003, -0.0125), 0.0025, "black", end_radius=0, sides=6)
-    for way in (-45, 45):
-        frame.box(spot(out + 0.0022, 0, 0), (0.003, 0.034, 0.0021), "red", turn=(RAKE + way, 0, 0))
+    middle, back = on_grip(side * 0.0187, 0, -0.001), on_grip(side * 0.014, 0, -0.001)
+    # The duck swims the way the barrel points, on both sides.
+    forward, up = leaning((0, 0, 0), 0, 1, RAKE), leaning((0, 0, 0), 1, 0, RAKE)
+    frame.sign(middle, forward, up, back, [
+        ("red", oval(0, 0, 37, 37, 32)),
+        ("cream", oval(0, 0, 31, 31, 32)),
+        ("black", oval(-0.5, -4.5, 23, 10.5)),
+        ("black", [(-7, -4), (-13.4, 4.6), (-11.5, -4)]),
+        ("black", [(-3.5, -2), (-2.4, 8), (2.6, 8), (4.5, -2)]),
+        ("orange", [(3, 11.6), (3, 8.8), (7.4, 9.7), (7.4, 10.4)]),
+        ("black", oval(0.2, 9.8, 8, 7.6, 16)),
+        ("cream", oval(1.6, 10.6, 1.7, 1.7, 8)),
+        # Cuts through the duck, and runs on into the circle.
+        *(("red", bar(34, 2.3, degrees)) for degrees in (-45, 45)),
+    ])
 
 def receiver(frame):
     frame.box((0, 0.043, 0.048), (0.029, 0.023, 0.168), "charcoal", bevel=0.004)

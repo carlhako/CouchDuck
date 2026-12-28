@@ -65,6 +65,7 @@ and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on
 `Armoury` also decides which hand holds what, and calls `PutOnCouch` when you let go of a gun near a slot (`placeReach` in `controls.json`). A gun with a `Foregrip` can take a second hand, and `TwoHandHold` does the aiming math.
 `CouchBuilder` places the slots, `art/models/couch.py` the stands and holsters you see. Move one and you must move the other, `SceneTests` checks it.
 The foregrip point sits on the gun itself, not on the kicking model.
+`SlideMotion` says how far the top of a gun is open after a shot, `GunFeedback` moves it. `ShellEjector` is only on the pistols: it throws a shell when the top is all the way back, along a `ShellFlight`.
 `AmmoCounter` is on every gun. Its digits are bars built by `CounterBuilder`, so there is no font. It has two digits per number, and `ContentRules` keeps ammo below 100.
 `WildAim` turns a gun that is fired on and on with one hand, by `wildDegrees` in `weapons.json`. It turns the whole gun, so bullets follow the barrel.
 `HeavyAim` makes a gun drift in one hand, by `swayDegrees`. `piercing` guns use `ShotCaster.CastThrough`, which returns every duck in line.

@@ -8,12 +8,12 @@ namespace CouchDuck.Game.Weapons
     {
         const float KickSeconds = 0.14f;
         const float KickBack = 0.02f;
-        const float SlideTravel = 0.035f;
         const float FlashSeconds = 0.04f;
 
         [SerializeField] Gun gun;
         [SerializeField] Transform model;
         [SerializeField] Transform slide;
+        [SerializeField] float slideTravel;
         [SerializeField] GameObject flash;
 
         /// <summary>Its top stays open on an empty magazine.</summary>
@@ -22,14 +22,17 @@ namespace CouchDuck.Game.Weapons
         EventBus events;
         Vector3 slideHome;
         float kick;
+        float sinceShot = float.PositiveInfinity;
         float flashLeft;
 
         /// <param name="slidingTop">Null for a gun without one.</param>
-        public void Configure(Gun owner, Transform kickingModel, Transform slidingTop, GameObject muzzleFlash)
+        /// <param name="travel">How far the top slides back, in metres.</param>
+        public void Configure(Gun owner, Transform kickingModel, Transform slidingTop, float travel, GameObject muzzleFlash)
         {
             gun = owner;
             model = kickingModel;
             slide = slidingTop;
+            slideTravel = travel;
             flash = muzzleFlash;
         }
 
@@ -54,6 +57,7 @@ namespace CouchDuck.Game.Weapons
         {
             if (shot.Weapon != gun.Weapon.Id) return;
             kick = 1f;
+            sinceShot = 0f;
             flashLeft = FlashSeconds;
             flash.SetActive(true);
             gun.Vibrate(gun.Stats.vibration, 0.08f);
@@ -75,9 +79,10 @@ namespace CouchDuck.Game.Weapons
             model.localRotation = Quaternion.Euler(-gun.Stats.kickDegrees * kick, 0f, 0f);
             model.localPosition = Vector3.back * (KickBack * kick);
             // Stays open on an empty magazine, like a real pistol, so you can see it is time to reload.
-            var open = gun.Weapon.Loaded == 0 ? 1f : kick;
-            if (slide != null) slide.localPosition = slideHome + Vector3.back * (SlideTravel * open);
+            var open = SlideMotion.Open(sinceShot, gun.Stats.shotsPerSecond, gun.Weapon.Loaded == 0);
+            if (slide != null) slide.localPosition = slideHome + Vector3.back * (slideTravel * open);
 
+            sinceShot += Time.deltaTime;
             kick = Mathf.Max(0f, kick - Time.deltaTime / KickSeconds);
             if (flashLeft <= 0f) flash.SetActive(false);
             flashLeft -= Time.deltaTime;

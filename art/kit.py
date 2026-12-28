@@ -1,4 +1,4 @@
-"""The building blocks for art/models: boxes, balls, pillows, tubes, bodies and plates, each in one colour of the palette.
+"""The building blocks for art/models: boxes, balls, pillows, tubes, bodies and plates, each in one colour of the palette, and signs with a picture.
 
 Measured like the game: metres, X to the right, Y up, Z forward. Everything is placed from the origin of the whole model,
 also inside a part. Turns are in degrees around X, Y and Z.
@@ -9,6 +9,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+import drawing
 import palette
 
 # Edges flatter than this are smoothed over, sharper ones stay crisp.
@@ -121,6 +122,21 @@ class Part:
             j = (i + 1) % len(points)
             faces.append(self.mesh.faces.new((top[j], top[i], under[i], under[j])))
         self._paint(faces, colour)
+
+    def sign(self, at, right, up, back, layers):
+        """A flat plate with a picture on it, all in one surface. `at` is the middle of the picture, `right` and `up` are its directions,
+        and `back` is the middle of the other side of the plate. The layers are in millimetres, see drawing.py. The first is the whole plate."""
+        at, right, up = Vector(at), Vector(right).normalized() / 1000, Vector(up).normalized() / 1000
+        points, triangles = drawing.cut(layers)
+        front = [self.mesh.verts.new(at + right * x + up * y) for x, y in points]
+        behind = [self.mesh.verts.new(corner.co + Vector(back) - at) for corner in front]
+        sides = {side for _, (a, b, c) in triangles for side in ((a, b), (b, c), (c, a))}
+        for colour, triangle in triangles:
+            self._paint([self.mesh.faces.new([front[i] for i in triangle])], colour)
+        plain = [self.mesh.faces.new([behind[i] for i in reversed(triangle)]) for _, triangle in triangles]
+        # A side that only one triangle has is on the edge of the plate.
+        plain += [self.mesh.faces.new((front[b], front[a], behind[a], behind[b])) for a, b in sorted(sides) if (b, a) not in sides]
+        self._paint(plain, layers[0][0])
 
     def _paint(self, faces, colour):
         spot = palette.uv(colour)

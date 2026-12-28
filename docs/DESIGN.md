@@ -85,7 +85,7 @@ The owner finds the sniper rifle hard to use on normal levels. Leave it as it is
   there, the two trade places (proposed). It works during a level too. The hand feels a small tick when a gun is close enough to a new slot.
 - **Letting go** anywhere else returns the gun to its last slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
 - **Aim help:** shots are instant and slightly wider than a real bullet. Strength is a setting.
-- **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The view itself never shakes.
+- **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The top of the pistol slams back and an empty shell flies out to the right. The view itself never shakes.
 
 ### Upgrades
 Four tracks per weapon, three steps each: damage, magazine, ammo, handling. Bought on the TV under Upgrades, for guns you own.
