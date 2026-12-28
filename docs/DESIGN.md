@@ -127,11 +127,17 @@ Only the freeze shot was not unlocked yet, its numbers are proposed:
 - Hold a button to recentre, so the virtual couch lines up with your real one. Seat height is adjustable.
 - Left-handed play supported from the start.
 
+## Voice
+Not in the game yet, it comes in M7. One gruff, cocky action hero, made with an AI voice.
+- **Our own character:** in the style of 90s shooters, but never a copy of a real actor's voice, and no clips or catchphrases from another game.
+- **Kill streaks:** kills in a row without a missed shot: "Double kill!", "Triple kill!" and up. A miss starts the count again. A shot that hits any duck is not a miss,
+  so one shotgun pellet is enough (proposed). This is not the combo, which goes by time and multiplies points. A streak pays nothing extra (proposed).
+- **Trash talk:** funny, sweary, adult one-liners like "Fuck these ducks!", above all when you fail.
+- **Settings:** on, clean (no swearing) or off (proposed).
+
 ## Later layers
 1. **Power-ups.** Some ducks carry one: slow motion, infinite ammo, giant ducks, feather nuke.
 2. **The dog.** Runs out, collects ducks that landed with a power-up, and brings them to you. Our own original character.
 3. **Multiplayer.** A second player on the other end of the couch, sharing the pass mark.
-4. **Trash talk.** Funny, sweary, adult quotes, above all when you fail.
-5. **Announcer.** A big arena-shooter voice calls out combos: "Double kill!", "Triple kill!" and up. Plays along with the combo bell. Our own recordings, never clips from another game.
 
-Not in v1: these five, passthrough, standalone Quest build, online leaderboards.
+Not in v1: these three, passthrough, standalone Quest build, online leaderboards.

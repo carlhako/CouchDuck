@@ -69,8 +69,17 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 
 **Try it:** play all 15 levels start to finish.
 
-## M7 Release 1.0
-- [ ] Settings: handedness, seat height, aim help, volume, blood on or off
+## M7 Voices
+One gruff, cocky action hero voice, made with AI, comments on how you shoot. See DESIGN.
+- [ ] Find an AI voice generator whose licence lets us put the sound files in a public repo. The owner picks the voice from a few samples
+- [ ] Write the lines, and a script that generates them all again when one changes. Log the voice in CREDITS
+- [ ] Kill streaks: kills in a row without a miss are called out, "Double kill!", "Triple kill!" and up
+- [ ] Trash talk: sweary one-liners like "Fuck these ducks!", above all when you fail. Never two lines at once, and not the same one again soon
+
+**Try it:** play a few levels. The voice makes you laugh, and does not get on your nerves.
+
+## M8 Release 1.0
+- [ ] Settings: handedness, seat height, aim help, volume, blood on or off, voice on, clean or off
 - [ ] Short tutorial in level 1
 - [ ] Windows build script, GitHub Release, README with video
 
@@ -80,8 +89,6 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 - [ ] **Power-ups:** ducks carry them, shoot to collect
 - [ ] **The dog:** fetches landed ducks that carry a power-up
 - [ ] **Two players on one couch:** pick the networking package at this point
-- [ ] **Trash talk:** funny, sweary, adult quotes, above all when you fail
-- [ ] **Announcer:** a big arena voice calls out combos, "Double kill!", "Triple kill!"
 
 ## Ideas, not promised
 **Long-range duck shooting modes,** made for the sniper rifle. It is hard to use on normal levels, and stays that way until then.
