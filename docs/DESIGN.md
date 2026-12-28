@@ -104,7 +104,8 @@ An upgrade counts for every gun of that kind, so both pistols get better (propos
 
 ### Specials
 A finished weapon unlocks one special for free, and it always works from then on. Finished means that everything for sale is bought, so
-damage does not count while it is closed. A special is never taken away, also not when damage opens later. All numbers are proposed:
+damage does not count while it is closed. A special is never taken away, also not when damage opens later. The owner tried them in the headset and they feel right, so keep these numbers.
+Only the freeze shot was not unlocked yet, its numbers are proposed:
 
 | Weapon | Special | What happens to ducks near the one you hit |
 |---|---|---|
