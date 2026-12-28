@@ -35,6 +35,10 @@ namespace CouchDuck.Tests
             Record<ItemBought>();
             Record<CouchChanged>();
             Record<UpgradeBought>();
+            Record<SpecialUnlocked>();
+            Record<SpecialWentOff>();
+            Record<DuckIgnited>();
+            Record<DuckFrozen>();
         }
     }
 
@@ -46,7 +50,7 @@ namespace CouchDuck.Tests
         {
             string Json(string file) => System.IO.File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");
             return Game.Boot.ContentReader.Read(
-                Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"), Json("upgrades"));
+                Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"), Json("upgrades"), Json("specials"));
         }
 
         public static Core.Content.GameContent Make() => new Core.Content.GameContent(
@@ -81,6 +85,10 @@ namespace CouchDuck.Tests
             new[]
             {
                 Upgrade("gun", "magazine", "magazine", 1f), Upgrade("gun", "damage", "damage", 1f), Upgrade("cannon", "ammo", "ammoPerWave", 2f),
+            },
+            new[]
+            {
+                new Core.Weapons.SpecialDef { weapon = "gun", name = "Bang", effect = "Goes further", kind = "blast", reach = 5f, seconds = 1f, slowTo = 0.5f },
             });
 
         /// <summary>Two steps, for 10 and 20.</summary>

@@ -122,6 +122,17 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_finished_gun_shows_its_special()
+        {
+            Load(30);
+            Assert.That(pages.Weapon("gun").Footer, Is.EqualTo("Buy everything to unlock: Bang"));
+            hunt.Upgrade("gun", "magazine");
+            hunt.Upgrade("gun", "magazine");
+            Assert.That(pages.Weapon("gun").Footer, Is.EqualTo("Bang: Goes further"));
+            Assert.That(pages.Upgrades().Choices[0].Note, Is.EqualTo("Bang"));
+        }
+
+        [Test]
         public void Damage_that_would_not_help_is_not_for_sale()
         {
             Load(500);

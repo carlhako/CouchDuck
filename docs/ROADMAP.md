@@ -38,7 +38,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Sniper with scope
 - [x] Eight couch slots, and any gun can be put in any slot by hand
 - [x] Upgrade tracks: damage, magazine, ammo and handling, bought on the TV
-- [ ] Specials: one for each finished gun
+- [x] Specials: one for each finished gun
 
 **Try it:** every gun feels different and worth its price.
 

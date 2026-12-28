@@ -38,7 +38,7 @@ namespace CouchDuck.Editor
             speaker.playOnAwake = false;
             speaker.spatialBlend = 0.7f;
             root.gameObject.AddComponent<Tv>().Configure(runner, screen, speaker,
-                BuildParts.Sound("tv_select"), BuildParts.Sound("tv_denied"), BuildParts.Sound("tv_buy"));
+                BuildParts.Sound("tv_select"), BuildParts.Sound("tv_denied"), BuildParts.Sound("tv_buy"), BuildParts.Sound("tv_unlock"));
         }
 
         static void BuildBody(Transform body)

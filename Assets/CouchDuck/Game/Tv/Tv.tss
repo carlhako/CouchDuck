@@ -18,6 +18,8 @@
 .huge { font-size: 260px; -unity-font-style: bold; margin: -40px 0; }
 .detail { font-size: 54px; -unity-text-align: upper-center; color: rgb(190, 205, 190); }
 
+.footer { font-size: 32px; color: rgb(190, 205, 190); }
+
 .choices { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 .links { flex-direction: row; justify-content: center; }
 

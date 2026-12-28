@@ -15,6 +15,8 @@ namespace CouchDuck.Core.Save
         /// <summary>One item per couch slot, in the order of ItemDef.Slots. An empty text is an empty slot.</summary>
         public string[] couch = Array.Empty<string>();
         public SavedUpgrade[] upgrades = Array.Empty<SavedUpgrade>();
+        /// <summary>The weapons that unlocked theirs. They keep it, even if a later version of the game adds more upgrades.</summary>
+        public string[] specials = Array.Empty<string>();
     }
 
     [Serializable]

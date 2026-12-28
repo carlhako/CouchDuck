@@ -17,14 +17,16 @@ namespace CouchDuck.Game.Tv
         [SerializeField] AudioClip select;
         [SerializeField] AudioClip denied;
         [SerializeField] AudioClip buy;
+        [SerializeField] AudioClip unlock;
 
         readonly System.Random seeds = new System.Random();
         TvScoreboard scoreboard;
         TvPages pages;
 
-        public AudioClip[] Clips => new[] { select, denied, buy };
+        public AudioClip[] Clips => new[] { select, denied, buy, unlock };
 
-        public void Configure(HuntRunner huntRunner, TvScreen tvScreen, AudioSource source, AudioClip selectClip, AudioClip deniedClip, AudioClip buyClip)
+        public void Configure(HuntRunner huntRunner, TvScreen tvScreen, AudioSource source, AudioClip selectClip, AudioClip deniedClip, AudioClip buyClip,
+            AudioClip unlockClip)
         {
             runner = huntRunner;
             screen = tvScreen;
@@ -32,6 +34,7 @@ namespace CouchDuck.Game.Tv
             select = selectClip;
             denied = deniedClip;
             buy = buyClip;
+            unlock = unlockClip;
         }
 
         // Everything here listens to the Hunt or to a part of this TV, so it all goes away together with the scene.
@@ -63,6 +66,7 @@ namespace CouchDuck.Game.Tv
                 speaker.PlayOneShot(buy);
                 screen.Show(pages.Weapon(bought.WeaponType), LockAfterUpgrade);
             });
+            hunt.Events.Subscribe<SpecialUnlocked>(_ => speaker.PlayOneShot(unlock));
             screen.Pressed += works => speaker.PlayOneShot(works ? select : denied);
             screen.Show(pages.Levels());
         }

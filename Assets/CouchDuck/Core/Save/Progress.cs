@@ -10,6 +10,7 @@ namespace CouchDuck.Core.Save
     {
         readonly HashSet<string> passedLevels;
         readonly HashSet<string> ownedItems;
+        readonly HashSet<string> specials;
         readonly Dictionary<(string weapon, string track), int> upgrades = new Dictionary<(string, string), int>();
 
         /// <summary>Points in the bank, ready to spend.</summary>
@@ -22,6 +23,7 @@ namespace CouchDuck.Core.Save
             Points = save.points;
             passedLevels = new HashSet<string>(save.passedLevels ?? Array.Empty<string>());
             ownedItems = new HashSet<string>(save.ownedItems ?? Array.Empty<string>());
+            specials = new HashSet<string>(save.specials ?? Array.Empty<string>());
             foreach (var saved in save.upgrades ?? Array.Empty<SavedUpgrade>())
                 upgrades[(saved.weapon ?? "", saved.track ?? "")] = Math.Max(0, saved.steps);
         }
@@ -52,11 +54,17 @@ namespace CouchDuck.Core.Save
             Points -= price;
         }
 
+        internal bool HasSpecial(string weapon) => specials.Contains(weapon);
+
+        /// <summary>False if it was already unlocked.</summary>
+        internal bool UnlockSpecial(string weapon) => specials.Add(weapon);
+
         public SaveData ToSave() => new SaveData
         {
             points = Points, passedLevels = Sorted(passedLevels), ownedItems = Sorted(ownedItems), couch = Couch.ToSave(),
             upgrades = upgrades.OrderBy(u => u.Key.weapon, StringComparer.Ordinal).ThenBy(u => u.Key.track, StringComparer.Ordinal)
                 .Select(u => new SavedUpgrade { weapon = u.Key.weapon, track = u.Key.track, steps = u.Value }).ToArray(),
+            specials = Sorted(specials),
         };
 
         static string[] Sorted(IEnumerable<string> ids) => ids.OrderBy(id => id, StringComparer.Ordinal).ToArray();

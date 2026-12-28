@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Game.Boot;
 using UnityEngine;
@@ -19,6 +20,9 @@ namespace CouchDuck.Game.Ducks
         EventBus events;
 
         public DuckView[] Templates => templates;
+        public IReadOnlyList<DuckView> Flying => flying;
+        /// <summary>In the air or on the way down.</summary>
+        public IEnumerable<DuckView> OnFire => flying.Concat(dropped).Where(view => view.Burning);
 
         /// <summary>A duck was blown up here.</summary>
         public event Action<Vector3> Popped;
@@ -40,6 +44,8 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<DuckKilled>(OnKilled);
             events.Subscribe<DuckEscaped>(OnEscaped);
             events.Subscribe<DucksFled>(OnFled);
+            events.Subscribe<DuckIgnited>(OnIgnited);
+            events.Subscribe<DuckFrozen>(OnFrozen);
             events.Subscribe<LevelEnded>(OnLevelEnded);
         }
 
@@ -50,6 +56,8 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DuckKilled>(OnKilled);
             events.Unsubscribe<DuckEscaped>(OnEscaped);
             events.Unsubscribe<DucksFled>(OnFled);
+            events.Unsubscribe<DuckIgnited>(OnIgnited);
+            events.Unsubscribe<DuckFrozen>(OnFrozen);
             events.Unsubscribe<LevelEnded>(OnLevelEnded);
         }
 
@@ -62,11 +70,32 @@ namespace CouchDuck.Game.Ducks
             for (var i = dropped.Count - 1; i >= 0; i--)
             {
                 var view = dropped[i];
-                if (view.Fall(Time.deltaTime)) Landed?.Invoke(view.transform.position);
+                if (view.Fall(Time.deltaTime))
+                {
+                    // It is a marsh. Everything is wet.
+                    view.Burning = false;
+                    Landed?.Invoke(view.transform.position);
+                }
+
                 if (!view.Gone) continue;
                 dropped.RemoveAt(i);
                 Rest(view);
             }
+        }
+
+        /// <summary>Also finds one that was just shot, right where it was hit. Null if it is long gone.</summary>
+        public DuckView Find(int duck) => flying.Concat(dropped).Concat(resting).FirstOrDefault(view => view.Duck == duck);
+
+        void OnIgnited(DuckIgnited ignited)
+        {
+            var view = Find(ignited.Duck);
+            if (view != null) view.Burning = true;
+        }
+
+        void OnFrozen(DuckFrozen frozen)
+        {
+            var view = Find(frozen.Duck);
+            if (view != null) view.Freeze(frozen.Seconds, frozen.SlowTo);
         }
 
         void OnSpawned(DuckSpawned spawned)

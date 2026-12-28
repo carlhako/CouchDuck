@@ -193,6 +193,43 @@ def duck_thud(rng):
     return track
 
 
+def special_bounce(rng):
+    """The whine of a bullet that glances off something."""
+    track = silence(0.55)
+    add(track, clack(rng, 2900), gain=0.8)
+    add(track, tone(0.55, 0.13, 3100, 1300, 0.22), at=0.01, gain=0.6)
+    add(track, tone(0.4, 0.09, 4350, 1900, 0.2), at=0.01, gain=0.25)
+    return track
+
+
+def special_blast(rng):
+    track = silence(1.2)
+    add(track, noise(rng, 0.05, 0.01), gain=0.8)
+    add(track, tone(0.7, 0.16, 95, 30, 0.08), gain=2.2)
+    add(track, noise(rng, 1.2, 0.24, low=750), gain=2.4)
+    add(track, noise(rng, 0.5, 0.1, low=3000, high=500), at=0.03, gain=0.7)
+    return [math.tanh(1.3 * v) for v in track]
+
+
+def special_fire(rng):
+    """A whoosh that swells and crackles."""
+    track = silence(0.75)
+    whoosh = noise(rng, 0.75, 0.28, low=1100, high=180)
+    add(track, [v * min(1, i / 7000) for i, v in enumerate(whoosh)], gain=2.0)
+    for _ in range(9):
+        add(track, noise(rng, 0.012, 0.002, high=1800), at=rng.uniform(0.08, 0.6), gain=rng.uniform(0.3, 0.8))
+    return track
+
+
+def special_freeze(rng):
+    """Small high bells going up, over the creak of ice."""
+    track = silence(1.0)
+    add(track, noise(rng, 0.3, 0.05, low=6000, high=2200), gain=0.7)
+    for i, hertz in enumerate((1760, 2217, 2637, 3520, 4435)):
+        add(track, tone(0.6, 0.13, hertz), at=0.05 * i, gain=0.4 - 0.04 * i)
+    return track
+
+
 def combo_bell(rng):
     """Rung by a combo. The game plays it higher with every step."""
     track = silence(0.5)
@@ -235,6 +272,13 @@ def tv_buy(rng):
     return track
 
 
+def tv_unlock(rng):
+    """After the cash register: you finished a gun."""
+    track = silence(1.7)
+    add(track, tune([(392, 0.1), (523, 0.1), (659, 0.1), (784, 0.2), (659, 0.1), (1047, 0.6)]), at=0.45)
+    return track
+
+
 # Loudest point of each sound, from 0 to 1. This is where to balance them against each other.
 SOUNDS = {
     pistol_fire: 0.9, pistol_dry: 0.35, pistol_reload: 0.5, pistol_empty: 0.45,
@@ -244,7 +288,8 @@ SOUNDS = {
     sniper_fire: 1.0, sniper_dry: 0.4, sniper_reload: 0.5, sniper_empty: 0.5,
     mallard_quack: 0.6, duck_pop: 0.85, duck_drop: 0.75, duck_thud: 0.8,
     wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35, level_pass: 0.4,
-    combo_bell: 0.3, tv_select: 0.3, tv_denied: 0.3, tv_buy: 0.45,
+    combo_bell: 0.3, tv_select: 0.3, tv_denied: 0.3, tv_buy: 0.45, tv_unlock: 0.4,
+    special_bounce: 0.55, special_blast: 0.95, special_fire: 0.7, special_freeze: 0.5,
 }
 
 

@@ -17,7 +17,8 @@ live in `controls.json`.
 1. **Numbers.** Add an entry to `Assets/CouchDuck/Content/weapons.json`. Every field is explained in
    `Core/Weapons/WeaponDef.cs`. Write all of them down, a missing one silently becomes 0.
 2. **Shop.** Add an entry to `Assets/CouchDuck/Content/shop.json` with the price and the slot it goes to when bought.
-   Then its four tracks in `upgrades.json`, one line each. A finished track costs about half the gun. A test fails if one is missing.
+   Then its four tracks in `upgrades.json`, one line each. A finished track costs about half the gun. And its
+   special in `specials.json`, one of the kinds in `SpecialDef`. A test fails if one is missing.
 3. **Sounds.** In `art/sounds.py` add `<id>_fire`, `<id>_dry`, `<id>_reload` and `<id>_empty`, plus `<id>_pump_back` and
    `<id>_pump_forward` for a pump gun. List them in `SOUNDS` with their loudness. The building blocks are in
    `art/synth.py`. Run `python art/sounds.py`. Existing files must not change.
@@ -44,6 +45,7 @@ A scope needs `zoom`, and `ScopeBuilder.Add` in its `Build<Name>`. Otherwise:
 |---|---|
 | Rules: when it may fire, what a shot uses up, what a hit does | `Core/Weapons/`, with tests first. Add a field to `WeaponDef`, check it in `ContentRules`, announce it with an event |
 | Where bullets go: spread, passing through ducks | `ShotSpread` and `ShotCaster` in `Game/Weapons/`, called from `Gun.Fire` |
+| A new kind of special | `SpecialDef.Kinds` and `Wave.Reach` in Core, the looks in `SpecialEffects` and `SpecialsBuilder` |
 | Something you do with your hands | A plain class like `PumpGesture` with tests, a component like `PumpAction` that only that gun gets, and a way to act it out in `MouseRig` |
 
 Never write `if (type == "rifle")`. Give it a field in `weapons.json` that any gun could use.

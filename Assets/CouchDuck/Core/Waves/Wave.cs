@@ -19,6 +19,7 @@ namespace CouchDuck.Core.Waves
         readonly Func<int> nextDuckId;
         readonly Random random;
         readonly Dictionary<int, Duck> flying = new Dictionary<int, Duck>();
+        readonly Fires fires = new Fires();
         double elapsed;
         int spawned;
         int killed;
@@ -37,8 +38,12 @@ namespace CouchDuck.Core.Waves
         }
 
         /// <summary>The first group goes up on the first tick.</summary>
-        public void Tick(double seconds)
+        public void Tick(double seconds, double now)
         {
+            fires.Tick(now, (player, weapon, duck) =>
+            {
+                if (Hit(player, weapon, duck, now) && !flying.ContainsKey(duck)) GoOff(player, weapon, duck);
+            });
             elapsed += seconds;
             while (!fled && spawned < def.count && spawned / def.groupSize * (double)def.secondsBetweenGroups <= elapsed)
             {
@@ -56,7 +61,38 @@ namespace CouchDuck.Core.Waves
             events.Publish(new DucksFled());
         }
 
-        public bool Hit(PlayerId player, Weapon weapon, int duckId, double now)
+        /// <summary>A bullet or pellet. Sets off the special, if the gun has one.</summary>
+        public bool Shoot(PlayerId player, Weapon weapon, int duckId, double now)
+        {
+            if (!Hit(player, weapon, duckId, now)) return false;
+            if (weapon.Special == null) return true;
+            if (weapon.Special.Lasts) Reach(player, weapon, duckId, now);
+            GoOff(player, weapon, duckId);
+            return true;
+        }
+
+        /// <summary>The special of this gun got to a duck.</summary>
+        public bool Reach(PlayerId player, Weapon weapon, int duckId, double now)
+        {
+            if (weapon.Special == null || !flying.TryGetValue(duckId, out var duck)) return false;
+            switch (weapon.Special.kind)
+            {
+                case SpecialDef.Fire:
+                    if (!fires.Light(player, weapon, duckId, now)) return false;
+                    events.Publish(new DuckIgnited(player, weapon.Id, duckId, duck.Type));
+                    return true;
+                case SpecialDef.Freeze:
+                    events.Publish(new DuckFrozen(player, weapon.Id, duckId, duck.Type, weapon.Special.seconds, weapon.Special.slowTo));
+                    return true;
+                default:
+                    return Hit(player, weapon, duckId, now);
+            }
+        }
+
+        void GoOff(PlayerId player, Weapon weapon, int duck) =>
+            events.Publish(new SpecialWentOff(player, weapon.Id, weapon.Type, duck));
+
+        bool Hit(PlayerId player, Weapon weapon, int duckId, double now)
         {
             if (!flying.TryGetValue(duckId, out var duck)) return false;
             duck.Hurt(weapon.Damage);
@@ -64,6 +100,7 @@ namespace CouchDuck.Core.Waves
             if (duck.Dead)
             {
                 flying.Remove(duckId);
+                fires.PutOut(duckId);
                 killed++;
             }
 
@@ -78,6 +115,7 @@ namespace CouchDuck.Core.Waves
         {
             if (!flying.TryGetValue(duckId, out var duck)) return false;
             flying.Remove(duckId);
+            fires.PutOut(duckId);
             events.Publish(new DuckEscaped(duckId, duck.Type));
             return true;
         }

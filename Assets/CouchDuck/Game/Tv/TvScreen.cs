@@ -60,6 +60,7 @@ namespace CouchDuck.Game.Tv
             var choices = Add(middle, "choices");
             choices.EnableInClassList("pairs", page.InPairs);
             AddButtons(choices, "choice", page.Choices);
+            if (page.Footer != "") Text(middle, "footer", page.Footer);
             AddButtons(Add(screen, "links"), "link", page.Links);
             // Last, so they are drawn on top of the page.
             foreach (var dot in dots) root.Add(dot);

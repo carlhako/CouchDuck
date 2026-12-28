@@ -32,12 +32,15 @@ namespace CouchDuck.Core
             Progress = new Progress(save);
             Upgrades = new Upgrades(content, Progress);
             FillCouch(save.couch ?? Array.Empty<string>());
+            // For a gun that was finished before it had a special.
+            foreach (var weapon in content.Weapons) UnlockSpecial(weapon.id);
         }
 
         /// <summary>Makes the gun of a shop item usable. Its Id is what every other command and event uses.</summary>
         public Weapon AddWeapon(string item)
         {
-            var weapon = new Weapon(weapons.Count, item, Upgrades.Stats(content.Item(item).weapon));
+            var type = content.Item(item).weapon;
+            var weapon = new Weapon(weapons.Count, item, Upgrades.Stats(type), Upgrades.Special(type));
             weapons.Add(weapon);
             return weapon;
         }
@@ -65,8 +68,10 @@ namespace CouchDuck.Core
             if (InLevel || !content.Shop.Any(i => i.weapon == weaponType && Owns(i.id))) return false;
             if (Upgrades.Finished(upgrade) || !Upgrades.Helps(upgrade) || Progress.Points < Upgrades.Price(upgrade)) return false;
             Progress.Upgrade(weaponType, track, Upgrades.Steps(upgrade) + 1, Upgrades.Price(upgrade));
-            foreach (var weapon in weapons.Where(w => w.Type == weaponType)) weapon.Upgrade(Upgrades.Stats(weaponType));
+            var unlocked = UnlockSpecial(weaponType);
+            foreach (var weapon in weapons.Where(w => w.Type == weaponType)) weapon.Upgrade(Upgrades.Stats(weaponType), Upgrades.Special(weaponType));
             Events.Publish(new UpgradeBought(weaponType, track));
+            if (unlocked) Events.Publish(new SpecialUnlocked(weaponType));
             Events.Publish(new PointsChanged(Progress.Points));
             return true;
         }
@@ -150,7 +155,15 @@ namespace CouchDuck.Core
         /// <summary>One bullet or pellet reached a duck. False if that duck is already dead or gone.</summary>
         public bool HitDuck(PlayerId player, int weaponId, int duckId)
         {
-            if (wave == null || !wave.Hit(player, weapons[weaponId], duckId, now)) return false;
+            if (wave == null || !wave.Shoot(player, weapons[weaponId], duckId, now)) return false;
+            EndWaveIfOver();
+            return true;
+        }
+
+        /// <summary>The answer to SpecialWentOff: this duck was close enough. False if it is dead or gone, or already burns.</summary>
+        public bool SpecialReached(PlayerId player, int weaponId, int duckId)
+        {
+            if (wave == null || !wave.Reach(player, weapons[weaponId], duckId, now)) return false;
             EndWaveIfOver();
             return true;
         }
@@ -172,6 +185,10 @@ namespace CouchDuck.Core
                 if (Owns(item.id) && !Progress.Couch.Has(item.id)) Progress.Couch.PutInEmpty(item);
         }
 
+        /// <summary>True if that was new.</summary>
+        bool UnlockSpecial(string weapon) =>
+            content.Special(weapon) != null && Upgrades.NothingLeft(weapon) && Progress.UnlockSpecial(weapon);
+
         void StartNextWave()
         {
             var def = level.NextWave(out var seed);
@@ -186,7 +203,7 @@ namespace CouchDuck.Core
             // Guns that stayed at home do not count.
             if (weapons.TrueForAll(weapon => weapon.Spent || !Progress.Couch.Has(weapon.Item))) wave.Flee();
             // A listener may already have cleared the sky.
-            wave?.Tick(seconds);
+            wave?.Tick(seconds, now);
             EndWaveIfOver();
         }
 

@@ -13,6 +13,9 @@ namespace CouchDuck.Game.Ducks
         const float LeaveSeconds = 3f;
         const float ShrinkSeconds = 0.4f;
 
+        static readonly int BaseColour = Shader.PropertyToID("_BaseColor");
+        static readonly Color Ice = new Color(0.55f, 0.85f, 1f);
+
         [SerializeField] string type;
         [SerializeField] DuckTarget target;
         [SerializeField] Transform leftWing;
@@ -29,10 +32,15 @@ namespace CouchDuck.Game.Ducks
         float fallen;
         float goneAt;
         float size;
+        float frozenFor;
+        float slowTo;
 
         public string Type => type;
         public AudioClip Quack => quack;
         public int Duck => target.Duck;
+        /// <summary>Only for show, Core decides what the fire does.</summary>
+        public bool Burning { get; set; }
+        float Pace => frozenFor > 0f ? slowTo : 1f;
         /// <summary>A dropped duck that was told to leave and has shrunk away.</summary>
         public bool Gone => fallen >= goneAt;
 
@@ -55,6 +63,8 @@ namespace CouchDuck.Game.Ducks
             flown = 0f;
             flap = Random.value;
             nextQuack = Random.Range(0.3f, 1.5f);
+            Burning = false;
+            Thaw();
             Pose();
             gameObject.SetActive(true);
         }
@@ -66,11 +76,32 @@ namespace CouchDuck.Game.Ducks
             nextQuack = Random.Range(0f, 0.4f);
         }
 
+        /// <summary>Turns to ice and hardly moves for a while.</summary>
+        public void Freeze(float seconds, float shareOfSpeed)
+        {
+            (frozenFor, slowTo) = (seconds, shareOfSpeed);
+            var colour = new MaterialPropertyBlock();
+            colour.SetColor(BaseColour, Ice);
+            Tint(colour);
+        }
+
+        void Thaw()
+        {
+            frozenFor = 0f;
+            Tint(null);
+        }
+
+        void Tint(MaterialPropertyBlock colour)
+        {
+            foreach (var part in GetComponentsInChildren<Renderer>(true)) part.SetPropertyBlock(colour);
+        }
+
         /// <returns>True once it has reached the end of its flight.</returns>
         public bool Fly(float seconds)
         {
-            flown += speed * seconds;
-            flap += FlapsPerSecond * seconds;
+            flown += speed * Pace * seconds;
+            flap += FlapsPerSecond * Pace * seconds;
+            if (frozenFor > 0f && (frozenFor -= seconds) <= 0f) Thaw();
             Pose();
 
             nextQuack -= seconds;
@@ -89,7 +120,7 @@ namespace CouchDuck.Game.Ducks
         {
             target.Solid = false;
             var spin = new Vector3(Random.Range(300f, 540f), Random.Range(-90f, 90f), Random.Range(-150f, 150f));
-            tumble = new Tumble(transform.position, transform.rotation, transform.forward * speed, spin);
+            tumble = new Tumble(transform.position, transform.rotation, transform.forward * (speed * Pace), spin);
             fallen = 0f;
             goneAt = float.PositiveInfinity;
             size = transform.localScale.x;

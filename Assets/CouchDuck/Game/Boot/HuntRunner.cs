@@ -19,6 +19,7 @@ namespace CouchDuck.Game.Boot
         [SerializeField] TextAsset shop;
         [SerializeField] TextAsset controls;
         [SerializeField] TextAsset upgrades;
+        [SerializeField] TextAsset specials;
 
         SaveFile file;
 
@@ -26,7 +27,7 @@ namespace CouchDuck.Game.Boot
         public Hunt Hunt { get; private set; }
 
         public void Configure(TextAsset weaponsJson, TextAsset ducksJson, TextAsset levelsJson, TextAsset scoringJson,
-            TextAsset shopJson, TextAsset controlsJson, TextAsset upgradesJson)
+            TextAsset shopJson, TextAsset controlsJson, TextAsset upgradesJson, TextAsset specialsJson)
         {
             weapons = weaponsJson;
             ducks = ducksJson;
@@ -35,11 +36,13 @@ namespace CouchDuck.Game.Boot
             shop = shopJson;
             controls = controlsJson;
             upgrades = upgradesJson;
+            specials = specialsJson;
         }
 
         /// <summary>Also used by the scene builder, to know which guns to make.</summary>
         public GameContent ReadContent() =>
-            ContentReader.Read(weapons.text, ducks.text, levels.text, scoring.text, shop.text, controls.text, upgrades.text);
+            ContentReader.Read(weapons.text, ducks.text, levels.text, scoring.text, shop.text, controls.text,
+                upgrades.text, specials.text);
 
         void Awake()
         {

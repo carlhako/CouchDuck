@@ -102,7 +102,19 @@ An upgrade counts for every gun of that kind, so both pistols get better (propos
 - **Damage** is only for sale while a duck in some level survives one bullet. Until then the TV says "No tough ducks yet",
   because nobody should pay for nothing. It opens by itself when such a duck is added to a level.
 
-A finished weapon unlocks one special (proposed): pistol ricochet, shotgun explosive pellets, rifle fire rounds, sniper freeze shot.
+### Specials
+A finished weapon unlocks one special for free, and it always works from then on. Finished means that everything for sale is bought, so
+damage does not count while it is closed. A special is never taken away, also not when damage opens later. All numbers are proposed:
+
+| Weapon | Special | What happens to ducks near the one you hit |
+|---|---|---|
+| Pistol | Ricochet | The bullet bounces on to the nearest duck within 8 m |
+| Shotgun | Explosive pellets | Every duck within 6 m is hit too |
+| Rifle | Fire rounds | Every duck within 8 m catches fire and is hit after 0.7 seconds. If that kills it, the fire jumps on from there |
+| Sniper rifle | Freeze shot | Every duck within 15 m flies at 15% of its speed for 4 seconds |
+
+- A special needs a hit, a miss does nothing. Its kills count for the pass mark and the combo.
+- **Reach:** ducks fly far apart. In the test levels a hit has another duck within 4 m less than half the time, and within 8 m 30 to 80% of the time.
 
 ## Comfort and controls
 - Seated only. No movement or turning by stick.

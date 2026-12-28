@@ -21,6 +21,7 @@ namespace CouchDuck.Editor
                 .Select(i => Speaker(BuildParts.Child($"Effect speaker {i}", root).gameObject)).ToArray();
             root.gameObject.AddComponent<DuckEffects>().Configure(flock, BuildFeathers(root), speakers,
                 BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"));
+            SpecialsBuilder.Add(runner, flock);
         }
 
         static DuckView BuildMallard(Transform parent)
@@ -66,7 +67,7 @@ namespace CouchDuck.Editor
         }
 
         // Loud enough to place by ear from the couch, fading with distance.
-        static AudioSource Speaker(GameObject owner)
+        public static AudioSource Speaker(GameObject owner)
         {
             var source = owner.AddComponent<AudioSource>();
             source.playOnAwake = false;

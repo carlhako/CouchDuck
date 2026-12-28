@@ -49,7 +49,8 @@ namespace CouchDuck.Editor
         {
             TextAsset Json(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/CouchDuck/Content/{file}.json");
             var runner = owner.AddComponent<HuntRunner>();
-            runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"), Json("upgrades"));
+            runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"),
+                Json("upgrades"), Json("specials"));
 
             var speaker = owner.AddComponent<AudioSource>();
             speaker.playOnAwake = false;

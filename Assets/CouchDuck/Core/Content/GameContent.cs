@@ -18,9 +18,10 @@ namespace CouchDuck.Core.Content
         public IReadOnlyList<ItemDef> Shop { get; }
         public ControlsDef Controls { get; }
         public IReadOnlyList<UpgradeDef> Upgrades { get; }
+        public IReadOnlyList<SpecialDef> Specials { get; }
 
         public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels, ScoringDef scoring, ItemDef[] shop,
-            ControlsDef controls, UpgradeDef[] upgrades)
+            ControlsDef controls, UpgradeDef[] upgrades, SpecialDef[] specials)
         {
             Weapons = weapons ?? Array.Empty<WeaponDef>();
             Ducks = ducks ?? Array.Empty<DuckDef>();
@@ -29,6 +30,7 @@ namespace CouchDuck.Core.Content
             Shop = shop ?? Array.Empty<ItemDef>();
             Controls = controls ?? new ControlsDef();
             Upgrades = upgrades ?? Array.Empty<UpgradeDef>();
+            Specials = specials ?? Array.Empty<SpecialDef>();
         }
 
         public WeaponDef Weapon(string id) => Find(Weapons, w => w.id, id, "weapon");
@@ -36,6 +38,8 @@ namespace CouchDuck.Core.Content
         public LevelDef Level(string id) => Find(Levels, l => l.id, id, "level");
         public ItemDef Item(string id) => Find(Shop, i => i.id, id, "shop item");
         public UpgradeDef Upgrade(string weapon, string track) => Find(Upgrades, u => $"{u.weapon} {u.track}", $"{weapon} {track}", "upgrade");
+        /// <summary>The special of this weapon, or null if there is none.</summary>
+        public SpecialDef Special(string weapon) => Specials.FirstOrDefault(s => s.weapon == weapon);
 
         static T Find<T>(IEnumerable<T> all, Func<T, string> idOf, string id, string kind) where T : class =>
             all.FirstOrDefault(item => idOf(item) == id) ?? throw new KeyNotFoundException($"There is no {kind} called '{id}'");

@@ -27,7 +27,7 @@ docs/                     design, architecture, roadmap
 tools/                    check, rebuild, shot, play, balance scripts
 art/                      Blender Python scripts, one per model, and sounds.py for the sounds (synth.py has its building blocks)
 Assets/CouchDuck/
-  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json
+  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json
   Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Economy/ Save/ Content/
   Game/                   Ducks/ Weapons/ Tv/ Couch/ World/ Effects/ Audio/ Save/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
@@ -47,7 +47,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought CouchChanged`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -73,6 +73,11 @@ The foregrip point sits on the gun itself, not on the kicking model.
 `upgrades.json` says per weapon and track what each step costs and which numbers in `weapons.json` it changes. `Hunt.Upgrade` buys a step,
 and `Upgrades` (Core) adds everything up. Always read a gun's numbers from `Weapon.Stats`, never from `Content.Weapon`, or its upgrades are missing.
 `UpgradeRules` tries every mix of finished tracks, so no upgrade can make an impossible gun.
+
+## Specials
+Core knows the rules but not where ducks are. So a hit with an unlocked special publishes `SpecialWentOff`, `DuckSpecials` (Game) finds the ducks
+in reach and answers with `Hunt.SpecialReached` for each, and Core decides what that does to them. `Fires` (Core) keeps time for burning ducks.
+`SpecialEffects` only shows it. The four kinds are in `SpecialDef`, and any gun can have any kind through `specials.json`.
 
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.

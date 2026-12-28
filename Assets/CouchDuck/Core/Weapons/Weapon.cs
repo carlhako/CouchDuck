@@ -18,6 +18,8 @@ namespace CouchDuck.Core.Weapons
         public string Item { get; }
         /// <summary>Its numbers, with everything you bought for it.</summary>
         public WeaponDef Stats { get; private set; }
+        /// <summary>What it does on top of shooting, or null if it is not unlocked.</summary>
+        public SpecialDef Special { get; private set; }
         public string Type => Stats.id;
         public int Damage => Stats.damage;
         public int Magazine => Stats.magazine;
@@ -30,12 +32,11 @@ namespace CouchDuck.Core.Weapons
         /// <summary>Not a single round left for this wave.</summary>
         public bool Spent => Loaded == 0 && Reserve == 0;
 
-        internal Weapon(int id, string item, WeaponDef stats)
+        internal Weapon(int id, string item, WeaponDef stats, SpecialDef special)
         {
             Id = id;
             Item = item;
-            Stats = stats;
-            Refill();
+            Upgrade(stats, special);
         }
 
         /// <param name="held">The trigger was already down. Only an automatic gun cares, and it clicks just once when it runs dry.</param>
@@ -75,9 +76,10 @@ namespace CouchDuck.Core.Weapons
         }
 
         /// <summary>Better numbers from now on, and a full magazine to try them with.</summary>
-        internal void Upgrade(WeaponDef stats)
+        internal void Upgrade(WeaponDef stats, SpecialDef special)
         {
             Stats = stats;
+            Special = special;
             Refill();
         }
 

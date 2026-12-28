@@ -90,6 +90,45 @@ namespace CouchDuck.Core
             (Player, Weapon, Duck, DuckType, Points, Combo, Burst) = (player, weapon, duck, duckType, points, combo, burst);
     }
 
+    /// <summary>
+    /// The special of a gun, set off by the duck it hit or by one that burned to death. Follows that duck's DuckHit or DuckKilled.
+    /// Core does not know where ducks are, so whoever does answers with Hunt.SpecialReached for each duck close enough.
+    /// </summary>
+    public readonly struct SpecialWentOff
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        public readonly int Duck;
+        public SpecialWentOff(PlayerId player, int weapon, string weaponType, int duck) =>
+            (Player, Weapon, WeaponType, Duck) = (player, weapon, weaponType, duck);
+    }
+
+    /// <summary>On fire until it is dead or gone.</summary>
+    public readonly struct DuckIgnited
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly int Duck;
+        public readonly string DuckType;
+        public DuckIgnited(PlayerId player, int weapon, int duck, string duckType) =>
+            (Player, Weapon, Duck, DuckType) = (player, weapon, duck, duckType);
+    }
+
+    /// <summary>Flies slower for a while. A second one starts the time again.</summary>
+    public readonly struct DuckFrozen
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly int Duck;
+        public readonly string DuckType;
+        public readonly float Seconds;
+        /// <summary>The share of its speed that is left.</summary>
+        public readonly float SlowTo;
+        public DuckFrozen(PlayerId player, int weapon, int duck, string duckType, float seconds, float slowTo) =>
+            (Player, Weapon, Duck, DuckType, Seconds, SlowTo) = (player, weapon, duck, duckType, seconds, slowTo);
+    }
+
     public readonly struct DuckEscaped
     {
         public readonly int Duck;
@@ -131,6 +170,13 @@ namespace CouchDuck.Core
         /// <summary>One of UpgradeDef.Tracks.</summary>
         public readonly string Track;
         public UpgradeBought(string weaponType, string track) => (WeaponType, Track) = (weaponType, track);
+    }
+
+    /// <summary>Every gun of this kind can do its special from now on. Follows the UpgradeBought that finished it.</summary>
+    public readonly struct SpecialUnlocked
+    {
+        public readonly string WeaponType;
+        public SpecialUnlocked(string weaponType) => WeaponType = weaponType;
     }
 
     /// <summary>Guns moved to other slots, on to the couch or off it. Hunt.Progress.Couch says what is where now.</summary>

@@ -17,6 +17,8 @@ namespace CouchDuck.Game.Tv
         /// <summary>Choices are flat and go two in a row, with the note beside the label.</summary>
         public bool InPairs;
         public readonly List<TvChoice> Choices = new List<TvChoice>();
+        /// <summary>One small line under the choices.</summary>
+        public string Footer = "";
         /// <summary>The row at the bottom, for going to other pages.</summary>
         public readonly List<TvChoice> Links = new List<TvChoice>();
     }

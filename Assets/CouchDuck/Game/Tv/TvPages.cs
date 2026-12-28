@@ -102,7 +102,7 @@ namespace CouchDuck.Game.Tv
             {
                 var upgrades = hunt.Upgrades.For(kind.Key).ToList();
                 if (upgrades.Count == 0) continue;
-                page.Choices.Add(new TvChoice(KindName(kind.Key), $"{upgrades.Sum(hunt.Upgrades.Steps)} of {upgrades.Sum(u => u.prices.Length)}",
+                page.Choices.Add(new TvChoice(KindName(kind.Key), hunt.Upgrades.Special(kind.Key)?.name ?? $"{upgrades.Sum(hunt.Upgrades.Steps)} of {upgrades.Sum(u => u.prices.Length)}",
                     () => OpenWeapon(kind.Key)));
             }
 
@@ -114,7 +114,7 @@ namespace CouchDuck.Game.Tv
         /// <summary>What can be improved about one kind of gun.</summary>
         public TvPage Weapon(string weapon)
         {
-            var page = new TvPage { Title = $"{KindName(weapon)} upgrades", Corner = Bank() };
+            var page = new TvPage { Title = $"{KindName(weapon)} upgrades", Corner = Bank(), Footer = SpecialLine(weapon) };
             foreach (var upgrade in hunt.Upgrades.For(weapon))
             {
                 var finished = hunt.Upgrades.Finished(upgrade);
@@ -128,6 +128,13 @@ namespace CouchDuck.Game.Tv
             page.Links.Add(new TvChoice("Back", "", OpenUpgrades));
             page.Links.Add(new TvChoice("Levels", "", OpenLevels));
             return page;
+        }
+
+        string SpecialLine(string weapon)
+        {
+            var special = content.Special(weapon);
+            if (special == null) return "";
+            return hunt.Upgrades.Special(weapon) != null ? $"{special.name}: {special.effect}" : $"Buy everything to unlock: {special.name}";
         }
 
         string Gain(UpgradeDef upgrade, bool nothingToBuy)

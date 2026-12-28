@@ -38,6 +38,12 @@ namespace CouchDuck.Core.Economy
         public bool Helps(UpgradeDef upgrade) =>
             upgrade.eachStep.Any(change => change.stat != "damage") || Stats(upgrade.weapon).damage < toughestDuck;
 
+        /// <summary>Everything that helps is bought. That is what unlocks the special.</summary>
+        public bool NothingLeft(string weapon) => For(weapon).Any() && For(weapon).All(u => Finished(u) || !Helps(u));
+
+        /// <summary>The special of this gun if you unlocked it, else null.</summary>
+        public SpecialDef Special(string weapon) => progress.HasSpecial(weapon) ? content.Special(weapon) : null;
+
         /// <summary>The numbers of this gun with everything you bought for it.</summary>
         public WeaponDef Stats(string weapon) => Stats(weapon, null);
 

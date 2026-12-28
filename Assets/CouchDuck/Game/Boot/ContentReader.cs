@@ -16,15 +16,17 @@ namespace CouchDuck.Game.Boot
         [Serializable] sealed class LevelFile { public LevelDef[] levels; }
         [Serializable] sealed class ShopFile { public ItemDef[] shop; }
         [Serializable] sealed class UpgradeFile { public UpgradeDef[] upgrades; }
+        [Serializable] sealed class SpecialFile { public SpecialDef[] specials; }
 
         public static GameContent Read(string weaponsJson, string ducksJson, string levelsJson, string scoringJson,
-            string shopJson, string controlsJson, string upgradesJson) => new GameContent(
+            string shopJson, string controlsJson, string upgradesJson, string specialsJson) => new GameContent(
             JsonUtility.FromJson<WeaponFile>(weaponsJson).weapons,
             JsonUtility.FromJson<DuckFile>(ducksJson).ducks,
             JsonUtility.FromJson<LevelFile>(levelsJson).levels,
             JsonUtility.FromJson<ScoringDef>(scoringJson),
             JsonUtility.FromJson<ShopFile>(shopJson).shop,
             JsonUtility.FromJson<ControlsDef>(controlsJson),
-            JsonUtility.FromJson<UpgradeFile>(upgradesJson).upgrades);
+            JsonUtility.FromJson<UpgradeFile>(upgradesJson).upgrades,
+            JsonUtility.FromJson<SpecialFile>(specialsJson).specials);
     }
 }

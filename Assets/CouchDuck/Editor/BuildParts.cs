@@ -39,6 +39,9 @@ namespace CouchDuck.Editor
             return material;
         }
 
+        /// <summary>Like Glow, but every particle brings its own colour.</summary>
+        public static Material Sparkle(string name) => Load(name, "Universal Render Pipeline/Particles/Unlit");
+
         /// <summary>Loads a sound made by art/sounds.py.</summary>
         public static AudioClip Sound(string name) =>
             AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/CouchDuck/Audio/{name}.wav");

@@ -47,6 +47,7 @@ namespace CouchDuck.Core.Content
 
             CheckShop(content, Need);
             UpgradeRules.Check(content, Need);
+            foreach (var special in content.Specials) CheckSpecial(content, special, Need);
             CheckControls(content.Controls, Need);
             return problems;
         }
@@ -91,6 +92,20 @@ namespace CouchDuck.Core.Content
                 need(content.Weapons.Any(w => w.id == item.weapon), $"shop {item.id}: there is no weapon called '{item.weapon}'");
                 need(ItemDef.Slots.Contains(item.slot), $"shop {item.id}: there is no slot called '{item.slot}'");
             }
+        }
+
+        static void CheckSpecial(GameContent content, SpecialDef s, Check need)
+        {
+            var name = $"special {s.weapon}";
+            need(content.Weapons.Any(w => w.id == s.weapon), $"{name}: there is no weapon called '{s.weapon}'");
+            need(content.Upgrades.Any(u => u.weapon == s.weapon), $"{name}: the gun has no upgrades to finish");
+            need(content.Specials.Count(other => other.weapon == s.weapon) == 1, $"{name}: a gun can have only one");
+            need(!string.IsNullOrWhiteSpace(s.name) && !string.IsNullOrWhiteSpace(s.effect), $"{name}: needs a name and an effect");
+            need(SpecialDef.Kinds.Contains(s.kind), $"{name}: kind must be " + string.Join(" or ", SpecialDef.Kinds));
+            need(s.reach > 0, $"{name}: reach must be above 0");
+            need(s.ducks >= 0, $"{name}: ducks must not be negative");
+            need(!s.Lasts || s.seconds > 0, $"{name}: seconds must be above 0");
+            need(s.kind != SpecialDef.Freeze || (s.slowTo > 0 && s.slowTo < 1), $"{name}: slowTo must be between 0 and 1, or the duck never leaves");
         }
 
         static bool IsShare(float value) => value >= 0 && value <= 1;
