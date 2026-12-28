@@ -11,7 +11,9 @@ namespace CouchDuck.Editor
     static class GunBuilder
     {
         // More than a whole wave of shots. After that the oldest one on the ground is used again.
-        const int ShellsPerGun = 30;
+        const int PistolShells = 30;
+        // The biggest magazine you can buy, or a long burst would take shells away while you look at them.
+        const int RifleShells = 60;
 
         /// <summary>One gun per shop item. Starts switched off, the Armoury puts out the ones you own.</summary>
         public static Gun Build(HuntRunner runner, ItemDef item, Transform slot)
@@ -34,8 +36,7 @@ namespace CouchDuck.Editor
             BuildParts.Box("Front sight", slide, new Vector3(0f, 0.021f, 0.085f), new Vector3(0.004f, 0.01f, 0.006f), Sight());
 
             var gun = Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f), slideTravel: 0.045f);
-            var port = BuildParts.Child("Shell port", model, new Vector3(0.016f, 0.08f, 0.03f));
-            gun.gameObject.AddComponent<ShellEjector>().Configure(gun, port, Enumerable.Range(0, ShellsPerGun).Select(_ => BuildShell(gun.transform)).ToArray());
+            AddShells(gun, model, new Vector3(0.016f, 0.08f, 0.03f), "pistol_shell", PistolShells);
             // On the slide, which would cover it otherwise.
             CounterBuilder.Add(gun, slide, new Vector3(0f, 0f, -0.097f));
             return gun;
@@ -89,6 +90,8 @@ namespace CouchDuck.Editor
             // The bolt rattles back and forth with every shot.
             var foregrip = BuildParts.Child("Foregrip", root, new Vector3(0f, 0.05f, 0.29f));
             var gun = Finish(runner, item, slot, model, model.Find("Bolt"), new Vector3(0f, 0.058f, 0.541f), foregrip);
+            // Out of the slot the bolt slides in, just in front of where it stops.
+            AddShells(gun, model, new Vector3(0.024f, 0.084f, 0.15f), "rifle_shell", RifleShells);
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
             return gun;
@@ -125,9 +128,17 @@ namespace CouchDuck.Editor
             return gun;
         }
 
-        static Transform BuildShell(Transform root)
+        /// <param name="portAt">Where they fly out, seen from the model.</param>
+        static void AddShells(Gun gun, Transform model, Vector3 portAt, string id, int count)
         {
-            var shell = BuildParts.Model("pistol_shell", root);
+            var port = BuildParts.Child("Shell port", model, portAt);
+            var shells = Enumerable.Range(0, count).Select(_ => BuildShell(id, gun.transform)).ToArray();
+            gun.gameObject.AddComponent<ShellEjector>().Configure(gun, port, shells);
+        }
+
+        static Transform BuildShell(string id, Transform root)
+        {
+            var shell = BuildParts.Model(id, root);
             shell.name = "Empty shell";
             foreach (var part in shell.GetComponentsInChildren<Renderer>()) part.shadowCastingMode = ShadowCastingMode.Off;
             shell.gameObject.SetActive(false);
