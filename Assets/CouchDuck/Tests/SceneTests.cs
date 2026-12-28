@@ -117,6 +117,14 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_wild_gun_has_a_place_for_a_second_hand() => WithScene(scene =>
+        {
+            var content = TestContent.Real();
+            foreach (var gun in Find<Armoury>(scene).Guns)
+                if (content.Weapon(content.Item(gun.Item).weapon).wildDegrees > 0) Assert.That(gun.Foregrip, Is.Not.Null, gun.Item);
+        });
+
+        [Test]
         public void Every_duck_in_the_content_can_be_seen_shot_and_heard() => WithScene(scene =>
         {
             var templates = Find<DuckFlock>(scene).Templates;

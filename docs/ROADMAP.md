@@ -34,7 +34,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Drop or burst: the pistol drops ducks out of the sky, stronger guns blow them up. A setting per weapon, see DESIGN
 - [x] Two-handed holding and four couch slots: armrests and side holsters. Two hands get their first headset try with the shotgun, the pistol needs only one
 - [x] Shotgun, pumped by hand. Skill: add-weapon
-- [ ] Rifle
+- [x] Rifle: automatic, wild in one hand, steady in two
 - [ ] Sniper with scope
 - [ ] Upgrade tracks and specials
 

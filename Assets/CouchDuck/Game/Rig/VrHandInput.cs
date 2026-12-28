@@ -48,7 +48,7 @@ namespace CouchDuck.Game.Rig
             trigger.Dispose();
         }
 
-        void Update() => hand.Feed(grab.IsPressed(), trigger.WasPressedThisFrame());
+        void Update() => hand.Feed(grab.IsPressed(), trigger.WasPressedThisFrame(), trigger.IsPressed());
 
         void Vibrate(float strength, float seconds) =>
             InputSystem.GetDevice<XRControllerWithRumble>(new InternedString(side))?.SendImpulse(strength, seconds);

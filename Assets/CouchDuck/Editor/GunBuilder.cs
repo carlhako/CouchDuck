@@ -17,6 +17,7 @@ namespace CouchDuck.Editor
             {
                 case "pistol": return BuildPistol(runner, item, slot);
                 case "shotgun": return BuildShotgun(runner, item, slot);
+                case "rifle": return BuildRifle(runner, item, slot);
                 default: throw new System.ArgumentException($"GunBuilder cannot build a '{item.weapon}' yet");
             }
         }
@@ -70,6 +71,40 @@ namespace CouchDuck.Editor
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             root.gameObject.AddComponent<PumpAction>().Configure(gun, pump, port.gameObject, root.GetComponent<AudioSource>(),
                 BuildParts.Sound($"{item.weapon}_pump_back"), BuildParts.Sound($"{item.weapon}_pump_forward"));
+            return gun;
+        }
+
+        // The magazine sits in front of the trigger and a rail runs along the top, so it never looks like the shotgun.
+        static Gun BuildRifle(HuntRunner runner, ItemDef item, Transform slot)
+        {
+            var root = Begin(item, slot, out var model);
+            var (steel, grip, sight) = (Steel(), Grip(), Sight());
+            var green = BuildParts.Paint("Gun green", new Color(0.3f, 0.36f, 0.22f));
+            BuildParts.Box("Receiver", model, new Vector3(0f, 0.05f, 0.075f), new Vector3(0.036f, 0.056f, 0.25f), green);
+            BuildParts.Box("Trigger guard", model, new Vector3(0f, 0.01f, 0.055f), new Vector3(0.01f, 0.03f, 0.05f), grip);
+            BuildParts.Box("Rail", model, new Vector3(0f, 0.081f, 0.17f), new Vector3(0.016f, 0.008f, 0.4f), grip);
+            BuildParts.Box("Barrel", model, new Vector3(0f, 0.058f, 0.43f), new Vector3(0.016f, 0.016f, 0.18f), steel);
+            BuildParts.Box("Muzzle brake", model, new Vector3(0f, 0.058f, 0.51f), new Vector3(0.026f, 0.026f, 0.05f), grip);
+            var magazine = BuildParts.Box("Magazine", model, new Vector3(0f, -0.035f, 0.145f), new Vector3(0.024f, 0.13f, 0.055f), steel);
+            magazine.transform.localRotation = Quaternion.Euler(-14f, 0f, 0f);
+
+            var frontAt = new Vector3(0f, 0.05f, 0.29f);
+            BuildParts.Box("Front", model, frontAt, new Vector3(0.044f, 0.046f, 0.18f), green);
+            for (var i = -2; i <= 2; i++)
+                BuildParts.Box("Vent", model, frontAt + new Vector3(0f, 0.004f, 0.033f * i), new Vector3(0.047f, 0.016f, 0.016f), grip);
+
+            BuildParts.Box("Front sight", model, new Vector3(0f, 0.092f, 0.36f), new Vector3(0.005f, 0.014f, 0.008f), sight);
+            BuildParts.Box("Rear sight left", model, new Vector3(-0.01f, 0.091f, -0.02f), new Vector3(0.006f, 0.012f, 0.008f), grip);
+            BuildParts.Box("Rear sight right", model, new Vector3(0.01f, 0.091f, -0.02f), new Vector3(0.006f, 0.012f, 0.008f), grip);
+            var light = BuildParts.Box("Reload light", model, new Vector3(0f, 0.084f, 0.085f), new Vector3(0.026f, 0.012f, 0.075f), sight);
+            light.SetActive(false);
+
+            // Rattles back and forth with every shot.
+            var bolt = BuildParts.Child("Bolt", model, new Vector3(0.022f, 0.06f, 0.11f));
+            BuildParts.Box("Knob", bolt, Vector3.zero, new Vector3(0.022f, 0.012f, 0.014f), steel);
+
+            var gun = Finish(runner, item, slot, model, bolt, new Vector3(0f, 0.058f, 0.54f), BuildParts.Child("Foregrip", root, frontAt));
+            root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             return gun;
         }
 

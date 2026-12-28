@@ -87,6 +87,41 @@ def shotgun_pump_forward(rng):
     return track
 
 
+def rifle_fire(rng):
+    """A dry crack that is over quickly, because the next one is a tenth of a second away."""
+    track = silence(0.32)
+    add(track, noise(rng, 0.015, 0.002), gain=1.4)
+    add(track, noise(rng, 0.14, 0.022, low=4500), gain=2.0)
+    add(track, tone(0.16, 0.04, 230, 80, 0.02), gain=1.3)
+    add(track, noise(rng, 0.32, 0.07, low=1100), gain=0.8)
+    return [math.tanh(1.5 * v) for v in track]
+
+
+def rifle_dry(rng):
+    track = silence(0.12)
+    add(track, clack(rng, 2100))
+    return track
+
+
+def rifle_reload(rng):
+    """Magazine out, magazine in, bolt."""
+    track = silence(0.5)
+    add(track, clack(rng, 900), gain=0.7)
+    add(track, clack(rng, 620), at=0.15)
+    add(track, tone(0.09, 0.03, 200, 110), at=0.15, gain=0.6)
+    add(track, noise(rng, 0.07, 0.04, low=5000, high=1500), at=0.28, gain=0.3)
+    add(track, clack(rng, 1500), at=0.35, gain=1.1)
+    return track
+
+
+def rifle_empty(rng):
+    track = silence(0.42)
+    add(track, clack(rng, 580), gain=0.8)
+    add(track, tone(0.14, 0.07, 294), at=0.04, gain=0.5)
+    add(track, tone(0.26, 0.1, 196), at=0.16, gain=0.6)
+    return track
+
+
 def mallard_quack(rng):
     return voice(rng, 0.2, lambda t: 265 - 75 * t)
 
@@ -166,6 +201,7 @@ SOUNDS = {
     pistol_fire: 0.9, pistol_dry: 0.35, pistol_reload: 0.5, pistol_empty: 0.45,
     shotgun_fire: 1.0, shotgun_dry: 0.4, shotgun_reload: 0.5, shotgun_empty: 0.5,
     shotgun_pump_back: 0.55, shotgun_pump_forward: 0.65,
+    rifle_fire: 0.75, rifle_dry: 0.35, rifle_reload: 0.5, rifle_empty: 0.45,
     mallard_quack: 0.6, duck_pop: 0.85, duck_drop: 0.75, duck_thud: 0.8,
     wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35, level_pass: 0.4,
     combo_bell: 0.3, tv_select: 0.3, tv_denied: 0.3, tv_buy: 0.45,

@@ -93,10 +93,11 @@ namespace CouchDuck.Core
         }
 
         /// <summary>True if the gun went off. Only then should Game look for ducks in the line of fire.</summary>
-        public bool Fire(PlayerId player, int weaponId)
+        /// <param name="held">The trigger is still down from before. Safe to call every frame, only automatic guns fire again.</param>
+        public bool Fire(PlayerId player, int weaponId, bool held = false)
         {
             var weapon = weapons[weaponId];
-            var result = weapon.PullTrigger(now);
+            var result = weapon.PullTrigger(now, held);
             if (result == TriggerResult.Fired) Events.Publish(new ShotFired(player, weaponId, weapon.Type));
             if (result == TriggerResult.Empty || result == TriggerResult.NotPumped) Events.Publish(new DryFired(player, weaponId, weapon.Type));
             return result == TriggerResult.Fired;

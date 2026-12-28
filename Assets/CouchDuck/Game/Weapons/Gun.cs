@@ -20,6 +20,7 @@ namespace CouchDuck.Game.Weapons
 
         readonly List<int> ducksHit = new List<int>();
         ReloadGesture gesture;
+        WildAim wild;
         Pose droppedAt;
         float returned = 1f;
 
@@ -53,6 +54,7 @@ namespace CouchDuck.Game.Weapons
             Def = runner.Content.Weapon(runner.Content.Item(item).weapon);
             Weapon = runner.Hunt.AddWeapon(item);
             gesture = new ReloadGesture(runner.Content.Controls);
+            wild = new WildAim(Def.wildDegrees);
         }
 
         void OnEnable() => Application.onBeforeRender += FollowHands;
@@ -72,6 +74,7 @@ namespace CouchDuck.Game.Weapons
         {
             Holder = hand;
             gesture.Reset();
+            wild.Steady();
             // As a child it follows the hand's last-moment tracking update, so it never lags behind.
             transform.SetParent(hand.transform, false);
             transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -134,6 +137,7 @@ namespace CouchDuck.Game.Weapons
                 return;
             }
 
+            Wander();
             var panel = ShotPanel.InSight(muzzle.position, transform.forward, out var point);
             if (panel != null) panel.Aim(point);
             if (Holder.TriggerPulled)
@@ -143,14 +147,21 @@ namespace CouchDuck.Game.Weapons
                 // The TV may just have sent this very gun home.
                 if (Holder == null) return;
             }
+            else if (Holder.TriggerHeld) Fire(true);
 
             if (gesture.Step(ReloadGesture.PitchOf(transform.forward), Time.deltaTime))
                 runner.Hunt.Reload(Holder.Player, Weapon.Id);
         }
 
-        void Fire()
+        void Wander()
         {
-            if (!runner.Hunt.Fire(Holder.Player, Weapon.Id)) return;
+            if (Support != null || Holder.SteadyAlone) wild.Steady();
+            if (Support == null) transform.localRotation = wild.Step(Time.deltaTime);
+        }
+
+        void Fire(bool held = false)
+        {
+            if (!runner.Hunt.Fire(Holder.Player, Weapon.Id, held)) return;
             var controls = runner.Content.Controls;
             var turn = Random.Range(0f, 360f);
             ducksHit.Clear();
@@ -164,6 +175,7 @@ namespace CouchDuck.Game.Weapons
 
             // Only now, because all pellets fly at once. None may slip through a duck that another one just killed.
             foreach (var duck in ducksHit) runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck);
+            wild.Shoot(WildAim.RandomPush());
         }
 
         void FlyFromHere()

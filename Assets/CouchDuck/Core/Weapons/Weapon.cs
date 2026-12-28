@@ -2,7 +2,7 @@ using System;
 
 namespace CouchDuck.Core.Weapons
 {
-    enum TriggerResult { Fired, Empty, NotPumped, TooSoon }
+    enum TriggerResult { Fired, Empty, NotPumped, Ignored }
 
     /// <summary>One gun on the couch and the rounds it has left. Only Hunt changes it, anyone may read it.</summary>
     public sealed class Weapon
@@ -12,6 +12,7 @@ namespace CouchDuck.Core.Weapons
 
         readonly WeaponDef def;
         double nextShotAt = double.NegativeInfinity;
+        bool clicked;
 
         public int Id { get; }
         /// <summary>Its entry in shop.json.</summary>
@@ -36,11 +37,18 @@ namespace CouchDuck.Core.Weapons
             Refill();
         }
 
-        internal TriggerResult PullTrigger(double now)
+        /// <param name="held">The trigger was already down. Only an automatic gun cares, and it clicks just once when it runs dry.</param>
+        internal TriggerResult PullTrigger(double now, bool held)
         {
-            if (now + Slack < nextShotAt) return TriggerResult.TooSoon;
-            if (Loaded == 0) return TriggerResult.Empty;
-            if (NeedsPump) return TriggerResult.NotPumped;
+            if (now + Slack < nextShotAt || (held && !def.automatic)) return TriggerResult.Ignored;
+            if (Loaded == 0 || NeedsPump)
+            {
+                if (held && clicked) return TriggerResult.Ignored;
+                clicked = true;
+                return Loaded == 0 ? TriggerResult.Empty : TriggerResult.NotPumped;
+            }
+
+            clicked = false;
             Loaded--;
             NeedsPump = def.pump;
             nextShotAt = now + 1.0 / def.shotsPerSecond;

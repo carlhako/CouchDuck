@@ -21,6 +21,10 @@ namespace CouchDuck.Core.Weapons
         public float shotsPerSecond;
         /// <summary>Has to be pumped by hand after every shot.</summary>
         public bool pump;
+        /// <summary>Keeps firing for as long as the trigger is held.</summary>
+        public bool automatic;
+        /// <summary>The farthest the barrel climbs and wanders when you keep firing with one hand. Bullets go where it points. A second hand stops it.</summary>
+        public float wildDegrees;
         /// <summary>How far the muzzle jumps. Only for show, it never moves the aim.</summary>
         public float kickDegrees;
         /// <summary>Controller vibration per shot, from 0 to 1.</summary>

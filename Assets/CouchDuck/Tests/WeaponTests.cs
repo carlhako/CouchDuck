@@ -121,11 +121,14 @@ namespace CouchDuck.Tests
             AssertAmmo(2, 2);
         }
 
-        /// <summary>The same gun, but with a pump.</summary>
-        void UsePump()
+        void UsePump() => Use(gun => gun.pump = true);
+        void UseAutomatic() => Use(gun => gun.automatic = true);
+
+        /// <summary>The same gun, but with something changed.</summary>
+        void Use(System.Action<WeaponDef> change)
         {
             var content = TestContent.Make();
-            content.Weapon("gun").pump = true;
+            change(content.Weapon("gun"));
             hunt = new Hunt(content, new SaveData());
             gun = hunt.AddWeapon("gun");
             log = new EventLog(hunt.Events);
@@ -175,6 +178,58 @@ namespace CouchDuck.Tests
             hunt.PutAway(gun.Id);
             Assert.That(gun.NeedsPump, Is.False);
             Assert.That(FireWhenReady(), Is.True);
+        }
+
+        [Test]
+        public void Holding_the_trigger_fires_an_ordinary_gun_only_once()
+        {
+            FireWhenReady();
+            Assert.That(HoldFor(3), Is.EqualTo(0));
+            Assert.That(log.Of<DryFired>(), Is.Empty);
+        }
+
+        // Two shots a second, checked twenty times a second.
+        [Test]
+        public void An_automatic_gun_keeps_firing_at_its_fire_rate()
+        {
+            UseAutomatic();
+            Assert.That(hunt.Fire(Second, gun.Id), Is.True);
+            Assert.That(HoldFor(0.9), Is.EqualTo(1));
+            AssertAmmo(1, 2);
+        }
+
+        [Test]
+        public void An_automatic_gun_that_runs_dry_clicks_once_per_pull()
+        {
+            UseAutomatic();
+            Assert.That(HoldFor(5), Is.EqualTo(3));
+            Assert.That(log.Of<DryFired>(), Has.Count.EqualTo(1));
+            hunt.Fire(Second, gun.Id);
+            HoldFor(1);
+            Assert.That(log.Of<DryFired>(), Has.Count.EqualTo(2));
+        }
+
+        [Test]
+        public void Reloading_with_the_trigger_held_fires_on()
+        {
+            UseAutomatic();
+            HoldFor(5);
+            hunt.Reload(Second, gun.Id);
+            Assert.That(HoldFor(5), Is.EqualTo(2));
+            Assert.That(log.Of<DryFired>(), Has.Count.EqualTo(2));
+        }
+
+        /// <returns>How many shots went off.</returns>
+        int HoldFor(double seconds)
+        {
+            var shots = 0;
+            for (var i = 0; i < seconds * 20; i++)
+            {
+                hunt.Tick(0.05);
+                if (hunt.Fire(Second, gun.Id, held: true)) shots++;
+            }
+
+            return shots;
         }
 
         void AssertAmmo(int loaded, int reserve) =>

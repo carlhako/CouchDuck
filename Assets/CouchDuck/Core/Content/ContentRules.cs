@@ -30,6 +30,7 @@ namespace CouchDuck.Core.Content
                 Need(w.magazine > 0, $"weapon {w.id}: magazine must be above 0");
                 Need(w.ammoPerWave >= w.magazine, $"weapon {w.id}: ammoPerWave must fill at least one magazine");
                 Need(w.shotsPerSecond > 0, $"weapon {w.id}: shotsPerSecond must be above 0");
+                Need(w.wildDegrees >= 0 && w.wildDegrees < 45, $"weapon {w.id}: wildDegrees must be from 0 to 45");
                 Need(w.kickDegrees >= 0, $"weapon {w.id}: kickDegrees must not be negative");
                 Need(IsShare(w.vibration), $"weapon {w.id}: vibration must be from 0 to 1");
                 Need(WeaponDef.Kills.Contains(w.kill), $"weapon {w.id}: kill must be " + string.Join(" or ", WeaponDef.Kills));

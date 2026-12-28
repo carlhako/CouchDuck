@@ -23,25 +23,25 @@ live in `controls.json`.
 4. **Looks.** In `Assets/CouchDuck/Editor/GunBuilder.cs` add `Build<Name>` next to `BuildShotgun` and a `case` in `Build`.
    `Begin` gives you the handle, `Finish` adds everything a gun does. The origin is the grip, barrel along +Z.
    - Two hands: pass `Finish` a `Foregrip`, a child of the root and not of the model, because the model kicks.
-   - Show that it is empty: pass `Finish` a sliding top, or add a `ReloadLight` like the shotgun has.
+   - Show that it is empty: pass `Finish` a sliding top, or add a `ReloadLight` like the shotgun and rifle have.
    - Keep it short and without a long stock: it must fit a holster and not poke the player.
    - Before the file passes 250 lines, split it.
 5. **Rebuild and check.** `tools/rebuild.ps1`, then `tools/check.ps1`. The tests cover the new gun by themselves:
    spelling, impossible numbers, that it waits in a slot, and that it has all its sounds.
 6. **Look at it** in the running game with `tools/shot.ps1`. The mouse run has its own save, `save-mouse.json` in
    `AppData/LocalLow/CouchDuck/CouchDuck`: put the gun in `ownedItems` and `couch` for the test, and put the file back after.
-   Never touch `save.json`, that is the owner's progress. Mouse: left click fires, right click pumps, R reloads, E lets go.
+   Never touch `save.json`, that is the owner's progress. Mouse: left click fires, right click pumps and held down it steadies the gun, R reloads, E lets go.
 7. Commit, including the new `.wav`, the `.meta` files, the materials and the scene.
 
 ## If it does something new
-A gun that only differs in numbers, looks and sound needs no other code. Otherwise:
+A gun that only differs in numbers, looks and sound needs no other code. Pumping, firing while the trigger is held (`automatic`)
+and being hard to hold with one hand (`wildDegrees`) are numbers too. Otherwise:
 
 | New behaviour | Where |
 |---|---|
 | Rules: when it may fire, what a shot uses up, what a hit does | `Core/Weapons/`, with tests first. Add a field to `WeaponDef`, check it in `ContentRules`, announce it with an event |
 | Where bullets go: spread, passing through ducks | `ShotSpread` and `ShotCaster` in `Game/Weapons/`, called from `Gun.Fire` |
 | Something you do with your hands | A plain class like `PumpGesture` with tests, a component like `PumpAction` that only that gun gets, and a way to act it out in `MouseRig` |
-| Holding the trigger down | `Hand` only knows the moment it is pulled. Both rigs have to feed it more |
 
 Never write `if (type == "rifle")`. Give it a field in `weapons.json` that any gun could use.
 

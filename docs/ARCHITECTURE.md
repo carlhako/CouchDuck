@@ -63,6 +63,7 @@ Every item in `shop.json` is a gun in the scene. `Loadout` (Core) knows which on
 and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on the couch never counts.
 `Armoury` also decides which hand holds what. A gun with a `Foregrip` can take a second hand, and `TwoHandHold` does the aiming math.
 The foregrip point sits on the gun itself, not on the kicking model.
+`WildAim` turns a gun that is fired on and on with one hand, by `wildDegrees` in `weapons.json`. It turns the whole gun, so bullets follow the barrel.
 `PumpAction` is only on guns with a pump. It watches the distance between the hands and tells Core when the pump went back and forth.
 
 ## Content
@@ -77,7 +78,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 
 ## VR
 - Unity OpenXR and XR Interaction Toolkit. No Meta SDK, so it also works on other PC VR headsets and keeps licensing simple.
-- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks. Left click fires, right click pumps, R reloads, E drops or takes the gun.
+- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks. Left click fires, right click pumps and held down it steadies the gun like a second hand, R reloads, E drops or takes the gun.
 - Target 90 fps on an RTX 4060, about 11 ms per frame, with 60 ducks on screen.
 - Wing flapping happens in a small shader, not with skeletons. It is fast, and Blender models need no rigging.
 - Ducks, feathers and tracers are pooled and reused.

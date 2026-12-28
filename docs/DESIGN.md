@@ -60,14 +60,17 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
 - **Prices:** new guns are expensive on purpose, the owner wants a bit of a grind. With two pistols they earned about 1,300 points per
   passed level, so these take roughly 5, 9 and 15 passed levels (proposed). Price upgrades by the same yardstick.
 - **Drop or burst:** `kill` in `weapons.json`, a setting per weapon, because damage alone cannot tell the pistol from a shotgun pellet.
-  - Drop: the duck goes limp, tumbles down with a few loose feathers, lands with a thud and lies on its back until the level is over, passed or failed. Pistol, and the rifle (proposed).
+  - Drop: the duck goes limp, tumbles down with a few loose feathers, lands with a thud and lies on its back until the level is over, passed or failed. Pistol and rifle.
   - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
   - A fully upgraded pistol could earn the burst (proposed).
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
-- **Empty:** you can see it on every gun. The top of the pistol stays open, the shotgun blinks orange on top. A click alone was
+- **Empty:** you can see it on every gun. The top of the pistol stays open, the shotgun and rifle blink orange on top. A click alone was
   not enough: the owner thought the shotgun had run out.
 - **Pump:** after a shot the second hand pulls the front of the shotgun back and pushes it forward. Until then a red shell shows
   on top and the trigger only clicks. Reloading does not pump it, or nobody would need the second hand (proposed).
+- **Automatic:** the rifle fires for as long as you hold the trigger, and clicks once when it runs dry.
+- **Wild:** keep firing the rifle with one hand and the barrel climbs and wanders, up to 6 degrees, and the bullets go where it points.
+  The first shot is always true, so short taps work. A second hand stops it completely (proposed).
 - **Pellets:** one flies exactly where you aim, the rest spread evenly around it. A duck in the edge of the pattern still counts.
 - **Two hands:** one hand on the grip, the other squeezes near the front of the gun and steers the barrel. Opening the grip hand sends the gun home.
 - **Letting go** returns the gun to its slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
