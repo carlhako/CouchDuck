@@ -13,7 +13,8 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] DuckView[] templates;
 
         readonly List<DuckView> flying = new List<DuckView>();
-        readonly List<DuckView> falling = new List<DuckView>();
+        // Shot down. They stay on the ground until the level is over.
+        readonly List<DuckView> dropped = new List<DuckView>();
         readonly List<DuckView> resting = new List<DuckView>();
         EventBus events;
 
@@ -39,6 +40,7 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<DuckKilled>(OnKilled);
             events.Subscribe<DuckEscaped>(OnEscaped);
             events.Subscribe<DucksFled>(OnFled);
+            events.Subscribe<LevelEnded>(OnLevelEnded);
         }
 
         void OnDestroy()
@@ -48,6 +50,7 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DuckKilled>(OnKilled);
             events.Unsubscribe<DuckEscaped>(OnEscaped);
             events.Unsubscribe<DucksFled>(OnFled);
+            events.Unsubscribe<LevelEnded>(OnLevelEnded);
         }
 
         // Backwards, because a duck that is done leaves its list while we are going through it.
@@ -56,12 +59,12 @@ namespace CouchDuck.Game.Ducks
             for (var i = flying.Count - 1; i >= 0; i--)
                 if (flying[i].Fly(Time.deltaTime)) runner.Hunt.DuckGotAway(flying[i].Duck);
 
-            for (var i = falling.Count - 1; i >= 0; i--)
+            for (var i = dropped.Count - 1; i >= 0; i--)
             {
-                var view = falling[i];
+                var view = dropped[i];
                 if (view.Fall(Time.deltaTime)) Landed?.Invoke(view.transform.position);
                 if (!view.Gone) continue;
-                falling.RemoveAt(i);
+                dropped.RemoveAt(i);
                 Rest(view);
             }
         }
@@ -86,7 +89,7 @@ namespace CouchDuck.Game.Ducks
             }
 
             view.Drop();
-            falling.Add(view);
+            dropped.Add(view);
             Dropped?.Invoke(view.transform.position);
         }
 
@@ -99,6 +102,11 @@ namespace CouchDuck.Game.Ducks
         void OnFled(DucksFled _)
         {
             foreach (var view in flying) view.Flee(runner.Content.Duck(view.Type).flight.fleeSpeed);
+        }
+
+        void OnLevelEnded(LevelEnded _)
+        {
+            foreach (var view in dropped) view.Leave();
         }
 
         DuckView LeaveSky(int duck)

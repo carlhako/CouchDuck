@@ -1,0 +1,67 @@
+using CouchDuck.Game.Ducks;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CouchDuck.Tests
+{
+    public class DroppedDuckTests
+    {
+        GameObject made;
+        DuckView duck;
+
+        [SetUp]
+        public void SetUp()
+        {
+            made = new GameObject("Test duck", typeof(SphereCollider)) { hideFlags = HideFlags.HideAndDontSave };
+            Transform Wing(string name)
+            {
+                var wing = new GameObject(name).transform;
+                wing.SetParent(made.transform, false);
+                return wing;
+            }
+
+            duck = made.AddComponent<DuckView>();
+            duck.Configure("test", made.AddComponent<DuckTarget>(), Wing("Left"), Wing("Right"), null, null);
+            duck.Launch(1, new FlightPath(TestContent.Flight(), 1), 10f);
+            made.transform.position = new Vector3(0f, 8f, 15f);
+            made.transform.localScale = Vector3.one;
+            duck.Drop();
+        }
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(made);
+
+        [Test]
+        public void It_lies_there_until_told_to_leave()
+        {
+            Assert.That(duck.Fall(600f), Is.True);
+            Assert.That(duck.Gone, Is.False);
+            Assert.That(made.transform.localScale.x, Is.EqualTo(1f).Within(0.001f));
+
+            duck.Leave();
+            duck.Fall(1f);
+            Assert.That(duck.Gone, Is.False);
+            duck.Fall(3f);
+            Assert.That(duck.Gone, Is.True);
+        }
+
+        [Test]
+        public void One_still_in_the_air_lands_before_it_leaves()
+        {
+            duck.Fall(0.1f);
+            duck.Leave();
+            var landed = false;
+            for (var i = 0; i < 100 && !duck.Gone; i++) landed |= duck.Fall(0.1f);
+            Assert.That(landed, Is.True);
+            Assert.That(duck.Gone, Is.True);
+        }
+
+        [Test]
+        public void Bullets_go_past_it_until_it_flies_again()
+        {
+            Assert.That(made.GetComponent<Collider>().enabled, Is.False);
+            duck.Launch(2, new FlightPath(TestContent.Flight(), 2), 10f);
+            Assert.That(made.GetComponent<Collider>().enabled, Is.True);
+        }
+    }
+}

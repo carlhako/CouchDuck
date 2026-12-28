@@ -9,8 +9,8 @@ namespace CouchDuck.Game.Ducks
         const float FlapDegrees = 38f;
         // Grows in and shrinks out over this distance, so ducks never blink in or out of the far sky.
         const float FadeMetres = 5f;
-        // How long a dropped duck lies there, and how much of that it spends shrinking away.
-        const float LieSeconds = 3f;
+        // How long a dropped duck still lies there once it may leave, and how much of that it spends shrinking away.
+        const float LeaveSeconds = 3f;
         const float ShrinkSeconds = 0.4f;
 
         [SerializeField] string type;
@@ -27,13 +27,14 @@ namespace CouchDuck.Game.Ducks
         float nextQuack;
         Tumble tumble;
         float fallen;
+        float goneAt;
         float size;
 
         public string Type => type;
         public AudioClip Quack => quack;
         public int Duck => target.Duck;
-        /// <summary>A dropped duck that has been on the ground long enough.</summary>
-        public bool Gone => fallen >= tumble.LandsAfter + LieSeconds;
+        /// <summary>A dropped duck that was told to leave and has shrunk away.</summary>
+        public bool Gone => fallen >= goneAt;
 
         public void Configure(string duckType, DuckTarget duckTarget, Transform left, Transform right, AudioSource source, AudioClip quackClip)
         {
@@ -90,8 +91,12 @@ namespace CouchDuck.Game.Ducks
             var spin = new Vector3(Random.Range(300f, 540f), Random.Range(-90f, 90f), Random.Range(-150f, 150f));
             tumble = new Tumble(transform.position, transform.rotation, transform.forward * speed, spin);
             fallen = 0f;
+            goneAt = float.PositiveInfinity;
             size = transform.localScale.x;
         }
+
+        /// <summary>A dropped duck lies there until this is called. One still in the air gets to land first.</summary>
+        public void Leave() => goneAt = Mathf.Min(goneAt, Mathf.Max(fallen, tumble.LandsAfter) + LeaveSeconds);
 
         /// <returns>True in the one frame it hits the ground.</returns>
         public bool Fall(float seconds)
@@ -102,8 +107,7 @@ namespace CouchDuck.Game.Ducks
 
             var pose = tumble.At(fallen);
             transform.SetPositionAndRotation(pose.position, pose.rotation);
-            var left = tumble.LandsAfter + LieSeconds - fallen;
-            transform.localScale = Vector3.one * size * Mathf.Clamp(left / ShrinkSeconds, 0.01f, 1f);
+            transform.localScale = Vector3.one * size * Mathf.Clamp((goneAt - fallen) / ShrinkSeconds, 0.01f, 1f);
             // Flung up and fluttering on the way down, flopped out flat on the ground.
             Spread(inAir ? 60f + 20f * Mathf.Sin(fallen * 35f) : 8f);
             return wasInAir && !inAir;
