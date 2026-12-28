@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using CouchDuck.Game.Ducks;
 using UnityEngine;
 
@@ -29,6 +31,20 @@ namespace CouchDuck.Game.Weapons
             }
 
             return duck;
+        }
+
+        /// <summary>For a bullet that flies on through ducks. Only something solid stops it.</summary>
+        /// <param name="ducks">Gets every duck in its way, the nearest first.</param>
+        public static void CastThrough(Ray aim, float helpRadius, float range, List<DuckTarget> ducks, out Vector3 end)
+        {
+            Physics.SyncTransforms();
+            var reach = range;
+            foreach (var hit in Physics.RaycastAll(aim, range))
+                if (hit.distance < reach && hit.collider.GetComponentInParent<DuckTarget>() == null) reach = hit.distance;
+            end = aim.GetPoint(reach);
+
+            ducks.AddRange(Physics.SphereCastAll(aim, helpRadius, reach).Where(hit => hit.distance < reach).OrderBy(hit => hit.distance)
+                .Select(hit => hit.collider.GetComponentInParent<DuckTarget>()).Where(duck => duck != null).Distinct());
         }
     }
 }

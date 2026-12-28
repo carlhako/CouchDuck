@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CouchDuck.Core.Weapons;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.Ducks;
 using CouchDuck.Game.Rig;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -18,9 +19,10 @@ namespace CouchDuck.Game.Weapons
         [SerializeField] Transform muzzle;
         [SerializeField] Transform foregrip;
 
-        readonly List<int> ducksHit = new List<int>();
+        readonly List<DuckTarget> ducksHit = new List<DuckTarget>();
         ReloadGesture gesture;
         WildAim wild;
+        HeavyAim heavy;
         Pose droppedAt;
         float returned = 1f;
 
@@ -55,6 +57,7 @@ namespace CouchDuck.Game.Weapons
             Weapon = runner.Hunt.AddWeapon(item);
             gesture = new ReloadGesture(runner.Content.Controls);
             wild = new WildAim(Def.wildDegrees);
+            heavy = new HeavyAim(Def.swayDegrees);
         }
 
         void OnEnable() => Application.onBeforeRender += FollowHands;
@@ -75,6 +78,7 @@ namespace CouchDuck.Game.Weapons
             Holder = hand;
             gesture.Reset();
             wild.Steady();
+            heavy.Steady();
             // As a child it follows the hand's last-moment tracking update, so it never lags behind.
             transform.SetParent(hand.transform, false);
             transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -155,8 +159,13 @@ namespace CouchDuck.Game.Weapons
 
         void Wander()
         {
-            if (Support != null || Holder.SteadyAlone) wild.Steady();
-            if (Support == null) transform.localRotation = wild.Step(Time.deltaTime);
+            if (Support != null || Holder.SteadyAlone)
+            {
+                wild.Steady();
+                heavy.Steady();
+            }
+
+            if (Support == null) transform.localRotation = heavy.Step(Time.deltaTime) * wild.Step(Time.deltaTime);
         }
 
         void Fire(bool held = false)
@@ -168,13 +177,19 @@ namespace CouchDuck.Game.Weapons
             for (var i = 0; i < Def.pellets; i++)
             {
                 var aim = new Ray(muzzle.position, ShotSpread.Direction(transform.rotation, i, Def.pellets, Def.spreadDegrees, turn));
-                var duck = ShotCaster.Cast(aim, controls.aimHelpRadius, controls.shotRange, out var end);
+                Vector3 end;
+                if (Def.piercing) ShotCaster.CastThrough(aim, controls.aimHelpRadius, controls.shotRange, ducksHit, out end);
+                else
+                {
+                    var duck = ShotCaster.Cast(aim, controls.aimHelpRadius, controls.shotRange, out end);
+                    if (duck != null) ducksHit.Add(duck);
+                }
+
                 Shot?.Invoke(muzzle.position, end);
-                if (duck != null) ducksHit.Add(duck.Duck);
             }
 
             // Only now, because all pellets fly at once. None may slip through a duck that another one just killed.
-            foreach (var duck in ducksHit) runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck);
+            foreach (var duck in ducksHit) runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck.Duck);
             wild.Shoot(WildAim.RandomPush());
         }
 

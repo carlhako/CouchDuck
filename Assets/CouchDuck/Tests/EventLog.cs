@@ -75,7 +75,7 @@ namespace CouchDuck.Tests
             {
                 grabReach = 0.2f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, shotRange = 100f,
                 reloadDipDegrees = -40f, reloadRaiseDegrees = 0f, reloadFlickSeconds = 0.3f,
-                pumpPullDistance = 0.06f, pumpPushDistance = 0.04f,
+                pumpPullDistance = 0.06f, pumpPushDistance = 0.04f, scopeReach = 0.4f,
             });
 
         public static Core.Ducks.FlightDef Flight() => new Core.Ducks.FlightDef

@@ -35,7 +35,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Two-handed holding and four couch slots: armrests and side holsters. Two hands get their first headset try with the shotgun, the pistol needs only one
 - [x] Shotgun, pumped by hand. Skill: add-weapon
 - [x] Rifle: automatic, wild in one hand, steady in two
-- [ ] Sniper with scope
+- [x] Sniper with scope
 - [ ] Upgrade tracks and specials
 
 **Try it:** every gun feels different and worth its price.

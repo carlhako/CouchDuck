@@ -1,7 +1,8 @@
 {
   "weapons": [
-    { "id": "pistol", "damage": 1, "pellets": 1, "spreadDegrees": 0, "magazine": 8, "ammoPerWave": 24, "shotsPerSecond": 6, "pump": false, "automatic": false, "wildDegrees": 0, "kickDegrees": 14, "vibration": 0.7, "kill": "drop" },
-    { "id": "shotgun", "damage": 1, "pellets": 8, "spreadDegrees": 3.5, "magazine": 4, "ammoPerWave": 16, "shotsPerSecond": 4, "pump": true, "automatic": false, "wildDegrees": 0, "kickDegrees": 24, "vibration": 1, "kill": "burst" },
-    { "id": "rifle", "damage": 1, "pellets": 1, "spreadDegrees": 0, "magazine": 30, "ammoPerWave": 90, "shotsPerSecond": 10, "pump": false, "automatic": true, "wildDegrees": 6, "kickDegrees": 4, "vibration": 0.55, "kill": "drop" }
+    { "id": "pistol", "damage": 1, "pellets": 1, "spreadDegrees": 0, "magazine": 8, "ammoPerWave": 24, "shotsPerSecond": 6, "pump": false, "automatic": false, "wildDegrees": 0, "swayDegrees": 0, "piercing": false, "zoom": 0, "kickDegrees": 14, "vibration": 0.7, "kill": "drop" },
+    { "id": "shotgun", "damage": 1, "pellets": 8, "spreadDegrees": 3.5, "magazine": 4, "ammoPerWave": 16, "shotsPerSecond": 4, "pump": true, "automatic": false, "wildDegrees": 0, "swayDegrees": 0, "piercing": false, "zoom": 0, "kickDegrees": 24, "vibration": 1, "kill": "burst" },
+    { "id": "rifle", "damage": 1, "pellets": 1, "spreadDegrees": 0, "magazine": 30, "ammoPerWave": 90, "shotsPerSecond": 10, "pump": false, "automatic": true, "wildDegrees": 6, "swayDegrees": 0, "piercing": false, "zoom": 0, "kickDegrees": 4, "vibration": 0.55, "kill": "drop" },
+    { "id": "sniper", "damage": 5, "pellets": 1, "spreadDegrees": 0, "magazine": 5, "ammoPerWave": 15, "shotsPerSecond": 1.2, "pump": false, "automatic": false, "wildDegrees": 0, "swayDegrees": 3, "piercing": true, "zoom": 3, "kickDegrees": 10, "vibration": 1, "kill": "burst" }
   ]
 }

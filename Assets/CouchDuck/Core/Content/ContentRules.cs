@@ -33,6 +33,8 @@ namespace CouchDuck.Core.Content
                     $"weapon {w.id}: magazine and spare rounds must each stay below 100, the counter has two digits");
                 Need(w.shotsPerSecond > 0, $"weapon {w.id}: shotsPerSecond must be above 0");
                 Need(w.wildDegrees >= 0 && w.wildDegrees < 45, $"weapon {w.id}: wildDegrees must be from 0 to 45");
+                Need(w.swayDegrees >= 0 && w.swayDegrees < 45, $"weapon {w.id}: swayDegrees must be from 0 to 45");
+                Need(w.zoom == 0 || (w.zoom >= 1 && w.zoom <= 20), $"weapon {w.id}: zoom must be 0 for no scope, or from 1 to 20");
                 Need(w.kickDegrees >= 0, $"weapon {w.id}: kickDegrees must not be negative");
                 Need(IsShare(w.vibration), $"weapon {w.id}: vibration must be from 0 to 1");
                 Need(WeaponDef.Kills.Contains(w.kill), $"weapon {w.id}: kill must be " + string.Join(" or ", WeaponDef.Kills));
@@ -100,6 +102,7 @@ namespace CouchDuck.Core.Content
             need(c.reloadFlickSeconds > 0, "controls: reloadFlickSeconds must be above 0");
             need(c.pumpPullDistance > 0, "controls: pumpPullDistance must be above 0");
             need(c.pumpPushDistance > 0, "controls: pumpPushDistance must be above 0");
+            need(c.scopeReach > 0, "controls: scopeReach must be above 0");
             need(IsShare(c.lowAmmoShare), "controls: lowAmmoShare must be from 0 to 1");
             need(IsShare(c.clickVibration), "controls: clickVibration must be from 0 to 1");
             need(IsShare(c.reloadVibration), "controls: reloadVibration must be from 0 to 1");

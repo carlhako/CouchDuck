@@ -21,6 +21,8 @@ namespace CouchDuck.Core.Content
         /// <summary>Metres the second hand has to come back, then go forward again, to work a pump.</summary>
         public float pumpPullDistance;
         public float pumpPushDistance;
+        /// <summary>Metres from your eye to a scope. Closer than this it shows its picture.</summary>
+        public float scopeReach;
         /// <summary>The counter on a gun turns orange when this much of the magazine is left, from 0 to 1.</summary>
         public float lowAmmoShare;
         public float clickVibration;

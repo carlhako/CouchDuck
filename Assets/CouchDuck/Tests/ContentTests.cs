@@ -78,6 +78,14 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_scope_that_makes_things_smaller_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Weapon("gun").zoom = 0.5f;
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { "weapon gun: zoom must be 0 for no scope, or from 1 to 20" }));
+        }
+
+        [Test]
         public void More_ammo_than_the_counter_can_show_is_caught()
         {
             var content = TestContent.Make();

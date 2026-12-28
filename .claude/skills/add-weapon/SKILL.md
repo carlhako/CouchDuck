@@ -31,12 +31,13 @@ live in `controls.json`.
    spelling, impossible numbers, that it waits in a slot, and that it has all its sounds.
 6. **Look at it** in the running game with `tools/shot.ps1`. The mouse run has its own save, `save-mouse.json` in
    `AppData/LocalLow/CouchDuck/CouchDuck`: put the gun in `ownedItems` and `couch` for the test, and put the file back after.
-   Never touch `save.json`, that is the owner's progress. Mouse: left click fires, right click pumps and held down it steadies the gun, R reloads, E lets go.
+   Never touch `save.json`, that is the owner's progress. Mouse: left click fires, right click pumps and held down it steadies the gun, R reloads, E lets go, F holds it up to the eye.
 7. Commit, including the new `.wav`, the `.meta` files, the materials and the scene.
 
 ## If it does something new
 A gun that only differs in numbers, looks and sound needs no other code. Pumping, firing while the trigger is held (`automatic`)
-and being hard to hold with one hand (`wildDegrees`) are numbers too. Otherwise:
+being hard to hold with one hand (`wildDegrees` when firing, `swayDegrees` always) and flying on through ducks (`piercing`) are numbers too.
+A scope needs `zoom`, and `ScopeBuilder.Add` in its `Build<Name>`. Otherwise:
 
 | New behaviour | Where |
 |---|---|

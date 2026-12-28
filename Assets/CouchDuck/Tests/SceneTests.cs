@@ -132,6 +132,30 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_heavy_gun_has_a_place_for_a_second_hand() => WithScene(scene =>
+        {
+            var content = TestContent.Real();
+            foreach (var gun in Find<Armoury>(scene).Guns)
+                if (content.Weapon(content.Item(gun.Item).weapon).swayDegrees > 0) Assert.That(gun.Foregrip, Is.Not.Null, gun.Item);
+        });
+
+        // A second camera costs a lot, and one that is taken for the player's own view would break the headset.
+        [Test]
+        public void Every_zooming_gun_has_a_scope_that_starts_switched_off() => WithScene(scene =>
+        {
+            var content = TestContent.Real();
+            foreach (var gun in Find<Armoury>(scene).Guns)
+            {
+                var scope = gun.GetComponent<Scope>();
+                Assert.That(scope != null, Is.EqualTo(content.Weapon(content.Item(gun.Item).weapon).zoom > 0), gun.Item);
+                if (scope == null) continue;
+                Assert.That(scope.View.enabled, Is.False, gun.Item);
+                Assert.That(scope.View.targetTexture, Is.Not.Null, gun.Item);
+                Assert.That(scope.View.CompareTag("MainCamera"), Is.False, gun.Item);
+            }
+        });
+
+        [Test]
         public void Every_duck_in_the_content_can_be_seen_shot_and_heard() => WithScene(scene =>
         {
             var templates = Find<DuckFlock>(scene).Templates;

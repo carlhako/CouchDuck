@@ -18,6 +18,7 @@ namespace CouchDuck.Editor
                 case "pistol": return BuildPistol(runner, item, slot);
                 case "shotgun": return BuildShotgun(runner, item, slot);
                 case "rifle": return BuildRifle(runner, item, slot);
+                case "sniper": return BuildSniper(runner, item, slot);
                 default: throw new System.ArgumentException($"GunBuilder cannot build a '{item.weapon}' yet");
             }
         }
@@ -113,6 +114,37 @@ namespace CouchDuck.Editor
             return gun;
         }
 
+        // The longest gun, with a big scope on top instead of sights.
+        static Gun BuildSniper(HuntRunner runner, ItemDef item, Transform slot)
+        {
+            var root = Begin(item, slot, out var model);
+            var (steel, grip, sight) = (Steel(), Grip(), Sight());
+            var tan = BuildParts.Paint("Gun tan", new Color(0.62f, 0.53f, 0.38f));
+            BuildParts.Box("Receiver", model, new Vector3(0f, 0.048f, 0.075f), new Vector3(0.036f, 0.05f, 0.25f), tan);
+            BuildParts.Box("Trigger guard", model, new Vector3(0f, 0.01f, 0.055f), new Vector3(0.01f, 0.03f, 0.05f), grip);
+            BuildParts.Box("Rail", model, new Vector3(0f, 0.077f, 0.1f), new Vector3(0.016f, 0.01f, 0.2f), grip);
+            BuildParts.Box("Magazine", model, new Vector3(0f, 0.005f, 0.135f), new Vector3(0.024f, 0.05f, 0.06f), steel);
+            var frontAt = new Vector3(0f, 0.044f, 0.3f);
+            BuildParts.Box("Front", model, frontAt, new Vector3(0.042f, 0.04f, 0.2f), tan);
+            BuildParts.Box("Barrel", model, new Vector3(0f, 0.056f, 0.51f), new Vector3(0.018f, 0.018f, 0.24f), steel);
+            BuildParts.Box("Muzzle brake", model, new Vector3(0f, 0.056f, 0.63f), new Vector3(0.036f, 0.024f, 0.05f), grip);
+
+            var bolt = BuildParts.Child("Bolt", model, new Vector3(0.027f, 0.056f, 0.06f));
+            BuildParts.Box("Arm", bolt, Vector3.zero, new Vector3(0.03f, 0.01f, 0.01f), steel);
+            BuildParts.Box("Knob", bolt, new Vector3(0.018f, -0.006f, 0f), new Vector3(0.016f, 0.018f, 0.018f), steel);
+
+            // On top of the eyepiece, so you see it over the scope and while looking through it.
+            var glassAt = new Vector3(0f, 0.12f, -0.07f);
+            var light = BuildParts.Box("Reload light", model, glassAt + new Vector3(0f, 0.04f, 0.026f), new Vector3(0.026f, 0.012f, 0.05f), sight);
+            light.SetActive(false);
+
+            var gun = Finish(runner, item, slot, model, bolt, new Vector3(0f, 0.056f, 0.66f), BuildParts.Child("Foregrip", root, frontAt));
+            root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
+            CounterBuilder.Add(gun, model, new Vector3(0f, 0.05f, -0.053f));
+            ScopeBuilder.Add(gun, model, glassAt, root.Find("Muzzle"), grip);
+            return gun;
+        }
+
         static Material Steel() => BuildParts.Paint("Gun steel", new Color(0.3f, 0.31f, 0.33f));
         static Material Grip() => BuildParts.Paint("Gun grip", new Color(0.17f, 0.17f, 0.18f));
         static Material Sight() => BuildParts.Glow("Gun sight", new Color(1f, 0.55f, 0.15f));
@@ -173,6 +205,7 @@ namespace CouchDuck.Editor
         static LineRenderer BuildTracer(Transform root)
         {
             var line = BuildParts.Child("Tracer line", root).gameObject.AddComponent<LineRenderer>();
+            line.gameObject.layer = ScopeBuilder.TracerLayer;
             line.sharedMaterial = BuildParts.Glow("Tracer", new Color(1f, 0.9f, 0.55f));
             line.useWorldSpace = true;
             line.positionCount = 2;

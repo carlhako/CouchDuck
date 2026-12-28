@@ -64,7 +64,7 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
   - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
   - A fully upgraded pistol could earn the burst (proposed).
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
-- **Empty:** you can see it on every gun. The top of the pistol stays open, the shotgun and rifle blink orange on top. A click alone was
+- **Empty:** you can see it on every gun. The top of the pistol stays open, the other guns blink orange on top. A click alone was
   not enough: the owner thought the shotgun had run out.
 - **Ammo counter:** a small screen on the back of every gun shows the shots left in the magazine, big, and the spare rounds, small: `6/16`.
   The big number turns orange for the last quarter of the magazine and red at zero.
@@ -73,6 +73,10 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
 - **Automatic:** the rifle fires for as long as you hold the trigger, and clicks once when it runs dry.
 - **Wild:** keep firing the rifle with one hand and the barrel climbs and wanders, up to 6 degrees, and the bullets go where it points.
   The first shot is always true, so short taps work. A second hand stops it completely (proposed).
+- **Heavy:** in one hand the sniper rifle drifts around, up to 3 degrees, firing or not. A second hand holds it still (proposed).
+- **Scope:** bring it to your eye and the glass shows the sky 3 times bigger. The bullet goes where the crosshair is. The closer your eye,
+  the more you see. Away from your eye the glass is dark (proposed).
+- **Piercing:** a sniper bullet flies on through every duck in its way, and each one counts for the combo.
 - **Pellets:** one flies exactly where you aim, the rest spread evenly around it. A duck in the edge of the pattern still counts.
 - **Two hands:** one hand on the grip, the other squeezes near the front of the gun and steers the barrel. Opening the grip hand sends the gun home.
 - **Letting go** returns the gun to its slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).

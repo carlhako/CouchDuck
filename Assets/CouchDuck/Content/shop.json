@@ -3,6 +3,7 @@
     { "id": "pistol", "name": "Pistol", "weapon": "pistol", "slot": "right armrest", "price": 0 },
     { "id": "second-pistol", "name": "Second pistol", "weapon": "pistol", "slot": "left armrest", "price": 500 },
     { "id": "shotgun", "name": "Shotgun", "weapon": "shotgun", "slot": "right holster", "price": 6000 },
-    { "id": "rifle", "name": "Rifle", "weapon": "rifle", "slot": "left holster", "price": 12000 }
+    { "id": "rifle", "name": "Rifle", "weapon": "rifle", "slot": "left holster", "price": 12000 },
+    { "id": "sniper", "name": "Sniper rifle", "weapon": "sniper", "slot": "left armrest", "price": 20000 }
   ]
 }

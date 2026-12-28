@@ -69,5 +69,35 @@ namespace CouchDuck.Tests
             Assert.That(Shoot(out var end), Is.Null);
             Assert.That(end.z, Is.EqualTo(9.5f).Within(0.01f));
         }
+
+        static List<DuckTarget> ShootThrough(out Vector3 end)
+        {
+            var ducks = new List<DuckTarget>();
+            ShotCaster.CastThrough(new Ray(Here, Vector3.forward), Help, Range, ducks, out end);
+            end -= Here;
+            return ducks;
+        }
+
+        [Test]
+        public void A_piercing_bullet_hits_every_duck_in_line_nearest_first()
+        {
+            var far = Duck(0.6f, 30f);
+            var near = Duck(0f, 10f);
+            var middle = Duck(-0.3f, 20f);
+            Duck(3f, 15f);
+            Assert.That(ShootThrough(out var end), Is.EqualTo(new[] { near, middle, far }));
+            Assert.That(end.z, Is.EqualTo(Range).Within(0.01f));
+        }
+
+        [Test]
+        public void A_piercing_bullet_still_stops_at_a_wall()
+        {
+            var near = Duck(0f, 10f);
+            Ball(0f, 20f);
+            Duck(0f, 30f);
+            Duck(0.6f, 30f);
+            Assert.That(ShootThrough(out var end), Is.EqualTo(new[] { near }));
+            Assert.That(end.z, Is.EqualTo(19.5f).Within(0.01f));
+        }
     }
 }

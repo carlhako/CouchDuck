@@ -122,6 +122,45 @@ def rifle_empty(rng):
     return track
 
 
+def sniper_fire(rng):
+    """One hard crack, then a long echo that comes back from the far side of the marsh."""
+    track = silence(1.6)
+    add(track, noise(rng, 0.02, 0.003), gain=1.8)
+    add(track, noise(rng, 0.2, 0.03, low=5500), gain=2.4)
+    add(track, tone(0.45, 0.1, 160, 40), gain=1.7)
+    add(track, noise(rng, 0.9, 0.2, low=800), gain=1.2)
+    for at, gain in ((0.28, 0.35), (0.52, 0.22), (0.8, 0.12)):
+        add(track, noise(rng, 0.7, 0.16, low=1300, high=200), at=at, gain=gain)
+    return [math.tanh(1.4 * v) for v in track]
+
+
+def sniper_dry(rng):
+    track = silence(0.14)
+    add(track, clack(rng, 2350))
+    return track
+
+
+def sniper_reload(rng):
+    """Magazine in, then the bolt: back, forward, locked."""
+    track = silence(0.62)
+    add(track, clack(rng, 560))
+    add(track, tone(0.1, 0.03, 190, 100), gain=0.6)
+    add(track, noise(rng, 0.09, 0.05, low=4500, high=1300), at=0.17, gain=0.35)
+    add(track, clack(rng, 1250), at=0.24, gain=0.8)
+    add(track, noise(rng, 0.09, 0.05, low=4500, high=1300), at=0.34, gain=0.35)
+    add(track, clack(rng, 1000), at=0.42, gain=1.1)
+    add(track, tone(0.09, 0.03, 260, 140), at=0.42, gain=0.5)
+    return track
+
+
+def sniper_empty(rng):
+    track = silence(0.46)
+    add(track, clack(rng, 520), gain=0.8)
+    add(track, tone(0.14, 0.07, 262), at=0.04, gain=0.5)
+    add(track, tone(0.28, 0.11, 175), at=0.17, gain=0.6)
+    return track
+
+
 def mallard_quack(rng):
     return voice(rng, 0.2, lambda t: 265 - 75 * t)
 
@@ -202,6 +241,7 @@ SOUNDS = {
     shotgun_fire: 1.0, shotgun_dry: 0.4, shotgun_reload: 0.5, shotgun_empty: 0.5,
     shotgun_pump_back: 0.55, shotgun_pump_forward: 0.65,
     rifle_fire: 0.75, rifle_dry: 0.35, rifle_reload: 0.5, rifle_empty: 0.45,
+    sniper_fire: 1.0, sniper_dry: 0.4, sniper_reload: 0.5, sniper_empty: 0.5,
     mallard_quack: 0.6, duck_pop: 0.85, duck_drop: 0.75, duck_thud: 0.8,
     wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35, level_pass: 0.4,
     combo_bell: 0.3, tv_select: 0.3, tv_denied: 0.3, tv_buy: 0.45,

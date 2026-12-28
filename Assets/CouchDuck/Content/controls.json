@@ -8,6 +8,7 @@
   "reloadFlickSeconds": 0.3,
   "pumpPullDistance": 0.06,
   "pumpPushDistance": 0.04,
+  "scopeReach": 0.4,
   "lowAmmoShare": 0.25,
   "clickVibration": 0.2,
   "reloadVibration": 0.5

@@ -65,6 +65,8 @@ and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on
 The foregrip point sits on the gun itself, not on the kicking model.
 `AmmoCounter` is on every gun. Its digits are bars built by `CounterBuilder`, so there is no font. It has two digits per number, and `ContentRules` keeps ammo below 100.
 `WildAim` turns a gun that is fired on and on with one hand, by `wildDegrees` in `weapons.json`. It turns the whole gun, so bullets follow the barrel.
+`HeavyAim` makes a gun drift in one hand, by `swayDegrees`. `piercing` guns use `ShotCaster.CastThrough`, which returns every duck in line.
+`Scope` is only on guns with `zoom`. Its camera sits at the muzzle, so the crosshair is always true, and `ScopeOptics` works out how wide it looks.
 `PumpAction` is only on guns with a pump. It watches the distance between the hands and tells Core when the pump went back and forth.
 
 ## Content
@@ -79,7 +81,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 
 ## VR
 - Unity OpenXR and XR Interaction Toolkit. No Meta SDK, so it also works on other PC VR headsets and keeps licensing simple.
-- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks. Left click fires, right click pumps and held down it steadies the gun like a second hand, R reloads, E drops or takes the gun.
+- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks. Left click fires, right click pumps and held down it steadies the gun like a second hand, R reloads, E drops or takes the gun, F holds it up to the eye or lowers it.
 - Target 90 fps on an RTX 4060, about 11 ms per frame, with 60 ducks on screen.
 - Wing flapping happens in a small shader, not with skeletons. It is fast, and Blender models need no rigging.
 - Ducks, feathers and tracers are pooled and reused.

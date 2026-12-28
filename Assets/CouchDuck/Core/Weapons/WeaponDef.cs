@@ -25,6 +25,12 @@ namespace CouchDuck.Core.Weapons
         public bool automatic;
         /// <summary>The farthest the barrel climbs and wanders when you keep firing with one hand. Bullets go where it points. A second hand stops it.</summary>
         public float wildDegrees;
+        /// <summary>How far a heavy gun drifts around when you hold it with one hand, firing or not. A second hand stops it.</summary>
+        public float swayDegrees;
+        /// <summary>The bullet flies on through every duck in its way.</summary>
+        public bool piercing;
+        /// <summary>How many times bigger things look through its scope. 0 for a gun without one.</summary>
+        public float zoom;
         /// <summary>How far the muzzle jumps. Only for show, it never moves the aim.</summary>
         public float kickDegrees;
         /// <summary>Controller vibration per shot, from 0 to 1.</summary>
