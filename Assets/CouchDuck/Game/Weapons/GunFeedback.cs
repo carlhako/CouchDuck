@@ -52,22 +52,17 @@ namespace CouchDuck.Game.Weapons
             kick = 1f;
             flashLeft = FlashSeconds;
             flash.SetActive(true);
-            Vibrate(gun.Def.vibration, 0.08f);
+            gun.Vibrate(gun.Def.vibration, 0.08f);
         }
 
         void OnDry(DryFired dry)
         {
-            if (dry.Weapon == gun.Weapon.Id) Vibrate(gun.Runner.Content.Controls.clickVibration, 0.02f);
+            if (dry.Weapon == gun.Weapon.Id) gun.Vibrate(gun.Runner.Content.Controls.clickVibration, 0.02f);
         }
 
         void OnReload(WeaponReloaded reload)
         {
-            if (reload.Weapon == gun.Weapon.Id) Vibrate(gun.Runner.Content.Controls.reloadVibration, 0.06f);
-        }
-
-        void Vibrate(float strength, float seconds)
-        {
-            if (gun.Holder != null) gun.Holder.Vibrate(strength, seconds);
+            if (reload.Weapon == gun.Weapon.Id) gun.Vibrate(gun.Runner.Content.Controls.reloadVibration, 0.06f);
         }
 
         // Only the model kicks. The aim and the view stay where the player put them.

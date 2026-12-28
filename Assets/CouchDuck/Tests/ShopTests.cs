@@ -86,13 +86,13 @@ namespace CouchDuck.Tests
             var content = TestContent.Make();
             var cannon = content.Item("cannon");
             cannon.weapon = "canon";
-            cannon.slot = "left armrest";
+            cannon.slot = "ceiling";
             content.Item("gun").price = 5;
             Assert.That(ContentRules.Problems(content), Is.SupersetOf(new[]
             {
                 "shop: nothing is free, so a new player has no gun",
                 "shop cannon: there is no weapon called 'canon'",
-                "shop: 'left armrest' is used twice",
+                "shop cannon: there is no slot called 'ceiling'",
             }));
         }
     }

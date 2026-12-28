@@ -14,6 +14,7 @@ namespace CouchDuck.Game.Weapons
         [SerializeField] string item;
         [SerializeField] Transform slot;
         [SerializeField] Transform muzzle;
+        [SerializeField] Transform foregrip;
 
         ReloadGesture gesture;
         Pose droppedAt;
@@ -23,27 +24,45 @@ namespace CouchDuck.Game.Weapons
         /// <summary>Its entry in shop.json. The gun is switched off until you own it.</summary>
         public string Item => item;
         public Transform Slot => slot;
+        /// <summary>Where a second hand can hold it. Null for a gun that needs only one.</summary>
+        public Transform Foregrip => foregrip;
         public WeaponDef Def { get; private set; }
         public Weapon Weapon { get; private set; }
         /// <summary>Null while the gun is in its slot or on the way there.</summary>
         public Hand Holder { get; private set; }
+        /// <summary>The second hand, on the foregrip. Null if there is none.</summary>
+        public Hand Support { get; private set; }
 
         /// <summary>A bullet went from the first point to the second.</summary>
         public event Action<Vector3, Vector3> Shot;
 
-        public void Configure(HuntRunner huntRunner, string shopItem, Transform homeSlot, Transform muzzlePoint)
+        public void Configure(HuntRunner huntRunner, string shopItem, Transform homeSlot, Transform muzzlePoint, Transform secondHandPoint = null)
         {
             runner = huntRunner;
             item = shopItem;
             slot = homeSlot;
             muzzle = muzzlePoint;
+            foregrip = secondHandPoint;
         }
 
         void Awake()
         {
             Def = runner.Content.Weapon(runner.Content.Item(item).weapon);
-            Weapon = runner.Hunt.AddWeapon(Def.id);
+            Weapon = runner.Hunt.AddWeapon(item);
             gesture = new ReloadGesture(runner.Content.Controls);
+        }
+
+        void OnEnable() => Application.onBeforeRender += FollowHands;
+        void OnDisable() => Application.onBeforeRender -= FollowHands;
+
+        /// <summary>Gives the gun another slot. It flies there, unless it is being held or was not on the couch.</summary>
+        public void MoveTo(Transform newSlot)
+        {
+            if (slot == newSlot) return;
+            slot = newSlot;
+            if (Holder != null) return;
+            FlyFromHere();
+            if (!gameObject.activeSelf) Land();
         }
 
         public void Take(Hand hand)
@@ -53,22 +72,59 @@ namespace CouchDuck.Game.Weapons
             // As a child it follows the hand's last-moment tracking update, so it never lags behind.
             transform.SetParent(hand.transform, false);
             transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            Close(hand);
+        }
+
+        /// <summary>The second hand takes the foregrip and steers the barrel from now on.</summary>
+        public void Steady(Hand hand)
+        {
+            Support = hand;
+            Close(hand);
+        }
+
+        public void LetGoOfForegrip()
+        {
+            Support.ShowEmpty(true);
+            Support = null;
+            transform.localRotation = Quaternion.identity;
+        }
+
+        /// <summary>The hand on the grip opened, so the gun goes home, whatever the second hand does.</summary>
+        public void LetGo()
+        {
+            if (Support != null) Support.ShowEmpty(true);
+            Support = null;
+            Holder.ShowEmpty(true);
+            Holder = null;
+            FlyFromHere();
+            runner.Hunt.PutAway(Weapon.Id);
+        }
+
+        /// <summary>Shakes every hand that holds the gun. Strength from 0 to 1.</summary>
+        public void Vibrate(float strength, float seconds)
+        {
+            if (Holder != null) Holder.Vibrate(strength, seconds);
+            if (Support != null) Support.Vibrate(strength, seconds);
+        }
+
+        void Close(Hand hand)
+        {
             hand.ShowEmpty(false);
             hand.Vibrate(runner.Content.Controls.clickVibration, 0.03f);
         }
 
-        public void LetGo()
+        // Once for the shot and once more just before drawing, when the hands get their last-moment update.
+        void FollowHands()
         {
-            Holder.ShowEmpty(true);
-            Holder = null;
-            transform.SetParent(slot, true);
-            droppedAt = new Pose(transform.localPosition, transform.localRotation);
-            returned = 0f;
-            runner.Hunt.PutAway(Weapon.Id);
+            if (Support == null) return;
+            var grip = Holder.transform;
+            transform.rotation = TwoHandHold.Rotation(new Pose(grip.position, grip.rotation), Support.transform.position,
+                transform.InverseTransformPoint(foregrip.position));
         }
 
         void Update()
         {
+            FollowHands();
             if (Holder == null)
             {
                 FlyHome();
@@ -81,6 +137,8 @@ namespace CouchDuck.Game.Weapons
             {
                 Fire();
                 if (panel != null) panel.Shoot(point);
+                // The TV may just have sent this very gun home.
+                if (Holder == null) return;
             }
 
             if (gesture.Step(ReloadGesture.PitchOf(transform.forward), Time.deltaTime))
@@ -95,6 +153,19 @@ namespace CouchDuck.Game.Weapons
             var duck = ShotCaster.Cast(aim, controls.aimHelpRadius, controls.shotRange, out var end);
             Shot?.Invoke(muzzle.position, end);
             if (duck != null) runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck.Duck);
+        }
+
+        void FlyFromHere()
+        {
+            transform.SetParent(slot, true);
+            droppedAt = new Pose(transform.localPosition, transform.localRotation);
+            returned = 0f;
+        }
+
+        void Land()
+        {
+            returned = 1f;
+            transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         }
 
         void FlyHome()

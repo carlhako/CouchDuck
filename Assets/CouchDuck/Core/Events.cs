@@ -114,6 +114,9 @@ namespace CouchDuck.Core
         public ItemBought(string item) => Item = item;
     }
 
+    /// <summary>Guns moved to other slots, on to the couch or off it. Hunt.Progress.Couch says what is where now.</summary>
+    public readonly struct CouchChanged { }
+
     /// <summary>The bank changed. Total is what there is to spend now.</summary>
     public readonly struct PointsChanged
     {

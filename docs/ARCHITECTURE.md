@@ -47,7 +47,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought CouchChanged`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -58,7 +58,11 @@ Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 which is only text and buttons, so tests can read it. `TvScreen` draws it with UI Toolkit on a texture. The looks are in `Tv.tss`.
 Guns and empty hands (`HandPointer`) press buttons through `ShotPanel`. Anything with one can be pointed at and pressed.
 
-Every item in `shop.json` is a gun in the scene, switched off until you own it.
+## Guns on the couch
+Every item in `shop.json` is a gun in the scene. `Loadout` (Core) knows which three are in the slots, `Hunt.PutOnCouch` changes it,
+and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on the couch never counts.
+`Armoury` also decides which hand holds what. A gun with a `Foregrip` can take a second hand, and `TwoHandHold` does the aiming math.
+The foregrip point sits on the gun itself, not on the kicking model.
 
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
@@ -86,7 +90,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 
 ## Save file
 `save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.
-A damaged file is kept as `.broken`. `PointsChanged` triggers a save. Mouse test runs use `save-mouse.json`, so they never touch real progress.
+A damaged file is kept as `.broken`. `PointsChanged` and `CouchChanged` trigger a save. Mouse test runs use `save-mouse.json`, so they never touch real progress.
 
 ## Ready for later, without building it now
 - **Multiplayer:** Core owns all game state, spawns come from a seed, events carry `PlayerId`, and the couch has two seat positions. No networking package until that milestone.

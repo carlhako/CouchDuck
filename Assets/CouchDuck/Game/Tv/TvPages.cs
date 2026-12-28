@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Content;
+using CouchDuck.Core.Economy;
 
 namespace CouchDuck.Game.Tv
 {
@@ -14,6 +15,9 @@ namespace CouchDuck.Game.Tv
         public Action<string> Play = _ => { };
         public Action OpenLevels = () => { };
         public Action OpenShop = () => { };
+        public Action OpenGuns = () => { };
+        /// <summary>Asks which gun goes in this slot.</summary>
+        public Action<string> OpenSlot = _ => { };
 
         public TvPages(Hunt hunt, GameContent content) => (this.hunt, this.content) = (hunt, content);
 
@@ -29,6 +33,40 @@ namespace CouchDuck.Game.Tv
             }
 
             page.Links.Add(new TvChoice("Shop", "", OpenShop));
+            page.Links.Add(new TvChoice("Guns", "", OpenGuns));
+            return page;
+        }
+
+        /// <summary>The three places on the couch and what is in them.</summary>
+        public TvPage Guns()
+        {
+            var page = new TvPage { Title = "Your guns", Corner = Bank(), Detail = "Pick a place to change its gun" };
+            foreach (var slot in ItemDef.Slots)
+            {
+                var item = hunt.Progress.Couch.In(slot);
+                page.Choices.Add(new TvChoice(Capital(slot), item == null ? "Empty" : content.Item(item).name, () => OpenSlot(slot)));
+            }
+
+            page.Links.Add(new TvChoice("Levels", "", OpenLevels));
+            page.Links.Add(new TvChoice("Shop", "", OpenShop));
+            return page;
+        }
+
+        /// <summary>Every gun you own, to put in one slot.</summary>
+        public TvPage Slot(string slot)
+        {
+            var page = new TvPage { Title = Capital(slot), Corner = Bank() };
+            foreach (var item in content.Shop.Where(i => hunt.Owns(i.id)))
+            {
+                var now = hunt.Progress.Couch.SlotOf(item.id);
+                page.Choices.Add(new TvChoice(item.name, now == null ? "At home" : now == slot ? "Here now" : Capital(now), () =>
+                {
+                    hunt.PutOnCouch(item.id, slot);
+                    OpenGuns();
+                }));
+            }
+
+            page.Links.Add(new TvChoice("Back", "", OpenGuns));
             return page;
         }
 
@@ -44,6 +82,7 @@ namespace CouchDuck.Game.Tv
             }
 
             page.Links.Add(new TvChoice("Levels", "", OpenLevels));
+            page.Links.Add(new TvChoice("Guns", "", OpenGuns));
             return page;
         }
 
@@ -67,6 +106,8 @@ namespace CouchDuck.Game.Tv
             page.Links.Add(new TvChoice("Shop", "", OpenShop));
             return page;
         }
+
+        static string Capital(string text) => char.ToUpperInvariant(text[0]) + text.Substring(1);
 
         string Bank() => $"{hunt.Progress.Points:N0} points";
     }

@@ -14,6 +14,8 @@ namespace CouchDuck.Core.Weapons
         double nextShotAt = double.NegativeInfinity;
 
         public int Id { get; }
+        /// <summary>Its entry in shop.json.</summary>
+        public string Item { get; }
         public string Type => def.id;
         public int Damage => def.damage;
         public int Magazine => def.magazine;
@@ -24,9 +26,10 @@ namespace CouchDuck.Core.Weapons
         /// <summary>Not a single round left for this wave.</summary>
         public bool Spent => Loaded == 0 && Reserve == 0;
 
-        internal Weapon(int id, WeaponDef def)
+        internal Weapon(int id, string item, WeaponDef def)
         {
             Id = id;
+            Item = item;
             this.def = def;
             Refill();
         }

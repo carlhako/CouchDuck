@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using CouchDuck.Core.Economy;
 using CouchDuck.Editor;
 using CouchDuck.Game.Audio;
 using CouchDuck.Game.Boot;
@@ -48,7 +49,16 @@ namespace CouchDuck.Tests
         });
 
         [Test]
-        public void Every_gun_in_the_shop_waits_in_its_slot_within_reach() => WithScene(scene =>
+        public void Every_slot_on_the_couch_is_within_reach() => WithScene(scene =>
+        {
+            var slots = Find<Armoury>(scene).Slots;
+            Assert.That(slots.Select(s => s.name), Is.EqualTo(ItemDef.Slots.Select(s => char.ToUpper(s[0]) + s.Substring(1) + " slot")));
+            foreach (var slot in slots)
+                Assert.That(Vector3.Distance(slot.position, SceneBuilder.EyePoint), Is.LessThan(0.75f), slot.name);
+        });
+
+        [Test]
+        public void Every_gun_in_the_shop_waits_switched_off_in_a_slot() => WithScene(scene =>
         {
             var guns = Find<Armoury>(scene).Guns;
             Assert.That(guns.Select(g => g.Item), Is.EqualTo(TestContent.Real().Shop.Select(i => i.id)));
@@ -58,7 +68,7 @@ namespace CouchDuck.Tests
                 Assert.That(gun.Runner, Is.EqualTo(Find<HuntRunner>(scene)));
                 Assert.That(gun.transform.parent, Is.EqualTo(gun.Slot));
                 Assert.That(gun.transform.localPosition, Is.EqualTo(Vector3.zero));
-                Assert.That(Vector3.Distance(gun.transform.position, SceneBuilder.EyePoint), Is.LessThan(0.75f));
+                Assert.That(Find<Armoury>(scene).Slots, Does.Contain(gun.Slot));
             }
         });
 

@@ -1,4 +1,6 @@
+using System;
 using System.Linq;
+using CouchDuck.Core.Economy;
 using CouchDuck.Game.Audio;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Rig;
@@ -68,9 +70,11 @@ namespace CouchDuck.Editor
         static void BuildWeapons(HuntRunner runner, params GameObject[] rigs)
         {
             var armoury = new GameObject("Weapons").AddComponent<Armoury>();
-            var guns = runner.ReadContent().Shop.Select(item => GunBuilder.Build(runner, item, Slot(item.slot, armoury.transform))).ToArray();
+            var slots = ItemDef.Slots.Select(name => Slot(name, armoury.transform)).ToArray();
+            var guns = runner.ReadContent().Shop
+                .Select(item => GunBuilder.Build(runner, item, slots[Array.IndexOf(ItemDef.Slots, item.slot)])).ToArray();
             var hands = rigs.SelectMany(rig => rig.GetComponentsInChildren<Hand>(true)).ToArray();
-            armoury.Configure(runner, hands, guns);
+            armoury.Configure(runner, hands, guns, slots);
         }
 
         static Transform Slot(string name, Transform parent)
@@ -79,7 +83,8 @@ namespace CouchDuck.Editor
             {
                 case "right armrest": return BuildParts.Child("Right armrest slot", parent, new Vector3(ArmrestX, 0.72f, 0.2f));
                 case "left armrest": return BuildParts.Child("Left armrest slot", parent, new Vector3(-ArmrestX, 0.72f, 0.2f));
-                default: throw new System.ArgumentException($"SceneBuilder has no place for the slot '{name}' yet");
+                case "side table": return BuildParts.Child("Side table slot", parent, new Vector3(0.58f, 0.76f, 0.12f));
+                default: throw new ArgumentException($"SceneBuilder has no place for the slot '{name}' yet");
             }
         }
 
@@ -120,6 +125,12 @@ namespace CouchDuck.Editor
             BuildParts.Box("Right armrest", couch, new Vector3(ArmrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
             BuildParts.Box("Right gun stand", couch, new Vector3(ArmrestX, 0.625f, 0.19f), new Vector3(0.06f, 0.05f, 0.08f), cushion);
             BuildParts.Box("Left gun stand", couch, new Vector3(-ArmrestX, 0.625f, 0.19f), new Vector3(0.06f, 0.05f, 0.08f), cushion);
+
+            // Right next to the couch, so you can reach it without leaning.
+            var table = new GameObject("Side table").transform;
+            BuildParts.Box("Top", table, new Vector3(0.67f, 0.625f, 0.12f), new Vector3(0.34f, 0.03f, 0.4f), frame);
+            BuildParts.Box("Leg", table, new Vector3(0.67f, 0.305f, 0.12f), new Vector3(0.06f, 0.61f, 0.06f), frame);
+            BuildParts.Box("Gun stand", table, new Vector3(0.58f, 0.665f, 0.11f), new Vector3(0.06f, 0.05f, 0.08f), cushion);
         }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core.Content;
+using CouchDuck.Core.Economy;
 using CouchDuck.Core.Save;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
@@ -28,12 +29,13 @@ namespace CouchDuck.Core
         {
             this.content = content;
             Progress = new Progress(save);
+            FillCouch(save.couch ?? Array.Empty<string>());
         }
 
-        /// <summary>Puts a gun on the couch. Its Id is what every other command and event uses.</summary>
-        public Weapon AddWeapon(string type)
+        /// <summary>Makes the gun of a shop item usable. Its Id is what every other command and event uses.</summary>
+        public Weapon AddWeapon(string item)
         {
-            var weapon = new Weapon(weapons.Count, content.Weapon(type));
+            var weapon = new Weapon(weapons.Count, item, content.Weapon(content.Item(item).weapon));
             weapons.Add(weapon);
             return weapon;
         }
@@ -46,8 +48,23 @@ namespace CouchDuck.Core
             var price = content.Item(item).price;
             if (InLevel || Owns(item) || Progress.Points < price) return false;
             Progress.Buy(item, price);
+            // You want to try what you just paid for, so on a full couch it takes the place of another gun.
+            if (!Progress.Couch.PutInEmpty(content.Item(item))) Progress.Couch.Put(item, content.Item(item).slot);
             Events.Publish(new ItemBought(item));
+            Events.Publish(new CouchChanged());
             Events.Publish(new PointsChanged(Progress.Points));
+            return true;
+        }
+
+        /// <summary>
+        /// Puts a gun in a slot. The gun that was there swaps places with it, or leaves the couch.
+        /// False if it is not yours, already there, or a level is going on.
+        /// </summary>
+        public bool PutOnCouch(string item, string slot)
+        {
+            if (InLevel || !Owns(item) || Progress.Couch.In(slot) == item) return false;
+            Progress.Couch.Put(item, slot);
+            Events.Publish(new CouchChanged());
             return true;
         }
 
@@ -121,6 +138,15 @@ namespace CouchDuck.Core
             return true;
         }
 
+        // Puts everything back where it was. Whatever has no place yet takes an empty slot, so a new player finds the free gun.
+        void FillCouch(string[] saved)
+        {
+            foreach (var (item, slot) in saved.Zip(ItemDef.Slots, (item, slot) => (item, slot)))
+                if (content.Shop.Any(i => i.id == item) && Owns(item) && !Progress.Couch.Has(item)) Progress.Couch.Put(item, slot);
+            foreach (var item in content.Shop)
+                if (Owns(item.id) && !Progress.Couch.Has(item.id)) Progress.Couch.PutInEmpty(item);
+        }
+
         void StartNextWave()
         {
             var def = level.NextWave(out var seed);
@@ -132,7 +158,8 @@ namespace CouchDuck.Core
         void TickWave(double seconds)
         {
             // Checked here and not in Fire, so the very last bullet still gets to hit something.
-            if (weapons.TrueForAll(weapon => weapon.Spent)) wave.Flee();
+            // Guns that stayed at home do not count.
+            if (weapons.TrueForAll(weapon => weapon.Spent || !Progress.Couch.Has(weapon.Item))) wave.Flee();
             // A listener may already have cleared the sky.
             wave?.Tick(seconds);
             EndWaveIfOver();

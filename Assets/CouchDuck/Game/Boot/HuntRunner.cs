@@ -43,8 +43,9 @@ namespace CouchDuck.Game.Boot
         {
             Content = ReadContent();
             Hunt = new Hunt(Content, LoadSave());
-            // Points change whenever there is something worth saving.
+            // Passing a level and buying both change the points.
             Hunt.Events.Subscribe<PointsChanged>(_ => Save());
+            Hunt.Events.Subscribe<CouchChanged>(_ => Save());
         }
 
         void Update() => Hunt.Tick(Time.deltaTime);

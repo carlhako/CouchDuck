@@ -11,7 +11,7 @@ Items marked (proposed) were filled in by Claude and can be changed freely. All 
 1. **Lobby.** Sit on the couch. An old TV in front shows levels and the shop. Shoot a button to press it, or point an empty hand
    at it and pull the trigger. A dot shows where you point, only on the TV and never in the sky.
    During a level it shows the wave, your hits against the pass mark, and your points.
-2. **Load up.** Put weapons in the couch slots.
+2. **Load up.** Pick what goes in the three couch slots, on the TV under Guns.
 3. **Play a level.** 3 to 5 waves. Ammo refills at the start of each wave.
 4. **Result.** Hit every pass mark to unlock the next level.
 5. **Spend points.** Everything you buy is permanent.
@@ -47,6 +47,7 @@ Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos
 ## Weapons
 Each weapon has its own ammo, so bringing more weapons means more ammo. Three slots hold it in check:
 left armrest, right armrest, side table. Each pistol takes one slot.
+A new gun goes in an empty slot. On a full couch it takes the place of another gun, which you can bring back on the TV (proposed).
 
 | Weapon | Price | Damage | Magazine | Ammo per wave | Handling |
 |---|---|---|---|---|---|
@@ -63,6 +64,7 @@ left armrest, right armrest, side table. Each pistol takes one slot.
   - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
   - A fully upgraded pistol could earn the burst (proposed).
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
+- **Two hands:** one hand on the grip, the other squeezes near the front of the gun and steers the barrel. Opening the grip hand sends the gun home.
 - **Letting go** returns the gun to its slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
 - **Aim help:** shots are instant and slightly wider than a real bullet. Strength is a setting.
 - **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The view itself never shakes.

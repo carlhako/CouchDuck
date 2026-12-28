@@ -43,6 +43,8 @@ namespace CouchDuck.Game.Tv
                 Play = level => hunt.StartLevel(runner.Content.Level(level), seeds.Next()),
                 OpenLevels = () => screen.Show(pages.Levels()),
                 OpenShop = () => screen.Show(pages.Shop()),
+                OpenGuns = () => screen.Show(pages.Guns()),
+                OpenSlot = slot => screen.Show(pages.Slot(slot)),
             };
 
             hunt.Events.Subscribe<LevelEnded>(ended =>

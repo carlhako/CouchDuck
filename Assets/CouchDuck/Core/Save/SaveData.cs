@@ -12,5 +12,7 @@ namespace CouchDuck.Core.Save
         public int points;
         public string[] passedLevels = Array.Empty<string>();
         public string[] ownedItems = Array.Empty<string>();
+        /// <summary>One item per couch slot, in the order of ItemDef.Slots. An empty text is an empty slot.</summary>
+        public string[] couch = Array.Empty<string>();
     }
 }

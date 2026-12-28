@@ -32,6 +32,7 @@ namespace CouchDuck.Tests
             Record<LevelEnded>();
             Record<PointsChanged>();
             Record<ItemBought>();
+            Record<CouchChanged>();
         }
     }
 

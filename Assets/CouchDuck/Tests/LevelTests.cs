@@ -155,11 +155,24 @@ namespace CouchDuck.Tests
         [Test]
         public void Ducks_stay_while_any_gun_has_a_round_left()
         {
+            hunt = new Hunt(TestContent.Make(), new SaveData { ownedItems = new[] { "cannon" } });
+            gun = hunt.AddWeapon("gun");
+            log = new EventLog(hunt.Events);
             hunt.AddWeapon("cannon");
             StartLevel(1);
             EmptyTheGun();
             hunt.Tick(1);
             Assert.That(log.Of<DucksFled>(), Is.Empty);
+        }
+
+        [Test]
+        public void Rounds_in_a_gun_that_is_not_on_the_couch_do_not_count()
+        {
+            hunt.AddWeapon("cannon");
+            StartLevel(1);
+            EmptyTheGun();
+            hunt.Tick(1);
+            Assert.That(log.Of<DucksFled>(), Has.Count.EqualTo(1));
         }
     }
 }

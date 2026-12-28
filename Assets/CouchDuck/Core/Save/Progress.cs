@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CouchDuck.Core.Economy;
 
 namespace CouchDuck.Core.Save
 {
@@ -12,6 +13,8 @@ namespace CouchDuck.Core.Save
 
         /// <summary>Points in the bank, ready to spend.</summary>
         public int Points { get; private set; }
+        /// <summary>What you take into the next level.</summary>
+        public Loadout Couch { get; } = new Loadout();
 
         internal Progress(SaveData save)
         {
@@ -37,7 +40,10 @@ namespace CouchDuck.Core.Save
             Points -= price;
         }
 
-        public SaveData ToSave() => new SaveData { points = Points, passedLevels = Sorted(passedLevels), ownedItems = Sorted(ownedItems) };
+        public SaveData ToSave() => new SaveData
+        {
+            points = Points, passedLevels = Sorted(passedLevels), ownedItems = Sorted(ownedItems), couch = Couch.ToSave(),
+        };
 
         static string[] Sorted(IEnumerable<string> ids) => ids.OrderBy(id => id, StringComparer.Ordinal).ToArray();
     }

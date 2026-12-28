@@ -79,10 +79,6 @@ namespace CouchDuck.Core.Content
                 need(content.Weapons.Any(w => w.id == item.weapon), $"shop {item.id}: there is no weapon called '{item.weapon}'");
                 need(ItemDef.Slots.Contains(item.slot), $"shop {item.id}: there is no slot called '{item.slot}'");
             }
-
-            // Until M3 lets you choose what to load up, everything you own is on the couch at once.
-            foreach (var slot in content.Shop.GroupBy(i => i.slot).Where(g => g.Count() > 1))
-                need(false, $"shop: '{slot.Key}' is used twice");
         }
 
         static bool IsShare(float value) => value >= 0 && value <= 1;
@@ -135,9 +131,10 @@ namespace CouchDuck.Core.Content
             need(duck != null, $"{name}: there is no duck called '{wave.duck}'");
             if (duck == null || duck.health <= 0) return;
 
-            // With everything in the shop on the couch. Whether a cheaper loadout is enough is a balance question.
+            // With the best guns in the shop on the couch. Whether a cheaper loadout is enough is a balance question.
             var killable = content.Shop.SelectMany(i => content.Weapons.Where(w => w.id == i.weapon && w.damage > 0))
-                .Sum(w => w.ammoPerWave / ((duck.health + w.damage - 1) / w.damage));
+                .Select(w => w.ammoPerWave / ((duck.health + w.damage - 1) / w.damage))
+                .OrderByDescending(kills => kills).Take(ItemDef.Slots.Length).Sum();
             need(killable >= wave.passMark, $"{name}: too little ammo to reach the pass mark");
         }
     }
