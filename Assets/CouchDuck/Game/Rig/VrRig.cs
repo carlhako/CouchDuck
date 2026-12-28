@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
 using UnityEngine.XR;
 
 namespace CouchDuck.Game.Rig
@@ -17,7 +18,6 @@ namespace CouchDuck.Game.Rig
 
         readonly List<XRInputSubsystem> inputs = new List<XRInputSubsystem>();
         InputAction recentre;
-        InputAction tracked;
         bool recentreWanted = true;
 
         public void Configure(Transform space, Transform headTransform, Transform eye)
@@ -33,13 +33,11 @@ namespace CouchDuck.Game.Rig
             recentre.AddBinding("<XRController>{LeftHand}/{Primary2DAxisClick}");
             recentre.AddBinding("<XRController>{RightHand}/{Primary2DAxisClick}");
             recentre.performed += _ => recentreWanted = true;
-            tracked = new InputAction("Head tracked", InputActionType.Button, "<XRHMD>/isTracked");
         }
 
         void OnEnable()
         {
             recentre.Enable();
-            tracked.Enable();
             SubsystemManager.GetSubsystems(inputs);
             foreach (var input in inputs) input.trackingOriginUpdated += OnTrackingOriginUpdated;
         }
@@ -48,20 +46,25 @@ namespace CouchDuck.Game.Rig
         {
             foreach (var input in inputs) input.trackingOriginUpdated -= OnTrackingOriginUpdated;
             recentre.Disable();
-            tracked.Disable();
         }
 
-        void OnDestroy()
+        void OnDestroy() => recentre.Dispose();
+
+        /// <summary>
+        /// Asks the headset itself. An InputAction only hears tracking start, so when it missed that, for example because
+        /// it was reset while you were playing, recentring was dead until the next start of the game.
+        /// </summary>
+        public static bool HeadIsTracked()
         {
-            recentre.Dispose();
-            tracked.Dispose();
+            var headset = InputSystem.GetDevice<XRHMD>();
+            return headset != null && headset.isTracked.isPressed;
         }
 
         void OnTrackingOriginUpdated(XRInputSubsystem _) => recentreWanted = true;
 
         void LateUpdate()
         {
-            if (!recentreWanted || !tracked.IsPressed()) return;
+            if (!recentreWanted || !HeadIsTracked()) return;
             recentreWanted = false;
             var headPose = new Pose(head.localPosition, head.localRotation);
             var space = SeatAlignment.TrackingSpaceFor(headPose, new Pose(eyePoint.position, eyePoint.rotation));
