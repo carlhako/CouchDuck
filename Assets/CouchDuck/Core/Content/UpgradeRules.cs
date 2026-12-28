@@ -14,7 +14,7 @@ namespace CouchDuck.Core.Content
                 need(false, $"upgrades: {twice.Key.weapon} {twice.Key.track} is listed twice");
 
             var good = content.Upgrades.Where(u => CheckOne(content, u, need)).ToList();
-            foreach (var weapon in content.Weapons) CheckResults(weapon, good.Where(u => u.weapon == weapon.id).ToList(), need);
+            foreach (var weapon in content.Weapons) CheckResults(weapon, ContentRules.GunsLike(content, weapon), good.Where(u => u.weapon == weapon.id).ToList(), need);
         }
 
         static bool CheckOne(GameContent content, UpgradeDef upgrade, ContentRules.Check need)
@@ -41,11 +41,11 @@ namespace CouchDuck.Core.Content
         }
 
         // Every mix of finished and untouched tracks. If the gun is fine in all of those, it is fine anywhere in between.
-        static void CheckResults(WeaponDef weapon, List<UpgradeDef> upgrades, ContentRules.Check need)
+        static void CheckResults(WeaponDef weapon, int guns, List<UpgradeDef> upgrades, ContentRules.Check need)
         {
             // A gun that is wrong by itself already got its own line.
             var fine = true;
-            ContentRules.CheckWeapon(weapon, "", (ok, _) => fine &= ok);
+            ContentRules.CheckWeapon(weapon, "", guns, (ok, _) => fine &= ok);
             if (!fine) return;
 
             var problems = new HashSet<string>();
@@ -55,7 +55,7 @@ namespace CouchDuck.Core.Content
                 for (var i = 0; i < upgrades.Count; i++)
                     if ((mix & 1 << i) != 0)
                         foreach (var change in upgrades[i].eachStep) change.Apply(stats, upgrades[i].prices.Length);
-                ContentRules.CheckWeapon(stats, $"upgraded weapon {weapon.id}", (ok, problem) => { if (!ok) problems.Add(problem); });
+                ContentRules.CheckWeapon(stats, $"upgraded weapon {weapon.id}", guns, (ok, problem) => { if (!ok) problems.Add(problem); });
             }
 
             foreach (var problem in problems) need(false, problem);

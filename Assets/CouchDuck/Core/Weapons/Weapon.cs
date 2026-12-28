@@ -26,16 +26,24 @@ namespace CouchDuck.Core.Weapons
         /// <summary>Kills blow the duck up. Otherwise it drops out of the sky.</summary>
         public bool Bursts => Stats.kill == "burst";
         public int Loaded { get; private set; }
-        public int Reserve { get; private set; }
+        /// <summary>What it can still load. Guns of the same kind share this.</summary>
+        public int Reserve => Pile.LeftFor(this);
+        /// <summary>Someone holds it, so its magazine is not for its twins.</summary>
+        public bool InHand { get; internal set; }
         /// <summary>Fired, and it will not fire again until it is pumped. Reloading does not help.</summary>
         public bool NeedsPump { get; private set; }
         /// <summary>Not a single round left for this wave.</summary>
         public bool Spent => Loaded == 0 && Reserve == 0;
 
-        internal Weapon(int id, string item, WeaponDef stats, SpecialDef special)
+        internal AmmoPile Pile { get; }
+        internal int FullLoad => Math.Min(Stats.magazine, Stats.ammoPerWave);
+
+        internal Weapon(int id, string item, WeaponDef stats, SpecialDef special, AmmoPile pile)
         {
             Id = id;
             Item = item;
+            Pile = pile;
+            pile.Add(this);
             Upgrade(stats, special);
         }
 
@@ -68,11 +76,17 @@ namespace CouchDuck.Core.Weapons
         /// <summary>Tops up the magazine. Rounds still in it are kept, so reloading early costs nothing.</summary>
         internal bool Reload()
         {
-            var moved = Math.Min(Stats.magazine - Loaded, Reserve);
-            if (moved == 0) return false;
+            var moved = Pile.Take(this, Stats.magazine - Loaded);
             Loaded += moved;
-            Reserve -= moved;
-            return true;
+            return moved > 0;
+        }
+
+        /// <returns>How many rounds came out, at most as many as you want.</returns>
+        internal int Unload(int wanted)
+        {
+            var moved = Math.Min(wanted, Loaded);
+            Loaded -= moved;
+            return moved;
         }
 
         /// <summary>Better numbers from now on, and a full magazine to try them with.</summary>
@@ -85,9 +99,9 @@ namespace CouchDuck.Core.Weapons
 
         internal void Refill()
         {
-            Loaded = Math.Min(Stats.magazine, Stats.ammoPerWave);
-            Reserve = Stats.ammoPerWave - Loaded;
+            Loaded = FullLoad;
             NeedsPump = false;
+            Pile.Refill();
         }
     }
 }

@@ -22,7 +22,7 @@ namespace CouchDuck.Core.Content
             CheckIds("levels", content.Levels.Select(l => l.id), Need);
             CheckIds("shop", content.Shop.Select(i => i.id), Need);
 
-            foreach (var weapon in content.Weapons) CheckWeapon(weapon, $"weapon {weapon.id}", Need);
+            foreach (var weapon in content.Weapons) CheckWeapon(weapon, $"weapon {weapon.id}", GunsLike(content, weapon), Need);
 
             foreach (var d in content.Ducks)
             {
@@ -54,14 +54,18 @@ namespace CouchDuck.Core.Content
 
         internal delegate void Check(bool ok, string problem);
 
-        internal static void CheckWeapon(WeaponDef w, string name, Check need)
+        /// <summary>How many guns of this kind can be on the couch.</summary>
+        internal static int GunsLike(GameContent content, WeaponDef weapon) => Math.Max(1, content.Shop.Count(i => i.weapon == weapon.id));
+
+        /// <param name="guns">How many of them share their ammo.</param>
+        internal static void CheckWeapon(WeaponDef w, string name, int guns, Check need)
         {
             need(w.damage > 0, $"{name}: damage must be above 0");
             need(w.pellets > 0, $"{name}: pellets must be above 0");
             need(w.spreadDegrees >= 0 && w.spreadDegrees < 45, $"{name}: spreadDegrees must be from 0 to 45");
             need(w.magazine > 0, $"{name}: magazine must be above 0");
             need(w.ammoPerWave >= w.magazine, $"{name}: ammoPerWave must fill at least one magazine");
-            need(w.magazine < 100 && w.ammoPerWave - w.magazine < 100,
+            need(w.magazine < 100 && guns * w.ammoPerWave - w.magazine < 100,
                 $"{name}: magazine and spare rounds must each stay below 100, the counter has two digits");
             need(w.shotsPerSecond > 0, $"{name}: shotsPerSecond must be above 0");
             need(w.wildDegrees >= 0 && w.wildDegrees < 45, $"{name}: wildDegrees must be from 0 to 45");

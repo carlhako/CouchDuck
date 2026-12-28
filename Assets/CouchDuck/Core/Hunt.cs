@@ -40,7 +40,8 @@ namespace CouchDuck.Core
         public Weapon AddWeapon(string item)
         {
             var type = content.Item(item).weapon;
-            var weapon = new Weapon(weapons.Count, item, Upgrades.Stats(type), Upgrades.Special(type));
+            var pile = weapons.Find(w => w.Type == type)?.Pile ?? new AmmoPile(OnCouch);
+            var weapon = new Weapon(weapons.Count, item, Upgrades.Stats(type), Upgrades.Special(type), pile);
             weapons.Add(weapon);
             return weapon;
         }
@@ -55,6 +56,7 @@ namespace CouchDuck.Core
             Progress.Buy(item, price);
             // You want to try what you just paid for, so on a full couch it takes the place of another gun.
             if (!Progress.Couch.PutInEmpty(content.Item(item))) Progress.Couch.Put(item, content.Item(item).slot);
+            ShareAmmo();
             Events.Publish(new ItemBought(item));
             Events.Publish(new CouchChanged());
             Events.Publish(new PointsChanged(Progress.Points));
@@ -84,6 +86,7 @@ namespace CouchDuck.Core
         {
             if (!Owns(item) || Progress.Couch.In(slot) == item || (InLevel && !Progress.Couch.Has(item))) return false;
             Progress.Couch.Put(item, slot);
+            ShareAmmo();
             Events.Publish(new CouchChanged());
             return true;
         }
@@ -146,9 +149,13 @@ namespace CouchDuck.Core
             return true;
         }
 
+        /// <summary>A hand took the gun, so its twins can no longer use what is loaded in it.</summary>
+        public void PickUp(int weaponId) => weapons[weaponId].InHand = true;
+
         /// <summary>The gun went back to its slot. Between waves that refills it, so there is always something to play with.</summary>
         public void PutAway(int weaponId)
         {
+            weapons[weaponId].InHand = false;
             if (!InWave) weapons[weaponId].Refill();
         }
 
@@ -185,6 +192,15 @@ namespace CouchDuck.Core
                 if (Owns(item.id) && !Progress.Couch.Has(item.id)) Progress.Couch.PutInEmpty(item);
         }
 
+        bool OnCouch(Weapon weapon) => Progress.Couch.Has(weapon.Item);
+
+        // Another gun on the couch brings its own rounds. During a level they only trade places, and nobody gets new ones.
+        void ShareAmmo()
+        {
+            if (InLevel) return;
+            foreach (var weapon in weapons) weapon.Pile.Refill();
+        }
+
         /// <summary>True if that was new.</summary>
         bool UnlockSpecial(string weapon) =>
             content.Special(weapon) != null && Upgrades.NothingLeft(weapon) && Progress.UnlockSpecial(weapon);
@@ -201,7 +217,7 @@ namespace CouchDuck.Core
         {
             // Checked here and not in Fire, so the very last bullet still gets to hit something.
             // Guns that stayed at home do not count.
-            if (weapons.TrueForAll(weapon => weapon.Spent || !Progress.Couch.Has(weapon.Item))) wave.Flee();
+            if (weapons.TrueForAll(weapon => weapon.Spent || !OnCouch(weapon))) wave.Flee();
             // A listener may already have cleared the sky.
             wave?.Tick(seconds, now);
             EndWaveIfOver();

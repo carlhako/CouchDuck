@@ -61,13 +61,12 @@ namespace CouchDuck.Tests
         }
 
         [Test]
-        public void Each_gun_has_its_own_ammo_and_fire_rate()
+        public void Each_gun_has_its_own_magazine_and_fire_rate()
         {
             var other = hunt.AddWeapon("gun");
             Assert.That(hunt.Fire(Second, gun.Id), Is.True);
             Assert.That(hunt.Fire(Second, other.Id), Is.True);
-            Assert.That(other.Loaded, Is.EqualTo(2));
-            AssertAmmo(2, 2);
+            Assert.That((gun.Loaded, other.Loaded), Is.EqualTo((2, 2)));
         }
 
         [Test]

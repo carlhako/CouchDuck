@@ -45,7 +45,9 @@ One marsh, three looks. Changing light and weather is cheap; new places can come
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 
 ## Weapons
-Each weapon has its own ammo, so bringing more weapons means more ammo. The couch has eight slots: one on each armrest,
+Each kind of weapon has its own ammo, so bringing more weapons means more ammo. Guns of the same kind share theirs: two pistols
+have one pile of spare rounds, and what is loaded in the one on the couch counts too. You never have to swap guns to go on shooting.
+The couch has eight slots: one on each armrest,
 and three holsters on the outside of each, at the front, middle and back. Each pistol takes one slot.
 A new gun goes in an empty slot. On a full couch it takes the place of another gun, which you can bring back on the TV (proposed).
 
@@ -68,7 +70,7 @@ The owner finds the sniper rifle hard to use on normal levels. Leave it as it is
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
 - **Empty:** you can see it on every gun. The top of the pistol stays open, the other guns blink orange on top. A click alone was
   not enough: the owner thought the shotgun had run out.
-- **Ammo counter:** a small screen on the back of every gun shows the shots left in the magazine, big, and the spare rounds, small: `6/16`.
+- **Ammo counter:** a small screen on the back of every gun shows the shots left in the magazine, big, and the rounds it can still load, small: `6/16`.
   The big number turns orange for the last quarter of the magazine and red at zero.
 - **Pump:** after a shot the second hand pulls the front of the shotgun back and pushes it forward. Until then a red shell shows
   on top and the trigger only clicks. Reloading does not pump it, or nobody would need the second hand (proposed).
