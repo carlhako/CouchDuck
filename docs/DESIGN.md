@@ -24,7 +24,7 @@ Items marked (proposed) were filled in by Claude and can be changed freely. All 
 - Hitting every duck in a wave gives a "Perfect" bonus of 100 points (proposed).
 
 ## Levels in v1: 15 (proposed)
-One marsh, three looks. Changing light and weather is cheap; new places can come later.
+One marsh, on the shore of a lake with trees around it, three looks. Changing light and weather is cheap; new places can come later.
 
 | Chapter | Levels | Feel | Ends with |
 |---|---|---|---|

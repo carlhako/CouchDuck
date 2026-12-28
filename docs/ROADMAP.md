@@ -44,20 +44,30 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 
 ## M4 Looks and sound
 - [x] Install Blender, script pipeline, palette. Skill: make-model
-- [ ] Couch, ducks, guns, marsh, TV. Done so far: the mallard, the couch, the pistol, the rifle
+- [ ] Couch, ducks, guns, TV. Done so far: the mallard, the couch, the pistol, the rifle
 - [ ] Three lighting and weather looks
 - [ ] Effects and final sounds (made here or CC0)
 
 **Try it:** it looks like a real game and holds 90 fps with 60 ducks.
 
-## M5 Content
+## M5 Scenery
+The marsh becomes a real place: a lake in front of the couch, with everything around it modeled in Blender.
+- [ ] The lake: water, a shoreline, and the bank the couch stands on. Ducks that fall in splash and float (proposed)
+- [ ] Trees: a few kinds, close ones in detail and simple ones far away
+- [ ] Grass, reeds, bushes, lily pads, rocks and logs, spread out by the scene builder. Nothing tall in front of the couch, so ducks are never hidden for long
+- [ ] The far view: hills and a tree line all the way around, so no edge of the world shows
+- [ ] Plants sway a little in the wind, done in a shader like the wings
+
+**Try it:** look all around from the couch. It feels like sitting by a lake, and still holds 90 fps with 60 ducks.
+
+## M6 Content
 - [ ] Remaining duck types and three bosses
 - [ ] 15 levels
 - [ ] Balance bot and price tuning
 
 **Try it:** play all 15 levels start to finish.
 
-## M6 Release 1.0
+## M7 Release 1.0
 - [ ] Settings: handedness, seat height, aim help, volume
 - [ ] Short tutorial in level 1
 - [ ] Windows build script, GitHub Release, README with video

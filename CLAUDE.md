@@ -36,7 +36,7 @@ Query the editor or use the scripts below instead.
 - `tools/model.ps1 <id>`: builds a model from `art/models/` with Blender and saves a picture of it in `tools/out/`. Then rebuild.
 - `tools/shot.ps1`: runs the game in mouse mode and saves one screenshot.
 - `play.cmd` (double-click) or `tools/play.ps1`: starts the game in the headset, opening Unity if needed. `-Stop` ends it.
-- `tools/balance.ps1`: bot plays every level and prints one line per level (from M5).
+- `tools/balance.ps1`: bot plays every level and prints one line per level (from M6).
 
 A task is done when `check` passes, the change is committed, and ROADMAP is ticked.
 For anything about feel in VR, end with a short list of what the owner should try in the headset.
