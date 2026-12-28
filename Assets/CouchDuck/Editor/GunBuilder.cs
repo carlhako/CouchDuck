@@ -10,8 +10,8 @@ namespace CouchDuck.Editor
     /// <summary>Builds the guns: the pistol from its model, the others out of grey boxes until theirs arrive. The origin is the grip, barrel along +Z.</summary>
     static class GunBuilder
     {
-        // A magazine and a half, so there is always something lying around.
-        const int ShellsPerGun = 12;
+        // More than a whole wave of shots. After that the oldest one on the ground is used again.
+        const int ShellsPerGun = 30;
 
         /// <summary>One gun per shop item. Starts switched off, the Armoury puts out the ones you own.</summary>
         public static Gun Build(HuntRunner runner, ItemDef item, Transform slot)

@@ -12,6 +12,8 @@ namespace CouchDuck.Game.Weapons
         static readonly Vector3 ThrowSpread = new Vector3(0.3f, 0.25f, 0.15f);
         static readonly Vector3 Spin = new Vector3(500f, 900f, 0f);
 
+        const float LandedByNow = 60f;
+
         [SerializeField] Gun gun;
         [SerializeField] Transform port;
         [SerializeField] Transform[] shells;
@@ -41,6 +43,20 @@ namespace CouchDuck.Game.Weapons
             foreach (var shell in shells) shell.SetParent(null, false);
             events = gun.Runner.Hunt.Events;
             events.Subscribe<ShotFired>(OnShot);
+        }
+
+        // The TV can put a gun away right after a shot. Then nothing moves its shells any more, so they land at once.
+        void OnDisable()
+        {
+            waiting = false;
+            if (flights == null) return;
+            for (var i = 0; i < shells.Length; i++)
+            {
+                // When the game stops, they may be gone before the gun is.
+                if (shells[i] == null || !shells[i].gameObject.activeSelf) continue;
+                ages[i] = LandedByNow;
+                Place(i);
+            }
         }
 
         void OnDestroy() => events?.Unsubscribe<ShotFired>(OnShot);
