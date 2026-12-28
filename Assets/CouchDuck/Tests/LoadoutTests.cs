@@ -7,10 +7,11 @@ using NUnit.Framework;
 
 namespace CouchDuck.Tests
 {
-    /// <summary>A shop with a free gun and four cannons for 100 each, so there is one gun more than the couch can hold.</summary>
+    /// <summary>A shop with a free gun and eight cannons for 100 each, so there is one gun more than the couch can hold.</summary>
     public class LoadoutTests
     {
-        const string Left = "left armrest", Right = "right armrest", RightHolster = "right holster";
+        const string Left = "left armrest", Right = "right armrest", RightHolster = "right middle holster";
+        static readonly string[] AllCannons = { "a", "b", "c", "d", "e", "f", "g", "h" };
 
         Hunt hunt;
         EventLog log;
@@ -20,12 +21,7 @@ namespace CouchDuck.Tests
             var good = TestContent.Make();
             ItemDef Item(string id, string weapon, string slot, int price) =>
                 new ItemDef { id = id, name = id, weapon = weapon, slot = slot, price = price };
-            var shop = new[]
-            {
-                Item("gun", "gun", Right, 0), Item("a", "cannon", Left, 100),
-                Item("b", "cannon", Left, 100), Item("c", "cannon", Left, 100),
-                Item("d", "cannon", Left, 100),
-            };
+            var shop = AllCannons.Select(id => Item(id, "cannon", Left, 100)).Prepend(Item("gun", "gun", Right, 0)).ToArray();
             hunt = new Hunt(new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), good.Levels.ToArray(),
                 good.Scoring, shop, good.Controls), save);
             log = new EventLog(hunt.Events);
@@ -33,9 +29,9 @@ namespace CouchDuck.Tests
 
         void LoadOwning(params string[] items) => Load(new SaveData { points = 1000, ownedItems = items });
 
-        /// <summary>Both armrests, then both holsters. The right holster fills first.</summary>
-        void AssertCouch(string left, string right, string rightHolster = null, string leftHolster = null) =>
-            Assert.That(ItemDef.Slots.Select(hunt.Progress.Couch.In), Is.EqualTo(new[] { left, right, rightHolster, leftHolster }));
+        /// <summary>In the order of ItemDef.Slots. The ones you leave out must be empty.</summary>
+        void AssertCouch(params string[] expected) => Assert.That(ItemDef.Slots.Select(hunt.Progress.Couch.In),
+            Is.EqualTo(expected.Concat(Enumerable.Repeat<string>(null, ItemDef.Slots.Length - expected.Length))));
 
         [Test]
         public void A_new_player_finds_the_free_gun_in_its_slot()
@@ -47,9 +43,9 @@ namespace CouchDuck.Tests
         [Test]
         public void An_old_save_without_a_couch_gets_everything_that_fits()
         {
-            LoadOwning("a", "b", "c", "d");
-            AssertCouch("a", "gun", "b", "c");
-            Assert.That(hunt.Progress.Couch.Has("d"), Is.False);
+            LoadOwning(AllCannons);
+            AssertCouch("a", "gun", "b", "c", "d", "e", "f", "g");
+            Assert.That(hunt.Progress.Couch.Has("h"), Is.False);
         }
 
         [Test]
@@ -57,14 +53,12 @@ namespace CouchDuck.Tests
         {
             LoadOwning();
             hunt.Buy("a");
-            AssertCouch("a", "gun", null);
+            AssertCouch("a", "gun");
             hunt.Buy("b");
             AssertCouch("a", "gun", "b");
-            hunt.Buy("c");
-            AssertCouch("a", "gun", "b", "c");
-            hunt.Buy("d");
-            AssertCouch("d", "gun", "b", "c");
-            Assert.That(log.Of<CouchChanged>(), Has.Count.EqualTo(4));
+            foreach (var cannon in AllCannons.Skip(2)) hunt.Buy(cannon);
+            AssertCouch("h", "gun", "b", "c", "d", "e", "f", "g");
+            Assert.That(log.Of<CouchChanged>(), Has.Count.EqualTo(AllCannons.Length));
         }
 
         [Test]
@@ -81,9 +75,9 @@ namespace CouchDuck.Tests
         [Test]
         public void A_gun_from_home_sends_the_other_one_home()
         {
-            LoadOwning("a", "b", "c", "d");
-            hunt.PutOnCouch("d", Right);
-            AssertCouch("a", "d", "b", "c");
+            LoadOwning(AllCannons);
+            hunt.PutOnCouch("h", Right);
+            AssertCouch("a", "h", "b", "c", "d", "e", "f", "g");
             Assert.That(hunt.Progress.Couch.Has("gun"), Is.False);
         }
 
@@ -98,11 +92,13 @@ namespace CouchDuck.Tests
         }
 
         [Test]
-        public void The_couch_stays_as_it_is_during_a_level()
+        public void During_a_level_guns_trade_places_but_none_joins_from_home()
         {
-            LoadOwning("a");
+            LoadOwning(AllCannons);
             hunt.StartLevel(TestContent.Level(TestContent.Wave("plain", 1, 1)), 1);
-            Assert.That(hunt.PutOnCouch("a", RightHolster), Is.False);
+            Assert.That(hunt.PutOnCouch("h", Left), Is.False);
+            Assert.That(hunt.PutOnCouch("a", Right), Is.True);
+            AssertCouch("gun", "a", "b", "c", "d", "e", "f", "g");
         }
 
         [Test]
@@ -112,20 +108,20 @@ namespace CouchDuck.Tests
             hunt.PutOnCouch("d", Right);
             hunt.PutOnCouch("b", Left);
             Load(hunt.Progress.ToSave());
-            AssertCouch("b", "d", "a", "c");
+            AssertCouch("b", "d", "a", "c", "gun");
         }
 
         [Test]
-        public void A_gun_saved_on_the_old_side_table_is_now_in_the_right_holster()
+        public void A_save_from_the_couch_with_four_slots_keeps_its_places()
         {
-            Load(new SaveData { ownedItems = new[] { "a" }, couch = new[] { "a", "", "gun" } });
-            AssertCouch("a", null, "gun");
+            Load(new SaveData { ownedItems = new[] { "a", "b" }, couch = new[] { "a", "", "gun", "b" } });
+            AssertCouch("a", null, "gun", "b");
         }
 
         [Test]
         public void A_strange_couch_in_the_save_is_put_right()
         {
-            Load(new SaveData { ownedItems = new[] { "a" }, couch = new[] { "banana", "a", "a", "", "gun" } });
+            Load(new SaveData { ownedItems = new[] { "a" }, couch = new[] { "banana", "a", "a", "", "", "", "", "", "gun" } });
             AssertCouch("gun", "a", null);
             Load(new SaveData { couch = new[] { "c", "", null } });
             AssertCouch(null, "gun", null);

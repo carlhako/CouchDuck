@@ -1,5 +1,6 @@
 {
   "grabReach": 0.2,
+  "placeReach": 0.15,
   "returnSeconds": 0.25,
   "aimHelpRadius": 0.2,
   "shotRange": 150,

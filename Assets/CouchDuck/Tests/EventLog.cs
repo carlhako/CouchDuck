@@ -73,7 +73,7 @@ namespace CouchDuck.Tests
             },
             new Core.Content.ControlsDef
             {
-                grabReach = 0.2f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, shotRange = 100f,
+                grabReach = 0.2f, placeReach = 0.15f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, shotRange = 100f,
                 reloadDipDegrees = -40f, reloadRaiseDegrees = 0f, reloadFlickSeconds = 0.3f,
                 pumpPullDistance = 0.06f, pumpPushDistance = 0.04f, scopeReach = 0.4f,
             });

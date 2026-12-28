@@ -11,7 +11,7 @@ Items marked (proposed) were filled in by Claude and can be changed freely. All 
 1. **Lobby.** Sit on the couch. An old TV in front shows levels and the shop. Shoot a button to press it, or point an empty hand
    at it and pull the trigger. A dot shows where you point, only on the TV and never in the sky.
    During a level it shows the wave, your hits against the pass mark, and your points.
-2. **Load up.** Pick what goes in the four couch slots, on the TV under Guns.
+2. **Load up.** Pick what goes where on the couch, by hand or on the TV under Guns.
 3. **Play a level.** 3 to 5 waves. Ammo refills at the start of each wave.
 4. **Result.** Hit every pass mark to unlock the next level.
 5. **Spend points.** Everything you buy is permanent.
@@ -45,8 +45,8 @@ One marsh, three looks. Changing light and weather is cheap; new places can come
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 
 ## Weapons
-Each weapon has its own ammo, so bringing more weapons means more ammo. Four slots hold it in check:
-one on each armrest, and a holster on the outside of each. Each pistol takes one slot.
+Each weapon has its own ammo, so bringing more weapons means more ammo. The couch has eight slots: one on each armrest,
+and three holsters on the outside of each, at the front, middle and back. Each pistol takes one slot.
 A new gun goes in an empty slot. On a full couch it takes the place of another gun, which you can bring back on the TV (proposed).
 
 | Weapon | Price | Damage | Magazine | Ammo per wave | Handling |
@@ -56,6 +56,8 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
 | Shotgun | 6,000 | 1 x 8 pellets | 4 | 16 | Pump by hand after each shot |
 | Rifle | 12,000 | 1 | 30 | 90 | Automatic. Second hand steadies it, wild with one hand |
 | Sniper rifle | 20,000 | 5 | 5 | 15 | Two hands, working scope, passes through ducks in a line |
+
+The owner finds the sniper rifle hard to use on normal levels. Leave it as it is: it is kept for long-range duck shooting modes later.
 
 - **Prices:** new guns are expensive on purpose, the owner wants a bit of a grind. With two pistols they earned about 1,300 points per
   passed level, so these take roughly 5, 9 and 15 passed levels (proposed). Price upgrades by the same yardstick.
@@ -79,7 +81,9 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
 - **Piercing:** a sniper bullet flies on through every duck in its way, and each one counts for the combo.
 - **Pellets:** one flies exactly where you aim, the rest spread evenly around it. A duck in the edge of the pattern still counts.
 - **Two hands:** one hand on the grip, the other squeezes near the front of the gun and steers the barrel. Opening the grip hand sends the gun home.
-- **Letting go** returns the gun to its slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
+- **Moving guns:** let go of a gun close to a slot (15 cm) and that is its place from now on, also after a restart. If another gun lives
+  there, the two trade places (proposed). It works during a level too. The hand feels a small tick when a gun is close enough to a new slot.
+- **Letting go** anywhere else returns the gun to its last slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
 - **Aim help:** shots are instant and slightly wider than a real bullet. Strength is a setting.
 - **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The view itself never shakes.
 

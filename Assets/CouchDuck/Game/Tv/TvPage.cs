@@ -14,7 +14,7 @@ namespace CouchDuck.Game.Tv
         /// <summary>Twice the size, for a few characters.</summary>
         public bool HugeHeadline;
         public string Detail = "";
-        /// <summary>Choices go two in a row instead of three.</summary>
+        /// <summary>Choices are flat and go two in a row, with the note beside the label.</summary>
         public bool InPairs;
         public readonly List<TvChoice> Choices = new List<TvChoice>();
         /// <summary>The row at the bottom, for going to other pages.</summary>

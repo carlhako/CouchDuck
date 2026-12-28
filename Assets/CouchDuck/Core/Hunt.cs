@@ -58,11 +58,11 @@ namespace CouchDuck.Core
 
         /// <summary>
         /// Puts a gun in a slot. The gun that was there swaps places with it, or leaves the couch.
-        /// False if it is not yours, already there, or a level is going on.
+        /// False if it is not yours or already there. During a level guns may trade places, but none may join from home.
         /// </summary>
         public bool PutOnCouch(string item, string slot)
         {
-            if (InLevel || !Owns(item) || Progress.Couch.In(slot) == item) return false;
+            if (!Owns(item) || Progress.Couch.In(slot) == item || (InLevel && !Progress.Couch.Has(item))) return false;
             Progress.Couch.Put(item, slot);
             Events.Publish(new CouchChanged());
             return true;

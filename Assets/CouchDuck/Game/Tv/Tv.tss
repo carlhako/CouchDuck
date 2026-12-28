@@ -19,7 +19,6 @@
 .detail { font-size: 54px; -unity-text-align: upper-center; color: rgb(190, 205, 190); }
 
 .choices { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-.pairs { width: 640px; }
 .links { flex-direction: row; justify-content: center; }
 
 .choice, .link {
@@ -38,6 +37,10 @@
 .label { font-size: 38px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; }
 .link .label { white-space: nowrap; }
 .note { font-size: 32px; color: rgb(255, 200, 80); }
+
+.pairs .choice { flex-direction: row; justify-content: space-between; width: 464px; height: 78px; margin: 6px 4px; padding: 0 12px; }
+.pairs .label { font-size: 34px; white-space: nowrap; }
+.pairs .note { font-size: 30px; }
 
 .off { background-color: rgb(24, 40, 43); border-color: rgb(40, 58, 60); color: rgb(125, 140, 135); }
 .off .note { color: rgb(125, 140, 135); }

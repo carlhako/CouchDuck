@@ -94,6 +94,7 @@ namespace CouchDuck.Core.Content
         static void CheckControls(ControlsDef c, Check need)
         {
             need(c.grabReach > 0, "controls: grabReach must be above 0");
+            need(c.placeReach > 0, "controls: placeReach must be above 0");
             need(c.returnSeconds > 0, "controls: returnSeconds must be above 0");
             need(c.aimHelpRadius > 0, "controls: aimHelpRadius must be above 0");
             need(c.shotRange > 0, "controls: shotRange must be above 0");

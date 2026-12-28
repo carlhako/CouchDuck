@@ -9,6 +9,9 @@ namespace CouchDuck.Game.Tv
     /// <summary>Writes the pages you see between levels.</summary>
     public sealed class TvPages
     {
+        // From top to bottom on the Guns page.
+        static readonly string[] Rows = { "armrest", "front", "middle", "back" };
+
         readonly Hunt hunt;
         readonly GameContent content;
 
@@ -37,14 +40,14 @@ namespace CouchDuck.Game.Tv
             return page;
         }
 
-        /// <summary>The places on the couch and what is in them, laid out as you see them: armrests above, holsters below, left on the left.</summary>
+        /// <summary>The places on the couch and what is in them, one row for each pair, left on the left.</summary>
         public TvPage Guns()
         {
-            var page = new TvPage { Title = "Your guns", Corner = Bank(), Detail = "Pick a place to change its gun", InPairs = true };
-            foreach (var slot in ItemDef.Slots.OrderBy(s => s.EndsWith("holster")).ThenBy(s => s, StringComparer.Ordinal))
+            var page = new TvPage { Title = "Your guns", Corner = Bank(), InPairs = true };
+            foreach (var slot in ItemDef.Slots.OrderBy(s => Array.FindIndex(Rows, s.Contains)).ThenBy(s => s, StringComparer.Ordinal))
             {
                 var item = hunt.Progress.Couch.In(slot);
-                page.Choices.Add(new TvChoice(Capital(slot), item == null ? "Empty" : content.Item(item).name, () => OpenSlot(slot)));
+                page.Choices.Add(new TvChoice(Short(slot), item == null ? "Empty" : content.Item(item).name, () => OpenSlot(slot)));
             }
 
             page.Links.Add(new TvChoice("Levels", "", OpenLevels));
@@ -59,7 +62,7 @@ namespace CouchDuck.Game.Tv
             foreach (var item in content.Shop.Where(i => hunt.Owns(i.id)))
             {
                 var now = hunt.Progress.Couch.SlotOf(item.id);
-                page.Choices.Add(new TvChoice(item.name, now == null ? "At home" : now == slot ? "Here now" : Capital(now), () =>
+                page.Choices.Add(new TvChoice(item.name, now == null ? "At home" : now == slot ? "Here now" : Short(now), () =>
                 {
                     hunt.PutOnCouch(item.id, slot);
                     OpenGuns();
@@ -106,6 +109,9 @@ namespace CouchDuck.Game.Tv
             page.Links.Add(new TvChoice("Shop", "", OpenShop));
             return page;
         }
+
+        // All but the armrests are holsters, so the TV can leave that out.
+        static string Short(string slot) => Capital(slot.Replace(" holster", ""));
 
         static string Capital(string text) => char.ToUpperInvariant(text[0]) + text.Substring(1);
 

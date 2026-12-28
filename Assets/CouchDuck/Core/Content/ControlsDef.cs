@@ -8,6 +8,8 @@ namespace CouchDuck.Core.Content
     {
         /// <summary>Metres from the hand to the grip.</summary>
         public float grabReach;
+        /// <summary>Metres. Let go of a gun this close to a slot and it stays there from then on.</summary>
+        public float placeReach;
         /// <summary>How long a dropped gun takes to fly back to its slot.</summary>
         public float returnSeconds;
         /// <summary>Metres. How much wider than a real bullet a shot is.</summary>

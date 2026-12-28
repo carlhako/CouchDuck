@@ -6,8 +6,12 @@ namespace CouchDuck.Core.Economy
     [Serializable]
     public sealed class ItemDef
     {
-        /// <summary>The places on the couch. The save file relies on this order.</summary>
-        public static readonly string[] Slots = { "left armrest", "right armrest", "right holster", "left holster" };
+        /// <summary>The places on the couch. The save file relies on this order, so only add new ones at the end.</summary>
+        public static readonly string[] Slots =
+        {
+            "left armrest", "right armrest", "right middle holster", "left middle holster",
+            "right front holster", "left front holster", "right back holster", "left back holster",
+        };
 
         public string id;
         /// <summary>What the TV calls it.</summary>

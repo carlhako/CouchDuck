@@ -4,16 +4,19 @@ using UnityEngine;
 
 namespace CouchDuck.Editor
 {
-    /// <summary>Builds the couch and the places on it where guns wait: one on each armrest, and a holster on the outside of each.</summary>
+    /// <summary>Builds the couch and the places on it where guns wait: one on each armrest, and three holsters on the outside of each.</summary>
     static class CouchBuilder
     {
         // Metres. The player faces +Z and the origin is the floor under the middle of the seat.
         const float Width = 0.864f;
         const float ArmrestWidth = 0.14f;
         const float ArmrestX = (Width - ArmrestWidth) / 2f;
-        // Just clear of the armrest, and forward of the gun on top, so a hand never has to choose between the two.
+        // Just clear of the armrest.
         const float HolsterX = Width / 2f + 0.027f;
-        const float HolsterPitch = 55f;
+        // Steep enough that a scope clears the gun in front of it, and a long barrel still stays off the floor.
+        const float HolsterPitch = 65f;
+        // From the hip to as far as an arm reaches. Closer together and a hand might take the wrong gun.
+        static readonly (string name, float z)[] Holsters = { ("back", -0.01f), ("middle", 0.23f), ("front", 0.47f) };
         // High enough that a hand reaching for a gun clears the real couch. Move them together, or they get too close to tell apart.
         const float ArmrestGunY = 0.8f;
         const float HolsterGunY = 0.62f;
@@ -36,8 +39,11 @@ namespace CouchDuck.Editor
                 var name = side < 0f ? "Left" : "Right";
                 BuildParts.Box($"{name} armrest", couch, new Vector3(side * ArmrestX, 0.45f, 0.1f), new Vector3(ArmrestWidth, 0.3f, 0.8f), frame);
                 BuildParts.Box($"{name} gun stand", couch, new Vector3(side * ArmrestX, ArmrestTop + StandHeight / 2f, 0.19f), new Vector3(0.06f, StandHeight, 0.08f), cushion);
+                // The front pouch hangs past the end of the armrest.
+                BuildParts.Box($"{name} holster board", couch, new Vector3(side * (Width / 2f - 0.015f), 0.53f, 0.46f), new Vector3(0.03f, 0.12f, 0.32f), frame);
                 // Wraps the barrel and leaves the grip free.
-                BuildParts.Box("Pouch", Holster($"{name} holster", couch, side), new Vector3(0f, 0.058f, 0.1f), new Vector3(0.054f, 0.08f, 0.12f), cushion);
+                foreach (var (place, z) in Holsters)
+                    BuildParts.Box("Pouch", Holster($"{name} {place} holster", couch, side, z), new Vector3(0f, 0.058f, 0.1f), new Vector3(0.054f, 0.08f, 0.12f), cushion);
             }
         }
 
@@ -45,19 +51,16 @@ namespace CouchDuck.Editor
         public static Transform Slot(string name, Transform parent)
         {
             var label = char.ToUpperInvariant(name[0]) + name.Substring(1) + " slot";
-            switch (name)
-            {
-                case "left armrest": return BuildParts.Child(label, parent, new Vector3(-ArmrestX, ArmrestGunY, 0.2f));
-                case "right armrest": return BuildParts.Child(label, parent, new Vector3(ArmrestX, ArmrestGunY, 0.2f));
-                case "left holster": return Holster(label, parent, -1f);
-                case "right holster": return Holster(label, parent, 1f);
-                default: throw new ArgumentException($"CouchBuilder has no place for the slot '{name}' yet");
-            }
+            var side = name.StartsWith("left ") ? -1f : 1f;
+            if (name.EndsWith(" armrest")) return BuildParts.Child(label, parent, new Vector3(side * ArmrestX, ArmrestGunY, 0.2f));
+            foreach (var (place, z) in Holsters)
+                if (name.EndsWith($" {place} holster")) return Holster(label, parent, side, z);
+            throw new ArgumentException($"CouchBuilder has no place for the slot '{name}' yet");
         }
 
-        static Transform Holster(string name, Transform parent, float side)
+        static Transform Holster(string name, Transform parent, float side, float z)
         {
-            var holster = BuildParts.Child(name, parent, new Vector3(side * HolsterX, HolsterGunY, 0.3f));
+            var holster = BuildParts.Child(name, parent, new Vector3(side * HolsterX, HolsterGunY, z));
             holster.localRotation = Quaternion.Euler(HolsterPitch, 0f, 0f);
             return holster;
         }
