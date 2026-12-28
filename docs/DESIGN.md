@@ -11,7 +11,7 @@ Items marked (proposed) were filled in by Claude and can be changed freely. All 
 1. **Lobby.** Sit on the couch. An old TV in front shows levels and the shop. Shoot a button to press it, or point an empty hand
    at it and pull the trigger. A dot shows where you point, only on the TV and never in the sky.
    During a level it shows the wave, your hits against the pass mark, and your points.
-2. **Load up.** Pick what goes in the three couch slots, on the TV under Guns.
+2. **Load up.** Pick what goes in the four couch slots, on the TV under Guns.
 3. **Play a level.** 3 to 5 waves. Ammo refills at the start of each wave.
 4. **Result.** Hit every pass mark to unlock the next level.
 5. **Spend points.** Everything you buy is permanent.
@@ -45,8 +45,8 @@ One marsh, three looks. Changing light and weather is cheap; new places can come
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 
 ## Weapons
-Each weapon has its own ammo, so bringing more weapons means more ammo. Three slots hold it in check:
-left armrest, right armrest, side table. Each pistol takes one slot.
+Each weapon has its own ammo, so bringing more weapons means more ammo. Four slots hold it in check:
+one on each armrest, and a holster on the outside of each. Each pistol takes one slot.
 A new gun goes in an empty slot. On a full couch it takes the place of another gun, which you can bring back on the TV (proposed).
 
 | Weapon | Price | Damage | Magazine | Ammo per wave | Handling |

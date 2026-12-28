@@ -19,6 +19,7 @@
 .detail { font-size: 54px; -unity-text-align: upper-center; color: rgb(190, 205, 190); }
 
 .choices { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.pairs { width: 640px; }
 .links { flex-direction: row; justify-content: center; }
 
 .choice, .link {

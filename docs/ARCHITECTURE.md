@@ -59,7 +59,7 @@ which is only text and buttons, so tests can read it. `TvScreen` draws it with U
 Guns and empty hands (`HandPointer`) press buttons through `ShotPanel`. Anything with one can be pointed at and pressed.
 
 ## Guns on the couch
-Every item in `shop.json` is a gun in the scene. `Loadout` (Core) knows which three are in the slots, `Hunt.PutOnCouch` changes it,
+Every item in `shop.json` is a gun in the scene. `Loadout` (Core) knows which ones are in the slots, `Hunt.PutOnCouch` changes it,
 and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on the couch never counts.
 `Armoury` also decides which hand holds what. A gun with a `Foregrip` can take a second hand, and `TwoHandHold` does the aiming math.
 The foregrip point sits on the gun itself, not on the kicking model.

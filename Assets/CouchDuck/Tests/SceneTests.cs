@@ -54,7 +54,13 @@ namespace CouchDuck.Tests
             var slots = Find<Armoury>(scene).Slots;
             Assert.That(slots.Select(s => s.name), Is.EqualTo(ItemDef.Slots.Select(s => char.ToUpper(s[0]) + s.Substring(1) + " slot")));
             foreach (var slot in slots)
-                Assert.That(Vector3.Distance(slot.position, SceneBuilder.EyePoint), Is.LessThan(0.75f), slot.name);
+            {
+                var shoulder = SceneBuilder.EyePoint + new Vector3(0.2f * Mathf.Sign(slot.position.x), -0.22f, 0f);
+                Assert.That(Vector3.Distance(slot.position, shoulder), Is.LessThan(0.65f), slot.name);
+                // Closer together than a hand can reach, and it might take the wrong gun.
+                var others = slots.Where(s => s != slot).Select(s => Vector3.Distance(s.position, slot.position));
+                Assert.That(others.Min(), Is.GreaterThan(TestContent.Real().Controls.grabReach), slot.name);
+            }
         });
 
         [Test]

@@ -57,7 +57,9 @@ namespace CouchDuck.Game.Tv
             var middle = Add(screen, "middle");
             if (page.Headline != "") Text(middle, page.HugeHeadline ? "huge" : "headline", page.Headline);
             if (page.Detail != "") Text(middle, "detail", page.Detail);
-            AddButtons(Add(middle, "choices"), "choice", page.Choices);
+            var choices = Add(middle, "choices");
+            choices.EnableInClassList("pairs", page.InPairs);
+            AddButtons(choices, "choice", page.Choices);
             AddButtons(Add(screen, "links"), "link", page.Links);
             // Last, so they are drawn on top of the page.
             foreach (var dot in dots) root.Add(dot);

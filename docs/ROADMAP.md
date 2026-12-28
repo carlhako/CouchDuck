@@ -32,7 +32,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 
 ## M3 The arsenal
 - [x] Drop or burst: the pistol drops ducks out of the sky, stronger guns blow them up. A setting per weapon, see DESIGN
-- [x] Two-handed holding and couch slots. Two hands get their first headset try with the shotgun, the pistol needs only one
+- [x] Two-handed holding and four couch slots: armrests and side holsters. Two hands get their first headset try with the shotgun, the pistol needs only one
 - [ ] Shotgun, rifle, sniper with scope. Skill: add-weapon
 - [ ] Upgrade tracks and specials
 

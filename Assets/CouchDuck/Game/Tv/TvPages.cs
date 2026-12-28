@@ -37,11 +37,11 @@ namespace CouchDuck.Game.Tv
             return page;
         }
 
-        /// <summary>The three places on the couch and what is in them.</summary>
+        /// <summary>The places on the couch and what is in them, laid out as you see them: armrests above, holsters below, left on the left.</summary>
         public TvPage Guns()
         {
-            var page = new TvPage { Title = "Your guns", Corner = Bank(), Detail = "Pick a place to change its gun" };
-            foreach (var slot in ItemDef.Slots)
+            var page = new TvPage { Title = "Your guns", Corner = Bank(), Detail = "Pick a place to change its gun", InPairs = true };
+            foreach (var slot in ItemDef.Slots.OrderBy(s => s.EndsWith("holster")).ThenBy(s => s, StringComparer.Ordinal))
             {
                 var item = hunt.Progress.Couch.In(slot);
                 page.Choices.Add(new TvChoice(Capital(slot), item == null ? "Empty" : content.Item(item).name, () => OpenSlot(slot)));

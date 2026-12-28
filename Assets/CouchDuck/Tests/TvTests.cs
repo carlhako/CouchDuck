@@ -73,14 +73,14 @@ namespace CouchDuck.Tests
             pages.OpenSlot = chosen => slot = chosen;
             pages.OpenGuns = () => back++;
             Assert.That(pages.Guns().Choices.Select(c => (c.Label, c.Note)),
-                Is.EqualTo(new[] { ("Left armrest", "Gun"), ("Right armrest", "Cannon"), ("Side table", "Empty") }));
+                Is.EqualTo(new[] { ("Left armrest", "Gun"), ("Right armrest", "Cannon"), ("Left holster", "Empty"), ("Right holster", "Empty") }));
 
-            pages.Guns().Choices[2].Chosen();
+            pages.Guns().Choices[3].Chosen();
             var choices = pages.Slot(slot).Choices;
             Assert.That(choices.Select(c => (c.Label, c.Note)), Is.EqualTo(new[] { ("Gun", "Left armrest"), ("Cannon", "Right armrest") }));
             choices[1].Chosen();
             Assert.That(back, Is.EqualTo(1));
-            Assert.That(pages.Guns().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Gun", "Empty", "Cannon" }));
+            Assert.That(pages.Guns().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Gun", "Empty", "Empty", "Cannon" }));
             Assert.That(pages.Slot(slot).Choices[1].Note, Is.EqualTo("Here now"));
         }
 
