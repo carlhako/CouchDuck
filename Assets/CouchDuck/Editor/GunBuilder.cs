@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 namespace CouchDuck.Editor
 {
-    /// <summary>Builds guns out of grey boxes until the real models arrive in M4. The origin is the grip, barrel along +Z.</summary>
+    /// <summary>Builds the guns: the pistol from its model, the others out of grey boxes until theirs arrive. The origin is the grip, barrel along +Z.</summary>
     static class GunBuilder
     {
         /// <summary>One gun per shop item. Starts switched off, the Armoury puts out the ones you own.</summary>
@@ -23,19 +23,12 @@ namespace CouchDuck.Editor
             }
         }
 
+        // The shapes are in art/models/pistol.py. Move the sights or the counter there and here.
         static Gun BuildPistol(HuntRunner runner, ItemDef item, Transform slot)
         {
-            var root = Begin(item, slot, out var model);
-            var (steel, grip, sight) = (Steel(), Grip(), Sight());
-            BuildParts.Box("Frame", model, new Vector3(0f, 0.043f, 0.05f), new Vector3(0.028f, 0.022f, 0.17f), grip);
-            BuildParts.Box("Trigger guard", model, new Vector3(0f, 0.018f, 0.055f), new Vector3(0.01f, 0.03f, 0.045f), grip);
-            BuildParts.Box("Barrel", model, new Vector3(0f, 0.068f, 0.06f), new Vector3(0.014f, 0.014f, 0.176f), grip);
-
-            var slide = BuildParts.Child("Slide", model, new Vector3(0f, 0.069f, 0.05f));
-            BuildParts.Box("Top", slide, Vector3.zero, new Vector3(0.032f, 0.032f, 0.19f), steel);
-            BuildParts.Box("Front sight", slide, new Vector3(0f, 0.021f, 0.085f), new Vector3(0.004f, 0.01f, 0.006f), sight);
-            BuildParts.Box("Rear sight left", slide, new Vector3(-0.009f, 0.021f, -0.085f), new Vector3(0.006f, 0.01f, 0.006f), grip);
-            BuildParts.Box("Rear sight right", slide, new Vector3(0.009f, 0.021f, -0.085f), new Vector3(0.006f, 0.01f, 0.006f), grip);
+            var model = BuildParts.Model("pistol", Root(item, slot));
+            var slide = model.Find("Slide");
+            BuildParts.Box("Front sight", slide, new Vector3(0f, 0.021f, 0.085f), new Vector3(0.004f, 0.01f, 0.006f), Sight());
 
             var gun = Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f));
             // On the slide, which would cover it otherwise.
@@ -149,11 +142,18 @@ namespace CouchDuck.Editor
         static Material Grip() => BuildParts.Paint("Gun grip", new Color(0.17f, 0.17f, 0.18f));
         static Material Sight() => BuildParts.Glow("Gun sight", new Color(1f, 0.55f, 0.15f));
 
-        /// <summary>The start of every gun: the handle, and a model to add the rest to.</summary>
-        static Transform Begin(ItemDef item, Transform slot, out Transform model)
+        /// <summary>The start of every gun. Switched off, the Armoury puts out the ones you own.</summary>
+        static Transform Root(ItemDef item, Transform slot)
         {
             var root = BuildParts.Child(item.name, slot);
             root.gameObject.SetActive(false);
+            return root;
+        }
+
+        /// <summary>The start of a gun of grey boxes: the handle, and a model to add the rest to.</summary>
+        static Transform Begin(ItemDef item, Transform slot, out Transform model)
+        {
+            var root = Root(item, slot);
             model = BuildParts.Child("Model", root);
             var handle = BuildParts.Box("Handle", model, new Vector3(0f, -0.02f, -0.005f), new Vector3(0.03f, 0.11f, 0.045f), Grip());
             handle.transform.localRotation = Quaternion.Euler(12f, 0f, 0f);
