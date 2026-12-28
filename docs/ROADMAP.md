@@ -45,6 +45,8 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 ## M4 Looks and sound
 - [x] Install Blender, script pipeline, palette. Skill: make-model
 - [ ] Couch, ducks, guns, TV. Done so far: the mallard, the couch, the pistol, the rifle
+- [ ] Headshots: a hit on the head counts as one, and a killing headshot blows the duck up with any gun, for a few extra points. See DESIGN
+- [ ] Blood and gore: a red puff and drops on a normal hit, a big splat with flying bits and a wet sound on a headshot
 - [ ] Effects and final sounds (made here or CC0)
 
 **Try it:** it looks like a real game and holds 90 fps with 60 ducks.
@@ -68,7 +70,7 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 **Try it:** play all 15 levels start to finish.
 
 ## M7 Release 1.0
-- [ ] Settings: handedness, seat height, aim help, volume
+- [ ] Settings: handedness, seat height, aim help, volume, blood on or off
 - [ ] Short tutorial in level 1
 - [ ] Windows build script, GitHub Release, README with video
 

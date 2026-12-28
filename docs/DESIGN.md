@@ -3,7 +3,7 @@
 **Pitch:** You are on a comfy couch in the middle of a marsh. The sky fills with ridiculous ducks. Shoot enough
 of them with the ammo you have, bank the points, buy something louder.
 
-**Tone:** chaotic and silly. Ducks tumble down or burst into feathers. No blood.
+**Tone:** chaotic and silly. Ducks tumble down or burst into feathers, with cartoony, over the top blood. It can be switched off in the settings.
 
 Items marked (proposed) were filled in by Claude and can be changed freely. All numbers are starting points for playtesting.
 
@@ -67,6 +67,8 @@ The owner finds the sniper rifle hard to use on normal levels. Leave it as it is
   - Drop: the duck goes limp, tumbles down with a few loose feathers, lands with a thud and lies on its back until the level is over, passed or failed. Pistol and rifle.
   - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
   - A fully upgraded pistol could earn the burst (proposed).
+- **Headshots:** not in the game yet. A killing hit on the head always bursts the duck, whatever the gun, with the most blood, and pays a small bonus (proposed).
+  It counts as one hit towards the pass mark, like any other.
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
 - **Empty:** you can see it on every gun. The top of the pistol stays open, the other guns blink orange on top. A click alone was
   not enough: the owner thought the shotgun had run out.
