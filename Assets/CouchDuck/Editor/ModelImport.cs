@@ -10,7 +10,7 @@ namespace CouchDuck.Editor
         public const string Palette = Folder + "/palette.png";
 
         // Raise this after changing something below, or Unity keeps what it imported before.
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         void OnPreprocessModel()
         {
@@ -18,6 +18,8 @@ namespace CouchDuck.Editor
             var model = (ModelImporter)assetImporter;
             // The builders paint every model with the palette.
             model.materialImportMode = ModelImporterMaterialImportMode.None;
+            // Undergrowth.cs puts shapes together while the game runs.
+            model.isReadable = true;
             // Without this a model of a single part loses the point it turns around.
             model.preserveHierarchy = true;
             model.importNormals = ModelImporterNormals.Import;

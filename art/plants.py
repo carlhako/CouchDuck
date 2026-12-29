@@ -1,4 +1,4 @@
-"""Building blocks for what grows: lumps of leaves, bent branches and the skirts of a pine. They add to a part from kit.py.
+"""Building blocks for what grows: lumps of leaves, bent branches, the skirts of a pine, and grass. They add to a part from kit.py.
 
 Everything is a little crooked, but always in the same way, so the same script gives the same model.
 """
@@ -57,6 +57,42 @@ def skirt(part, at, low, high, reach, points, colours, seed=0):
         inner.append((x + math.cos(turn) * reach * 0.12, high, z + math.sin(turn) * reach * 0.12))
     core = [(x + (tx - x) * 0.25, low + (high - low) * 0.3, z + (tz - z) * 0.25) for tx, _, tz in tips]
     part.skin([core, tips, inner], [colours[1], colours[0], colours[0]])
+
+
+def blade(part, foot, tip, wide, colours, bend=0.25):
+    """A leaf of grass or reed from the ground to its tip: a flat spike with a ridge, 9 triangles. `colours` is for the lower half and the upper.
+    `bend` is how much it bows over, 0 is straight, and then it is only 3 triangles, in the first colour."""
+    foot, tip = Vector(foot), Vector(tip)
+    lean = Vector((tip.x - foot.x, 0, tip.z - foot.z))
+    out = lean.normalized() if lean.length > 0.001 else Vector((0, 0, 1))
+    side = Vector((out.z, 0, -out.x))
+
+    def ring(at, share):
+        # The ridge is on the upper side, where it catches the light.
+        return [part.mesh.verts.new(at + way * wide * share) for way in (side * 0.5, side * -0.5, out * -0.35)]
+
+    low, end = ring(foot, 1), part.mesh.verts.new(tip)
+    around = ((0, 1), (1, 2), (2, 0))
+    if bend:
+        high = ring(foot.lerp(tip, 0.55) + (Vector((0, 1, 0)) - out * 0.6) * (tip - foot).length * bend * 0.5, 0.8)
+        part._paint([part.mesh.faces.new((low[a], low[b], high[b], high[a])) for a, b in around], colours[0])
+        low = high
+    part._paint([part.mesh.faces.new((low[a], low[b], end)) for a, b in around], colours[1 if bend else 0])
+
+
+def tuft(part, at, blades, reach, high, wide, colours, seed=0, bend=0.25):
+    """Blades that grow out of one spot and lean outwards. `reach` is how far the tips get from the middle, `high` how tall the tallest is.
+    `colours` has pairs for blade(), which take turns."""
+    x, y, z = at
+    for i in range(blades):
+        # The golden angle, so no two blades stand behind each other.
+        turn, share = i * 2.4 + seed * 1.7, ((i * 0.618 + seed * 0.31) % 1)
+        way_x, way_z = math.cos(turn), math.sin(turn)
+        far = reach * (0.35 + 0.65 * share)
+        tall = high * (1 - 0.5 * share * share) * (0.86 + 0.14 * math.sin(i * 5.1 + seed))
+        # The feet go a bit into the ground, which is not flat everywhere.
+        blade(part, (x + way_x * far * 0.2, y - 0.05, z + way_z * far * 0.2), (x + way_x * far, y + tall, z + way_z * far), wide * (0.8 + 0.2 * math.cos(i * 3.3)),
+              colours[i % len(colours)], bend)
 
 
 def _dent(way, seed):

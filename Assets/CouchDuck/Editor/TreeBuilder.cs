@@ -29,7 +29,8 @@ namespace CouchDuck.Editor
             ("dead_tree", 97f, 12.5f, 1f), ("birch", 111f, 18f, 1.05f), ("willow", 93f, 25f, 1.1f), ("pine", -172f, 14.5f, 0.9f),
         };
 
-        public static void Build(Lake lake)
+        /// <summary>Returns where the trunks are.</summary>
+        public static IReadOnlyList<Vector3> Build(Lake lake)
         {
             // The land has only just been put there.
             Physics.SyncTransforms();
@@ -83,6 +84,8 @@ namespace CouchDuck.Editor
                 Plant(Kind(kindPick, place, ShoreIsNear(lake, place)), place, size);
                 planted.Add((place, room));
             }
+
+            return planted.Select(tree => tree.place).ToArray();
         }
 
         static bool HidesDucks(float degrees, float metres)

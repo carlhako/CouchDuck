@@ -113,6 +113,12 @@ Each kind is a model with two parts: `Tree` in detail and `Simple` for far away.
 `TreeBuilder` plants them, always in the same places. A few close ones are picked by hand, the rest grow in groves by chance. You never move, so a tree is detailed or simple for good, there is no switching.
 Only close ones throw shadows and stop bullets. No tree stands in front of where ducks fly: `TreeTests` flies every kind of duck and checks. A duck that flies wider than now needs other numbers in `TreeBuilder`.
 
+## Grass and other small things
+`grass reeds bushes lilies rocks logs` in `art/models/` are models where every part is a plant or a stone of its own.
+`UndergrowthBuilder` has a list of rules: which parts, how far from the couch, on grass, at the shore or in the water, how many, and how big the patches are. Change a rule and rebuild, the others stay where they are.
+The scene only remembers what stands where. `Undergrowth` (Game/World) melts it all into a few big shapes when the game starts, so 6,000 plants cost next to nothing. That is why models must stay readable in `ModelImport`.
+In front of the couch nothing is as high as your eyes, and straight ahead there are no reeds, so the ducks stay in view. `UndergrowthTests` checks it. Bullets fly through all of it.
+
 ## Something is bright purple
 Then Unity cannot use its shader. Often the file is fine and only Unity's own copy is broken: `ShaderCare` (Editor) imports such a shader again every time the game starts, and `ShaderTests` finds one too.
 
