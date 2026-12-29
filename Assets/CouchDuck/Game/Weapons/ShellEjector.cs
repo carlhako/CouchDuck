@@ -29,6 +29,7 @@ namespace CouchDuck.Game.Weapons
         public Transform[] Shells => shells;
 
         /// <param name="opening">Where they come out. A part of the kicking model.</param>
+        /// <param name="emptyShells">Not a part of the gun, or they would move along with the hand.</param>
         public void Configure(Gun owner, Transform opening, Transform[] emptyShells)
         {
             gun = owner;
@@ -41,8 +42,6 @@ namespace CouchDuck.Game.Weapons
             flights = new ShellFlight[shells.Length];
             ages = new float[shells.Length];
             thickness = shells[0].GetComponentInChildren<MeshFilter>().sharedMesh.bounds.extents.y;
-            // On their own from now on, or they would move along with the hand.
-            foreach (var shell in shells) shell.SetParent(null, false);
             events = gun.Runner.Hunt.Events;
             events.Subscribe<ShotFired>(OnShot);
         }

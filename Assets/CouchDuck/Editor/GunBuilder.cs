@@ -18,34 +18,35 @@ namespace CouchDuck.Editor
         const int SniperShells = 30;
 
         /// <summary>One gun per shop item. Starts switched off, the Armoury puts out the ones you own.</summary>
-        public static Gun Build(HuntRunner runner, ItemDef item, Transform slot)
+        /// <param name="ground">Holds the empty shells of all guns. Not a part of the gun, or they would move along with the hand.</param>
+        public static Gun Build(HuntRunner runner, ItemDef item, Transform slot, Transform ground)
         {
             switch (item.weapon)
             {
-                case "pistol": return BuildPistol(runner, item, slot);
-                case "shotgun": return BuildShotgun(runner, item, slot);
-                case "rifle": return BuildRifle(runner, item, slot);
-                case "sniper": return BuildSniper(runner, item, slot);
+                case "pistol": return BuildPistol(runner, item, slot, ground);
+                case "shotgun": return BuildShotgun(runner, item, slot, ground);
+                case "rifle": return BuildRifle(runner, item, slot, ground);
+                case "sniper": return BuildSniper(runner, item, slot, ground);
                 default: throw new System.ArgumentException($"GunBuilder cannot build a '{item.weapon}' yet");
             }
         }
 
         // The shapes are in art/models/pistol.py. Move the sights or the counter there and here.
-        static Gun BuildPistol(HuntRunner runner, ItemDef item, Transform slot)
+        static Gun BuildPistol(HuntRunner runner, ItemDef item, Transform slot, Transform ground)
         {
             var model = BuildParts.Model("pistol", Root(item, slot));
             var slide = model.Find("Slide");
             BuildParts.Box("Front sight", slide, new Vector3(0f, 0.021f, 0.085f), new Vector3(0.004f, 0.01f, 0.006f), Sight());
 
             var gun = Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f), slideTravel: 0.045f);
-            AddShells(gun, model, new Vector3(0.016f, 0.08f, 0.03f), "pistol_shell", PistolShells);
+            AddShells(gun, model, ground, new Vector3(0.016f, 0.08f, 0.03f), "pistol_shell", PistolShells);
             // On the slide, which would cover it otherwise.
             CounterBuilder.Add(gun, slide, new Vector3(0f, 0f, -0.097f));
             return gun;
         }
 
         // The shapes are in art/models/shotgun.py. Move the sights, the opening or the counter there and here.
-        static Gun BuildShotgun(HuntRunner runner, ItemDef item, Transform slot)
+        static Gun BuildShotgun(HuntRunner runner, ItemDef item, Transform slot, Transform ground)
         {
             var root = Root(item, slot);
             var model = BuildParts.Model("shotgun", root);
@@ -65,13 +66,13 @@ namespace CouchDuck.Editor
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
             root.gameObject.AddComponent<SideShells>().Configure(gun, FromTheBack(model, "Side shell "), FromTheBack(model, "Loop "));
             var action = root.gameObject.AddComponent<PumpAction>();
-            action.Configure(gun, pump, model.Find("Bolt"), fired.gameObject, AddShells(gun, model, opening, "shotgun_shell", ShotgunShells));
+            action.Configure(gun, pump, model.Find("Bolt"), fired.gameObject, AddShells(gun, model, ground, opening, "shotgun_shell", ShotgunShells));
             action.SetSounds(root.GetComponent<AudioSource>(), BuildParts.Sound($"{item.weapon}_pump_back"), BuildParts.Sound($"{item.weapon}_pump_forward"));
             return gun;
         }
 
         // The shapes are in art/models/rifle.py. Move the sights or the counter there and here.
-        static Gun BuildRifle(HuntRunner runner, ItemDef item, Transform slot)
+        static Gun BuildRifle(HuntRunner runner, ItemDef item, Transform slot, Transform ground)
         {
             var root = Root(item, slot);
             var model = BuildParts.Model("rifle", root);
@@ -83,14 +84,14 @@ namespace CouchDuck.Editor
             var foregrip = BuildParts.Child("Foregrip", root, new Vector3(0f, 0.05f, 0.29f));
             var gun = Finish(runner, item, slot, model, model.Find("Bolt"), new Vector3(0f, 0.058f, 0.541f), foregrip);
             // Out of the slot the bolt slides in, just in front of where it stops.
-            AddShells(gun, model, new Vector3(0.024f, 0.084f, 0.15f), "rifle_shell", RifleShells);
+            AddShells(gun, model, ground, new Vector3(0.024f, 0.084f, 0.15f), "rifle_shell", RifleShells);
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
             return gun;
         }
 
         // The shapes are in art/models/sniper.py. Move the scope, the opening or the counter there and here.
-        static Gun BuildSniper(HuntRunner runner, ItemDef item, Transform slot)
+        static Gun BuildSniper(HuntRunner runner, ItemDef item, Transform slot, Transform ground)
         {
             var root = Root(item, slot);
             var model = BuildParts.Model("sniper", root);
@@ -103,7 +104,7 @@ namespace CouchDuck.Editor
             var foregrip = BuildParts.Child("Foregrip", root, new Vector3(0f, 0.044f, 0.3f));
             var gun = Finish(runner, item, slot, model, model.Find("Bolt"), new Vector3(0f, 0.056f, 0.66f), foregrip, slideTravel: 0.07f);
             // On the right side of the opening, so it flies past the rail and the scope.
-            AddShells(gun, model, new Vector3(0.014f, 0.068f, 0.095f), "sniper_shell", SniperShells);
+            AddShells(gun, model, ground, new Vector3(0.014f, 0.068f, 0.095f), "sniper_shell", SniperShells);
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.05f, -0.053f));
             ScopeBuilder.Add(gun, model, glassAt, root.Find("Muzzle"));
@@ -115,10 +116,10 @@ namespace CouchDuck.Editor
             model.Cast<Transform>().Where(part => part.name.StartsWith(names)).OrderBy(part => part.localPosition.z).Select(part => part.gameObject).ToArray();
 
         /// <param name="portAt">Where they fly out, seen from the model.</param>
-        static ShellEjector AddShells(Gun gun, Transform model, Vector3 portAt, string id, int count)
+        static ShellEjector AddShells(Gun gun, Transform model, Transform ground, Vector3 portAt, string id, int count)
         {
             var port = BuildParts.Child("Shell port", model, portAt);
-            var shells = Enumerable.Range(0, count).Select(_ => BuildShell(id, gun.transform)).ToArray();
+            var shells = Enumerable.Range(0, count).Select(_ => BuildShell(id, ground)).ToArray();
             var ejector = gun.gameObject.AddComponent<ShellEjector>();
             ejector.Configure(gun, port, shells);
             return ejector;

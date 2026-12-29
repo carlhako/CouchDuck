@@ -147,6 +147,7 @@ namespace CouchDuck.Tests
                 var shells = gun.GetComponent<ShellEjector>().Shells;
                 Assert.That(shells, Is.Not.Empty.And.All.Not.Null, gun.Item);
                 Assert.That(shells.Select(s => s.gameObject.activeSelf), Has.All.False, gun.Item);
+                Assert.That(shells.Select(s => s.parent.name), Has.All.EqualTo("Empty shells"), "together, and not moving along with the gun");
             }
         });
 

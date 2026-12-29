@@ -69,8 +69,9 @@ namespace CouchDuck.Editor
         {
             var armoury = new GameObject("Weapons").AddComponent<Armoury>();
             var slots = ItemDef.Slots.Select(name => CouchBuilder.Slot(name, armoury.transform)).ToArray();
+            var shells = new GameObject("Empty shells").transform;
             var guns = runner.ReadContent().Shop
-                .Select(item => GunBuilder.Build(runner, item, slots[Array.IndexOf(ItemDef.Slots, item.slot)])).ToArray();
+                .Select(item => GunBuilder.Build(runner, item, slots[Array.IndexOf(ItemDef.Slots, item.slot)], shells)).ToArray();
             var hands = rigs.SelectMany(rig => rig.GetComponentsInChildren<Hand>(true)).ToArray();
             armoury.Configure(runner, hands, guns, slots);
         }
