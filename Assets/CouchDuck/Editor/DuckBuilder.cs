@@ -10,7 +10,7 @@ namespace CouchDuck.Editor
     /// <summary>Turns the duck models into ducks you can shoot and hear. Nose along +Z, about a metre long.</summary>
     static class DuckBuilder
     {
-        const int EffectSpeakers = 10;
+        const int EffectSpeakers = 10, ClangSpeakers = 4;
         // Every duck has this many different quacks.
         const int Quacks = 4;
 
@@ -22,14 +22,23 @@ namespace CouchDuck.Editor
             {
                 BuildDuck(root, "mallard", 0.28f, 1.1f, 0.1f, new Vector3(0f, 0.16f, 0.45f), 0.14f),
                 BuildDuck(root, "teal", 0.24f, 0.9f, 0.045f, new Vector3(0f, 0.13f, 0.3f), 0.13f),
+                BuildDuck(root, "bucket", 0.3f, 1.1f, 0.09f, new Vector3(0f, 0.17f, 0.4f), 0.17f),
             });
 
             var speakers = Enumerable.Range(1, EffectSpeakers)
                 .Select(i => Speaker(BuildParts.Child($"Effect speaker {i}", root).gameObject)).ToArray();
             root.gameObject.AddComponent<DuckEffects>().Configure(flock, FeatherBuilder.Build(runner, lake, root, flock.Templates.Select(duck => duck.Type).ToArray()), speakers,
                 BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"), BuildParts.Sound("duck_splash"));
+            AddClangs(runner, flock);
             SpecialsBuilder.Add(runner, flock);
             LakeBuilder.AddSplashes(lake, flock, critters, GoreBuilder.Add(runner, lake, flock, critters));
+        }
+
+        static void AddClangs(HuntRunner runner, DuckFlock flock)
+        {
+            var root = BuildParts.Child("Clangs", flock.transform);
+            var speakers = Enumerable.Range(1, ClangSpeakers).Select(i => Speaker(BuildParts.Child($"Clang speaker {i}", root).gameObject)).ToArray();
+            root.gameObject.AddComponent<Clangs>().Configure(runner, flock, SpecialsBuilder.Sparks(root), speakers, BuildParts.Sound("duck_clang"));
         }
 
         /// <summary>Everything a duck needs: a model called {id} with a body and two wings, something to hit, and a voice: {id}_quack_1 to {id}_quack_4.</summary>

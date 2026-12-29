@@ -10,6 +10,8 @@ namespace CouchDuck.Core.Ducks
         public int health;
         /// <summary>What it pays before the combo.</summary>
         public int points;
+        /// <summary>It wears something hard. A shot in the head clangs and is an ordinary hit, never a headshot.</summary>
+        public bool hardHead;
         public FlightDef flight;
     }
 }

@@ -34,8 +34,9 @@ A duck that only differs in numbers, looks and sound needs no other code. Otherw
 |---|---|
 | Rules: explodes, not counted in the pass mark, carries something | Core, with tests first. Add a field to `DuckDef`, check it in `ContentRules`, announce it with an event |
 | A zigzag | `zigzagWidth`, `zigzagHeight` and `zigzagLength` in `ducks.json`, no code. See the teal |
+| Something hard on its head, so no headshots | `hardHead` in `ducks.json`, no code. See the bucket duck |
 | Another way of flying: a dive, a stop | A field in `FlightDef` and the curve in `Game/Ducks/FlightPath.cs`. It must still pass `FlightPathTests` |
-| Reacts to being hit: clang, wobble | `Game/Ducks/`, listening for `DuckHit` |
+| Reacts to being hit | `Game/Ducks/`, listening for `DuckHit`. Every duck that survives a hit already wobbles and quacks, `Clangs.cs` is an example |
 
 Never write `if (type == "teal")`. Give it a field in `ducks.json` that any duck could use.
 

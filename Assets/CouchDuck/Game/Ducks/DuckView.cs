@@ -8,6 +8,8 @@ namespace CouchDuck.Game.Ducks
     {
         const float FlapsPerSecond = 4f;
         const float FlapDegrees = 38f;
+        // Hit but not dead: it rolls from side to side this long, this far at first, and this many times a second.
+        const float FlinchSeconds = 0.6f, FlinchDegrees = 32f, FlinchesPerSecond = 5f;
 
         static readonly int BaseColour = Shader.PropertyToID("_BaseColor");
         static readonly Color Ice = new Color(0.65f, 0.95f, 1f), Soot = new Color(0.24f, 0.2f, 0.18f);
@@ -30,6 +32,7 @@ namespace CouchDuck.Game.Ducks
         float frozenFor;
         float slowTo;
         bool burning;
+        float flinch;
 
         public string Type => type;
         public AudioClip[] Quacks => quacks;
@@ -85,6 +88,7 @@ namespace CouchDuck.Game.Ducks
             flown = 0f;
             flap = Random.value;
             nextQuack = Random.Range(0.3f, 1.5f);
+            flinch = 0f;
             Burning = Charred = false;
             Thaw();
             Pose();
@@ -97,6 +101,13 @@ namespace CouchDuck.Game.Ducks
         {
             speed = Mathf.Max(speed, metresPerSecond);
             nextQuack = Random.Range(0f, 0.4f);
+        }
+
+        /// <summary>That hurt, but it flies on: a wobble and an angry quack.</summary>
+        public void Flinch()
+        {
+            flinch = FlinchSeconds;
+            nextQuack = 0f;
         }
 
         /// <summary>Turns to ice and hardly moves for a while.</summary>
@@ -126,6 +137,7 @@ namespace CouchDuck.Game.Ducks
         {
             flown += speed * Pace * seconds;
             flap += FlapsPerSecond * Pace * seconds;
+            flinch = Mathf.Max(0f, flinch - seconds);
             if (InIce && (frozenFor -= seconds) <= 0f) Thaw();
             var before = transform.position;
             Pose();
@@ -173,7 +185,8 @@ namespace CouchDuck.Game.Ducks
         void Pose()
         {
             var pose = path.At(flown);
-            transform.SetPositionAndRotation(pose.position, pose.rotation);
+            var roll = Mathf.Sin((FlinchSeconds - flinch) * FlinchesPerSecond * 2f * Mathf.PI) * FlinchDegrees * flinch / FlinchSeconds;
+            transform.SetPositionAndRotation(pose.position, pose.rotation * Quaternion.Euler(0f, 0f, roll));
             transform.localScale = Vector3.one * path.SizeAt(flown);
 
             Spread(Mathf.Sin(flap * 2f * Mathf.PI) * FlapDegrees);

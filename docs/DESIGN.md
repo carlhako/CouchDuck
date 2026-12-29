@@ -38,12 +38,14 @@ One marsh, on the shore of a lake with trees around it, three looks. Changing li
 |---|---|---|---|
 | Mallard | 1 | 10 | Steady flight |
 | Teal | 1 | 20 | Small, fast, zigzags: it swerves up to one side and down to the other, and leans into the turns |
-| Bucket duck | 3 | 30 | Metal bucket on its head, clangs when hit |
+| Bucket duck | 3 | 30 | Slow, with a metal bucket on its head. A shot on the bucket clangs and is an ordinary hit, never a headshot |
 | Balloon duck | 1 | 25 | Explodes and takes nearby ducks with it |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark |
 
 Leaving: a duck that got past you flies on to 60 to 70 metres and shrinks away over the last 15. That keeps it in view for about 7 seconds after it passed,
 so there is time to find it in the scope of the sniper rifle. The owner asked for this. It was 45 metres and 5 seconds, and they shrank away in half a second.
+
+A duck that survives a hit wobbles and quacks at once, so you know that you got it (proposed).
 
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 

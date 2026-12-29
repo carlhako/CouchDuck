@@ -73,7 +73,7 @@ namespace CouchDuck.Editor
         static ParticleSystem Stars(Transform parent) =>
             Pieces("Stars", parent, 40, "Star", (0.13f, 0.17f), 0f, (1f, 1f), new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0f)));
 
-        static ParticleSystem Sparks(Transform parent)
+        public static ParticleSystem Sparks(Transform parent)
         {
             var sparks = Pieces("Sparks", parent, 500, "Spark", (0.2f, 0.5f), 0.6f, (0.5f, 1.1f), Shrink);
             BurstParts.Slow(sparks, 4f);

@@ -43,6 +43,17 @@
         { "duck": "mallard", "count": 18, "passMark": 11, "groupSize": 2, "secondsBetweenGroups": 2.2, "duckSpeed": 1 },
         { "duck": "teal", "count": 14, "passMark": 7, "groupSize": 2, "secondsBetweenGroups": 3, "duckSpeed": 0.9 }
       ]
+    },
+    {
+      "id": "sunset-1",
+      "name": "Hard hats",
+      "look": "sunset",
+      "restSeconds": 4,
+      "waves": [
+        { "duck": "bucket", "count": 6, "passMark": 3, "groupSize": 1, "secondsBetweenGroups": 4, "duckSpeed": 0.85 },
+        { "duck": "mallard", "count": 21, "passMark": 12, "groupSize": 3, "secondsBetweenGroups": 3, "duckSpeed": 1 },
+        { "duck": "bucket", "count": 8, "passMark": 5, "groupSize": 2, "secondsBetweenGroups": 6, "duckSpeed": 1 }
+      ]
     }
   ]
 }

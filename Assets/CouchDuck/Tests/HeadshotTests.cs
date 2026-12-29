@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace CouchDuck.Tests
 {
-    /// <summary>The gun drops ducks and does 1 damage. Plain ducks have 1 health and pay 10, tough ones 3 and 30. A headshot pays 5 extra.</summary>
+    /// <summary>The gun drops ducks and does 1 damage. Plain ducks have 1 health and pay 10, tough ones 3 and 30, and ones with a helmet 2 and 30. A headshot pays 5 extra.</summary>
     public class HeadshotTests
     {
         static readonly PlayerId Me = PlayerId.First;
@@ -79,6 +79,26 @@ namespace CouchDuck.Tests
             hunt.HitDuck(Me, gun, ducks[0], true);
             Assert.That(hunt.SpecialReached(Me, gun, ducks[1]), Is.True);
             Assert.That(log.Of<DuckKilled>().Select(k => k.Headshot), Is.EqualTo(new[] { true, false }));
+        }
+
+        [Test]
+        public void A_shot_on_a_hard_head_clangs_and_is_an_ordinary_hit()
+        {
+            var ducks = AllUp("helmet", 2, 1);
+            foreach (var head in new[] { true, false }) hunt.HitDuck(Me, gun, ducks[0], head);
+            foreach (var head in new[] { false, true }) hunt.HitDuck(Me, gun, ducks[1], head);
+            Assert.That(log.Of<DuckHit>().Select(h => (h.HealthLeft, h.Head, h.Clang)),
+                Is.EqualTo(new[] { (1, false, true), (0, false, false), (1, false, false), (0, false, true) }));
+            // The second one pays double for the combo, and nothing extra for the head.
+            Assert.That(log.Of<DuckKilled>().Select(k => (k.Headshot, k.Burst, k.Points)), Is.EqualTo(new[] { (false, false, 30), (false, false, 60) }));
+        }
+
+        [Test]
+        public void Any_other_head_never_clangs()
+        {
+            hunt.HitDuck(Me, gun, AllUp("tough", 1, 1)[0], true);
+            var hit = log.Of<DuckHit>().Single();
+            Assert.That((hit.Head, hit.Clang), Is.EqualTo((true, false)));
         }
 
         // The head is 20 metres away, half a metre in front of the middle of the duck and a bit higher.

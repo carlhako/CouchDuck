@@ -66,6 +66,7 @@ namespace CouchDuck.Tests
             {
                 new Core.Ducks.DuckDef { id = "plain", health = 1, points = 10, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "tough", health = 3, points = 30, flight = Flight() },
+                new Core.Ducks.DuckDef { id = "helmet", health = 2, points = 30, hardHead = true, flight = Flight() },
             },
             new[]
             {

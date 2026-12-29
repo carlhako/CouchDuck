@@ -49,6 +49,42 @@ def teal_quack_4(rng):
     return track
 
 
+def in_bucket(track):
+    """The same quack with a bucket over it. The metal throws it back a few hundred times a second, which makes it hollow."""
+    out, lengths = list(track) + silence(0.12), (113, 151)
+    for i in range(len(out)):
+        out[i] += sum(0.36 * out[i - length] for length in lengths if i >= length)
+    return thin(out, 200)
+
+
+def bucket_quack_1(rng):
+    return in_bucket(quack("quack_1", 0.86))
+
+
+def bucket_quack_2(rng):
+    return in_bucket(quack("quack_2", 0.82))
+
+
+def bucket_quack_3(rng):
+    return in_bucket(quack("quack_3", 0.88))
+
+
+def bucket_quack_4(rng):
+    return in_bucket(quack("quack_4", 0.84))
+
+
+def duck_clang(rng):
+    """A bullet on a bucket: a hard knock, and a thin metal wall that rings after it, out of tune."""
+    track = silence(0.9)
+    add(track, cut("pump", 0.045, 0.06, 1.3), gain=0.6)
+    add(track, noise(rng, 0.05, 0.008, high=2500), gain=0.5)
+    # A bucket is not a bell: its notes do not fit together, and the high ones die first.
+    for hertz, fade, gain in ((415, 0.16, 0.7), (668, 0.2, 0.8), (1105, 0.17, 0.9), (1130, 0.15, 0.6), (1790, 0.11, 0.6), (2620, 0.08, 0.45), (3870, 0.05, 0.3)):
+        add(track, tone(0.85, fade, hertz * 1.015, hertz, 0.02), gain=gain * 0.4)
+    add(track, thin(cut("counter_bell", 0.0, 0.5, 0.62), 600), gain=0.2)
+    return press(track, 1.8)
+
+
 def duck_pop(rng):
     """Bursts: a thump, feathers and wet bits, and half a quack that never gets finished."""
     track = silence(0.8)
@@ -271,6 +307,8 @@ SOUNDS = {
     **GUN_SOUNDS,
     mallard_quack_1: 0.5, mallard_quack_2: 0.5, mallard_quack_3: 0.5, mallard_quack_4: 0.5,
     teal_quack_1: 0.45, teal_quack_2: 0.45, teal_quack_3: 0.45, teal_quack_4: 0.45,
+    bucket_quack_1: 0.5, bucket_quack_2: 0.5, bucket_quack_3: 0.5, bucket_quack_4: 0.5,
+    duck_clang: 0.6,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     critter_hit: 0.6,
     wave_start: 0.55, wave_pass: 0.4, wave_fail: 0.55, level_pass: 0.5,

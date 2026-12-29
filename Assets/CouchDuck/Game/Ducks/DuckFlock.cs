@@ -49,6 +49,7 @@ namespace CouchDuck.Game.Ducks
         {
             events = runner.Hunt.Events;
             events.Subscribe<DuckSpawned>(OnSpawned);
+            events.Subscribe<DuckHit>(OnHit);
             events.Subscribe<DuckKilled>(OnKilled);
             events.Subscribe<DuckBlownUp>(OnBlownUp);
             events.Subscribe<DuckEscaped>(OnEscaped);
@@ -62,6 +63,7 @@ namespace CouchDuck.Game.Ducks
         {
             if (events == null) return;
             events.Unsubscribe<DuckSpawned>(OnSpawned);
+            events.Unsubscribe<DuckHit>(OnHit);
             events.Unsubscribe<DuckKilled>(OnKilled);
             events.Unsubscribe<DuckBlownUp>(OnBlownUp);
             events.Unsubscribe<DuckEscaped>(OnEscaped);
@@ -120,6 +122,12 @@ namespace CouchDuck.Game.Ducks
             var view = Rested(spawned.DuckType);
             flying.Add(view);
             view.Launch(spawned.Duck, new FlightPath(flight, spawned.PathSeed), spawned.Speed);
+        }
+
+        void OnHit(DuckHit hit)
+        {
+            var view = hit.HealthLeft > 0 ? Find(hit.Duck) : null;
+            if (view != null) view.Flinch();
         }
 
         void OnKilled(DuckKilled killed)

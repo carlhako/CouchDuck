@@ -71,8 +71,10 @@ namespace CouchDuck.Core
         public readonly int HealthLeft;
         /// <summary>A bullet or pellet in the head. Never true for a special that spread to this duck.</summary>
         public readonly bool Head;
-        public DuckHit(PlayerId player, int weapon, int duck, string duckType, int healthLeft, bool head) =>
-            (Player, Weapon, Duck, DuckType, HealthLeft, Head) = (player, weapon, duck, duckType, healthLeft, head);
+        /// <summary>It would have been in the head, but the duck wears something hard there. Then Head is false.</summary>
+        public readonly bool Clang;
+        public DuckHit(PlayerId player, int weapon, int duck, string duckType, int healthLeft, bool head, bool clang) =>
+            (Player, Weapon, Duck, DuckType, HealthLeft, Head, Clang) = (player, weapon, duck, duckType, healthLeft, head, clang);
     }
 
     /// <summary>Always follows the DuckHit that caused it.</summary>

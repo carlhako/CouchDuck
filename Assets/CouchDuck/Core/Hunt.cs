@@ -168,7 +168,7 @@ namespace CouchDuck.Core
         }
 
         /// <summary>One bullet or pellet reached a duck. False if that duck is already dead or gone.</summary>
-        /// <param name="head">It hit the head. If that kills the duck, it bursts whatever the gun, and pays extra.</param>
+        /// <param name="head">It hit the head. If that kills the duck, it bursts whatever the gun, and pays extra. Not for a duck with a hard head.</param>
         public bool HitDuck(PlayerId player, int weaponId, int duckId, bool head = false)
         {
             if (wave == null || !wave.Shoot(player, weapons[weaponId], duckId, head, now)) return false;

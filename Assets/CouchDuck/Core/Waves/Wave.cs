@@ -95,6 +95,8 @@ namespace CouchDuck.Core.Waves
         bool Hit(PlayerId player, Weapon weapon, int duckId, double now, bool head = false)
         {
             if (!flying.TryGetValue(duckId, out var duck)) return false;
+            var clang = head && duckDef.hardHead;
+            head &= !clang;
             duck.Hurt(weapon.Damage);
             // Leave the air before anyone is told, so a listener cannot hit the same duck again.
             if (duck.Dead)
@@ -104,7 +106,7 @@ namespace CouchDuck.Core.Waves
                 killed++;
             }
 
-            events.Publish(new DuckHit(player, weapon.Id, duckId, duck.Type, duck.Health, head));
+            events.Publish(new DuckHit(player, weapon.Id, duckId, duck.Type, duck.Health, head, clang));
             if (!duck.Dead) return true;
             var points = score.Kill(player, duckDef.points, head, now, out var combo);
             events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, weapon.Bursts || head, head));

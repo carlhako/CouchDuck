@@ -72,7 +72,7 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 
 ## M6 Content
 - [x] Teal: small, fast and zigzags. It flies in the new level `dawn-4`, "Small fry"
-- [ ] Bucket duck
+- [x] Bucket duck: takes 3 hits, and the bucket stops headshots. It flies in the new level `sunset-1`, "Hard hats". The boss level `dawn-5` still has to come before it
 - [ ] Balloon duck
 - [ ] Golden duck
 - [ ] Three bosses
