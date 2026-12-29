@@ -123,6 +123,41 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_dropped_duck_can_be_blown_up_once_and_that_pays_nothing()
+        {
+            var ducks = AllUp("plain", 3, 1);
+            Assert.That(hunt.HitFallingDuck(Me, gun, ducks[0]), Is.False, "still flying");
+            hunt.HitDuck(Me, gun, ducks[0]);
+            Assert.That(hunt.HitFallingDuck(Me, gun, ducks[0]), Is.True);
+            Assert.That(hunt.HitFallingDuck(Me, gun, ducks[0]), Is.False, "blown up already");
+            Assert.That(log.Of<DuckBlownUp>().Select(b => (b.Duck, b.DuckType)), Is.EqualTo(new[] { (ducks[0], "plain") }));
+            Assert.That(log.Of<DuckKilled>(), Has.Count.EqualTo(1));
+
+            foreach (var duck in ducks.Skip(1)) hunt.DuckGotAway(duck);
+            Assert.That(log.Of<WaveEnded>().Single().Killed, Is.EqualTo(1));
+            Assert.That(log.Of<LevelEnded>().Single().Points, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void A_duck_that_landed_or_burst_cannot_be_blown_up()
+        {
+            var ducks = AllUp("plain", 3, 1);
+            hunt.HitDuck(Me, gun, ducks[0]);
+            hunt.DuckLanded(ducks[0]);
+            hunt.HitDuck(Me, cannon, ducks[1]);
+            foreach (var duck in ducks) Assert.That(hunt.HitFallingDuck(Me, gun, duck), Is.False);
+        }
+
+        [Test]
+        public void The_last_duck_can_still_be_blown_up_when_the_level_is_over()
+        {
+            var duck = AllUp("plain", 1, 1)[0];
+            hunt.HitDuck(Me, gun, duck);
+            Assert.That(hunt.InLevel, Is.False);
+            Assert.That(hunt.HitFallingDuck(Me, gun, duck), Is.True);
+        }
+
+        [Test]
         public void A_duck_only_leaves_once()
         {
             var ducks = AllUp("plain", 3, 1);

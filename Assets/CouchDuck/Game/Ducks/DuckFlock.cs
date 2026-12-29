@@ -42,6 +42,7 @@ namespace CouchDuck.Game.Ducks
             events = runner.Hunt.Events;
             events.Subscribe<DuckSpawned>(OnSpawned);
             events.Subscribe<DuckKilled>(OnKilled);
+            events.Subscribe<DuckBlownUp>(OnBlownUp);
             events.Subscribe<DuckEscaped>(OnEscaped);
             events.Subscribe<DucksFled>(OnFled);
             events.Subscribe<DuckIgnited>(OnIgnited);
@@ -54,6 +55,7 @@ namespace CouchDuck.Game.Ducks
             if (events == null) return;
             events.Unsubscribe<DuckSpawned>(OnSpawned);
             events.Unsubscribe<DuckKilled>(OnKilled);
+            events.Unsubscribe<DuckBlownUp>(OnBlownUp);
             events.Unsubscribe<DuckEscaped>(OnEscaped);
             events.Unsubscribe<DucksFled>(OnFled);
             events.Unsubscribe<DuckIgnited>(OnIgnited);
@@ -74,6 +76,7 @@ namespace CouchDuck.Game.Ducks
                 {
                     // It is a marsh. Everything is wet.
                     view.Burning = false;
+                    runner.Hunt.DuckLanded(view.Duck);
                     Landed?.Invoke(view.transform.position);
                 }
 
@@ -120,6 +123,16 @@ namespace CouchDuck.Game.Ducks
             view.Drop();
             dropped.Add(view);
             Dropped?.Invoke(view.transform.position);
+        }
+
+        void OnBlownUp(DuckBlownUp blown)
+        {
+            var index = dropped.FindIndex(view => view.Duck == blown.Duck);
+            if (index < 0) return;
+            var view = dropped[index];
+            dropped.RemoveAt(index);
+            Rest(view);
+            Popped?.Invoke(view.transform.position);
         }
 
         void OnEscaped(DuckEscaped escaped)

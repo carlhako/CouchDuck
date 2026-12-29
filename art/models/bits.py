@@ -1,4 +1,4 @@
-"""What flies around when a duck is shot in the head: its beak, an eye, lumps of meat, a bone, and the blood itself.
+"""What flies around when a duck is shot in the head: its beak, an eye, lumps of meat, a bone, a wing, a foot, and the blood itself.
 
 They only lie side by side for the picture. Everything is far too big, or you would not see it from the couch.
 """
@@ -34,6 +34,25 @@ def build(model):
         for side in (-1, 1):
             bone.ball((0.25 + side * 0.024, 0, z), (0.055, 0.05, 0.055), "bone", sides=6, rings=4)
     bone.ball((0.25, 0, 0.01), (0.07, 0.065, 0.09), "blood", sides=7, rings=4)
+
+    # The wing of the mallard, a bit smaller, with a red end where it came off.
+    wing = model.part("Wing", at=(0, 0, -0.45))
+
+    def spots(*points):
+        return [((x - 0.4) * 0.8, 0, z * 0.8 - 0.45) for x, z in points]
+
+    wing.plate(spots((0.11, 0.16), (0.32, 0.17), (0.50, 0.11), (0.50, -0.02), (0.11, -0.02)), 0.035, "mallard back")
+    wing.plate(spots((0.14, -0.02), (0.40, -0.02), (0.40, -0.075), (0.15, -0.075)), 0.03, "blue")
+    wing.plate(spots((0.15, -0.075), (0.40, -0.075), (0.39, -0.105), (0.17, -0.105)), 0.026, "white")
+    for z, reach, back in ((0.075, 0.70, 0.02), (0.02, 0.68, -0.05), (-0.035, 0.61, -0.10)):
+        wing.plate(spots((0.40, z + 0.035), (0.50, z + 0.035), (reach, back + 0.012), (reach - 0.03, back - 0.02), (0.40, z - 0.035)), 0.026, "charcoal")
+    wing.ball((-0.235, 0, -0.395), (0.08, 0.075, 0.13), "blood", sides=7, rings=4)
+
+    # Webbed, with the leg straight behind it so it lies flat.
+    foot = model.part("Foot", at=(0.45, 0, -0.45))
+    foot.plate([(0.43, 0, -0.5), (0.47, 0, -0.5), (0.55, 0, -0.35), (0.50, 0, -0.375), (0.45, 0, -0.325), (0.40, 0, -0.375), (0.35, 0, -0.35)], 0.024, "foot")
+    foot.tube((0.45, 0, -0.61), (0.45, 0, -0.49), 0.017, "foot", sides=6)
+    foot.ball((0.45, 0, -0.62), (0.055, 0.055, 0.06), "blood", sides=6, rings=4)
 
     # Ten centimetres across, the game decides how big each one is. There are hundreds, so it is as simple as can be.
     drop = model.part("Drop", at=(0.45, 0, 0))

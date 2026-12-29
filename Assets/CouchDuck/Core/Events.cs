@@ -94,6 +94,17 @@ namespace CouchDuck.Core
             (Player, Weapon, Duck, DuckType, Points, Combo, Burst, Headshot) = (player, weapon, duck, duckType, points, combo, burst, headshot);
     }
 
+    /// <summary>A dropped duck was shot again before it landed. Pays nothing, because it already counted when it was killed.</summary>
+    public readonly struct DuckBlownUp
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly int Duck;
+        public readonly string DuckType;
+        public DuckBlownUp(PlayerId player, int weapon, int duck, string duckType) =>
+            (Player, Weapon, Duck, DuckType) = (player, weapon, duck, duckType);
+    }
+
     /// <summary>
     /// The special of a gun, set off by the duck it hit or by one that burned to death. Follows that duck's DuckHit or DuckKilled.
     /// Core does not know where ducks are, so whoever does answers with Hunt.SpecialReached for each duck close enough.

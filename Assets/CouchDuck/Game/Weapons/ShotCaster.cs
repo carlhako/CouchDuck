@@ -14,17 +14,31 @@ namespace CouchDuck.Game.Weapons
         {
             // Ducks have moved since physics last looked.
             Physics.SyncTransforms();
-            var blocked = Physics.Raycast(aim, out var direct, range);
-            end = blocked ? direct.point : aim.GetPoint(range);
-            var duck = blocked ? direct.collider.GetComponentInParent<DuckTarget>() : null;
+            var duck = Nearest(aim, helpRadius, range, false, out end);
+            // A falling duck only gets a bullet that misses every living one, also those behind it.
+            return duck != null ? duck : Nearest(aim, helpRadius, range, true, out end);
+        }
+
+        /// <param name="falling">Look for ducks that fall, or for ones that live. The bullet flies past the others.</param>
+        static DuckTarget Nearest(Ray aim, float helpRadius, float range, bool falling, out Vector3 end)
+        {
+            DuckTarget duck = null;
+            var nearest = range;
+            end = aim.GetPoint(range);
+            foreach (var hit in Physics.RaycastAll(aim, range))
+            {
+                var target = hit.collider.GetComponentInParent<DuckTarget>();
+                if (hit.distance >= nearest || (target != null && target.Falling != falling)) continue;
+                (duck, nearest, end) = (target, hit.distance, hit.point);
+            }
+
             if (duck != null) return duck;
 
             // Near misses count too, but not through whatever stopped the bullet.
-            var nearest = blocked ? direct.distance : range;
             foreach (var hit in Physics.SphereCastAll(aim, helpRadius, nearest))
             {
                 var target = hit.collider.GetComponentInParent<DuckTarget>();
-                if (target == null || hit.distance >= nearest) continue;
+                if (target == null || target.Falling != falling || hit.distance >= nearest) continue;
                 nearest = hit.distance;
                 duck = target;
                 end = hit.distance > 0f ? hit.point : target.transform.position;

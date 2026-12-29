@@ -32,6 +32,8 @@ namespace CouchDuck.Tests
         [TestCase("Eye")]
         [TestCase("Meat")]
         [TestCase("Bone")]
+        [TestCase("Wing")]
+        [TestCase("Foot")]
         public void It_ends_up_lying_on_the_ground(string part)
         {
             Throw(part);

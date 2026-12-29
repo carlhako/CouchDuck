@@ -60,6 +60,7 @@ namespace CouchDuck.Game.Ducks
         {
             target.Duck = duck;
             target.Solid = true;
+            target.Falling = false;
             path = flightPath;
             speed = metresPerSecond;
             flown = 0f;
@@ -122,7 +123,7 @@ namespace CouchDuck.Game.Ducks
         /// <summary>Shot. Goes limp and falls from where it is, still carried along by its own speed.</summary>
         public void Drop()
         {
-            target.Solid = false;
+            target.Falling = true;
             var spin = new Vector3(Random.Range(300f, 540f), Random.Range(-90f, 90f), Random.Range(-150f, 150f));
             tumble = new Tumble(transform.position, transform.rotation, transform.forward * (speed * Pace), spin);
             fallen = 0f;
@@ -139,6 +140,7 @@ namespace CouchDuck.Game.Ducks
             var wasInAir = fallen < tumble.LandsAfter;
             fallen += seconds;
             var inAir = fallen < tumble.LandsAfter;
+            if (!inAir) target.Solid = false;
 
             var pose = tumble.At(fallen);
             transform.SetPositionAndRotation(pose.position, pose.rotation);

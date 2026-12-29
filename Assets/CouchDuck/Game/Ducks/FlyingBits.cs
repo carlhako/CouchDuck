@@ -9,11 +9,11 @@ namespace CouchDuck.Game.Ducks
     public sealed class FlyingBits : MonoBehaviour
     {
         /// <summary>The parts of art/models/bits.py that fly around, in the order of the templates.</summary>
-        public static readonly string[] Names = { "Beak", "Eye", "Meat", "Bone" };
-        // What comes out of one head. The numbers are places in Names.
-        static readonly int[] Head = { 0, 1, 1, 2, 2, 2, 2, 2, 3 };
-        // Enough for 60 headshots in one level. After that the oldest ones are used again.
-        const int Most = 540;
+        public static readonly string[] Names = { "Beak", "Eye", "Meat", "Bone", "Wing", "Foot" };
+        // What is left of one duck. The numbers are places in Names.
+        static readonly int[] Duck = { 0, 1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 5, 5 };
+        // Enough for 60 ducks in one level. After that the oldest ones are used again.
+        const int Most = 780;
         const float Speed = 4f;
         // Up, so you see them against the sky, and on the way the duck was going.
         const float Lift = 3.5f, Carry = 3f;
@@ -46,10 +46,13 @@ namespace CouchDuck.Game.Ducks
         /// <param name="forward">Where the duck was going.</param>
         public void Explode(Vector3 head, Vector3 forward)
         {
-            foreach (var kind in Head)
+            foreach (var kind in Duck)
             {
                 var velocity = Random.insideUnitSphere * Speed + Vector3.up * Lift + forward * Carry;
-                Take(kind).Throw(head, Random.rotation, velocity, Random.insideUnitSphere * SpinDegrees, Random.Range(1f, 1.5f));
+                var bit = Take(kind);
+                bit.Throw(head, Random.rotation, velocity, Random.insideUnitSphere * SpinDegrees, Random.Range(1f, 1.5f));
+                // The last duck of a level can be shot apart after the level is over. Nobody would tell these to leave.
+                if (!runner.Hunt.InLevel) bit.Leave();
             }
         }
 

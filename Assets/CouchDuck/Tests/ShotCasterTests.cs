@@ -70,6 +70,35 @@ namespace CouchDuck.Tests
             Assert.That(end.z, Is.EqualTo(9.5f).Within(0.01f));
         }
 
+        [Test]
+        public void A_falling_duck_can_be_hit_also_by_a_near_miss()
+        {
+            var duck = Duck(0f, 20f);
+            duck.Falling = true;
+            Assert.That(Shoot(out var end), Is.EqualTo(duck));
+            Assert.That(end.z, Is.EqualTo(19.5f).Within(0.01f));
+            duck.transform.position += Vector3.right * 0.6f;
+            Assert.That(Shoot(out _), Is.EqualTo(duck));
+        }
+
+        [TestCase(0f)]
+        [TestCase(0.6f)]
+        public void A_falling_duck_never_catches_a_bullet_for_a_living_one(float besides)
+        {
+            Duck(0f, 10f).Falling = true;
+            var living = Duck(besides, 30f);
+            Assert.That(Shoot(out _), Is.EqualTo(living));
+        }
+
+        [Test]
+        public void A_falling_duck_behind_a_wall_is_safe()
+        {
+            Ball(0f, 10f);
+            Duck(0f, 20f).Falling = true;
+            Assert.That(Shoot(out var end), Is.Null);
+            Assert.That(end.z, Is.EqualTo(9.5f).Within(0.01f));
+        }
+
         static List<DuckTarget> ShootThrough(out Vector3 end)
         {
             var ducks = new List<DuckTarget>();

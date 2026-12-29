@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core.Content;
+using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
 using CouchDuck.Core.Save;
 using CouchDuck.Core.Waves;
@@ -14,6 +15,7 @@ namespace CouchDuck.Core
     {
         readonly GameContent content;
         readonly List<Weapon> weapons = new List<Weapon>();
+        readonly FallingDucks falling;
         LevelRun level;
         Wave wave;
         double now;
@@ -29,6 +31,7 @@ namespace CouchDuck.Core
         public Hunt(GameContent content, SaveData save)
         {
             this.content = content;
+            falling = new FallingDucks(Events);
             Progress = new Progress(save);
             Upgrades = new Upgrades(content, Progress);
             FillCouch(save.couch ?? Array.Empty<string>());
@@ -167,6 +170,12 @@ namespace CouchDuck.Core
             EndWaveIfOver();
             return true;
         }
+
+        /// <summary>A bullet or pellet reached a dropped duck on its way down. False if it has landed or is blown up already.</summary>
+        public bool HitFallingDuck(PlayerId player, int weaponId, int duckId) => falling.Shoot(player, weaponId, duckId);
+
+        /// <summary>A dropped duck hit the ground. From now on it is left in peace.</summary>
+        public void DuckLanded(int duckId) => falling.Land(duckId);
 
         /// <summary>The answer to SpecialWentOff: this duck was close enough. False if it is dead or gone, or already burns.</summary>
         public bool SpecialReached(PlayerId player, int weaponId, int duckId)

@@ -5,7 +5,8 @@ using UnityEngine;
 namespace CouchDuck.Game.Ducks
 {
     /// <summary>
-    /// The blood: a puff and some drops for every hit, more when a duck bursts, and a big splat with flying bits for a headshot.
+    /// The blood: a puff and some drops for every hit, more when a duck bursts, and a big splat with flying bits for a headshot
+    /// or for a falling duck that is shot again.
     /// Nothing else knows about it, so switching this off gives a game without blood.
     /// </summary>
     public sealed class Gore : MonoBehaviour
@@ -48,6 +49,7 @@ namespace CouchDuck.Game.Ducks
             events = runner.Hunt.Events;
             events.Subscribe<DuckHit>(OnHit);
             events.Subscribe<DuckKilled>(OnKilled);
+            events.Subscribe<DuckBlownUp>(OnBlownUp);
         }
 
         void OnDestroy()
@@ -55,6 +57,7 @@ namespace CouchDuck.Game.Ducks
             if (events == null) return;
             events.Unsubscribe<DuckHit>(OnHit);
             events.Unsubscribe<DuckKilled>(OnKilled);
+            events.Unsubscribe<DuckBlownUp>(OnBlownUp);
         }
 
         void OnHit(DuckHit hit)
@@ -68,12 +71,18 @@ namespace CouchDuck.Game.Ducks
         {
             var duck = isActiveAndEnabled && killed.Burst ? flock.Find(killed.Duck) : null;
             if (duck == null) return;
-            if (!killed.Headshot)
-            {
-                Bleed(duck.transform.position, Burst);
-                return;
-            }
+            if (killed.Headshot) TearApart(duck);
+            else Bleed(duck.transform.position, Burst);
+        }
 
+        void OnBlownUp(DuckBlownUp blown)
+        {
+            var duck = isActiveAndEnabled ? flock.Find(blown.Duck) : null;
+            if (duck != null) TearApart(duck);
+        }
+
+        void TearApart(DuckView duck)
+        {
             Bleed(duck.Head, Splat);
             bits.Explode(duck.Head, duck.transform.forward);
             Play(splat, duck.Head);

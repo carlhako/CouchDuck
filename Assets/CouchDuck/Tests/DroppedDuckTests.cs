@@ -57,11 +57,16 @@ namespace CouchDuck.Tests
         }
 
         [Test]
-        public void Bullets_go_past_it_until_it_flies_again()
+        public void It_can_be_shot_until_it_lands_and_again_when_it_flies()
         {
-            Assert.That(made.GetComponent<Collider>().enabled, Is.False);
+            var body = made.GetComponent<Collider>();
+            var target = made.GetComponent<DuckTarget>();
+            duck.Fall(0.1f);
+            Assert.That((body.enabled, target.Falling), Is.EqualTo((true, true)));
+            duck.Fall(600f);
+            Assert.That(body.enabled, Is.False);
             duck.Launch(2, new FlightPath(TestContent.Flight(), 2), 10f);
-            Assert.That(made.GetComponent<Collider>().enabled, Is.True);
+            Assert.That((body.enabled, target.Falling), Is.EqualTo((true, false)));
         }
     }
 }

@@ -48,7 +48,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -87,8 +87,9 @@ in reach and answers with `Hunt.SpecialReached` for each, and Core decides what 
 `SpecialEffects` only shows it. The four kinds are in `SpecialDef`, and any gun can have any kind through `specials.json`.
 
 ## Headshots and blood
+A dropped duck can be shot again until it lands: `ShotCaster` looks for living ducks first, then for falling ones, and `Gun` calls `Hunt.HitFallingDuck`. `FallingDucks` (Core) knows which ones still fall, `DuckFlock` tells it with `Hunt.DuckLanded`.
 `DuckTarget` knows where the head of a duck is, `DuckBuilder` sets it, and `SceneTests` checks that it matches the model. `Gun` passes on whether a hit went through it, Core decides what that means.
-`Gore` listens for `DuckHit` and `DuckKilled` and shows the blood. Nothing else needs it, so switching it off gives a game without blood.
+`Gore` listens for `DuckHit`, `DuckKilled` and `DuckBlownUp` and shows the blood. Nothing else needs it, so switching it off gives a game without blood.
 `FlyingBits` throws the pieces from `art/models/bits.py`. They are objects and not particles, because they stay: each `Bit` falls along a `Tumble`, like a dropped duck, and leaves on `LevelEnded`.
 `BurstParts` (Editor) makes the particle systems of the blood and the specials.
 

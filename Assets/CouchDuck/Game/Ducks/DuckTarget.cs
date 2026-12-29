@@ -13,7 +13,9 @@ namespace CouchDuck.Game.Ducks
         public Vector3 Head => transform.TransformPoint(head);
         /// <summary>The middle and size of its head as the builder set it, for a duck at full size.</summary>
         public (Vector3 middle, float radius) HeadShape => (head, headRadius);
-        /// <summary>Off for a duck on its way down, so it never catches a bullet meant for one behind it.</summary>
+        /// <summary>Dropped and on its way down. It can be shot again, but never catches a bullet meant for a living duck.</summary>
+        public bool Falling { get; set; }
+        /// <summary>Off for a duck that lies on the ground.</summary>
         public bool Solid { set => GetComponent<Collider>().enabled = value; }
 
         public void Configure(Vector3 headMiddle, float radius) => (head, headRadius) = (headMiddle, radius);

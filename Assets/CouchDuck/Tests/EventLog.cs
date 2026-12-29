@@ -25,6 +25,7 @@ namespace CouchDuck.Tests
             Record<DuckSpawned>();
             Record<DuckHit>();
             Record<DuckKilled>();
+            Record<DuckBlownUp>();
             Record<DuckEscaped>();
             Record<WaveStarted>();
             Record<WaveEnded>();

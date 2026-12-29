@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Ducks
 {
-    /// <summary>A piece of a duck that was shot in the head. Falls, bounces once and stays on the ground like a dropped duck. Reused for the next one.</summary>
+    /// <summary>A piece of a duck that was torn apart. Falls, bounces once and stays on the ground like a dropped duck. Reused for the next one.</summary>
     public sealed class Bit : MonoBehaviour
     {
         // How long it still lies there once it may leave, and how much of that it spends shrinking away. The same as a dropped duck.
