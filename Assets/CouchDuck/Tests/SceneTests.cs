@@ -154,6 +154,18 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_gun_has_a_tracer_for_each_pellet() => WithScene(scene =>
+        {
+            var content = TestContent.Real();
+            foreach (var gun in Find<Armoury>(scene).Guns)
+            {
+                var lines = gun.GetComponent<Tracer>().Lines;
+                Assert.That(lines.Length, Is.GreaterThanOrEqualTo(2 * content.Weapon(content.Item(gun.Item).weapon).pellets), gun.Item);
+                Assert.That(lines.Select(line => line.enabled), Has.All.False, gun.Item);
+            }
+        });
+
+        [Test]
         public void Every_gun_shows_when_it_is_empty() => WithScene(scene =>
         {
             foreach (var gun in Find<Armoury>(scene).Guns)

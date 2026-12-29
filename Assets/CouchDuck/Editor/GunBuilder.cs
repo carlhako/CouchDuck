@@ -1,4 +1,5 @@
 using System.Linq;
+using CouchDuck.Core.Content;
 using CouchDuck.Core.Economy;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Weapons;
@@ -38,7 +39,8 @@ namespace CouchDuck.Editor
             var slide = model.Find("Slide");
             BuildParts.Box("Front sight", slide, new Vector3(0f, 0.021f, 0.085f), new Vector3(0.004f, 0.01f, 0.006f), Sight());
 
-            var gun = Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f), slideTravel: 0.045f);
+            var gun = Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f),
+                (new Color(1f, 0.78f, 0.25f), 0.14f, 0.014f, 0.0065f), slideTravel: 0.045f);
             AddShells(gun, model, ground, new Vector3(0.016f, 0.08f, 0.03f), "pistol_shell", PistolShells);
             SmokeBuilder.Add(gun, model, puffs: 7, size: 0.1f, heat: 0.35f);
             // On the slide, which would cover it otherwise.
@@ -62,7 +64,8 @@ namespace CouchDuck.Editor
             fired.localPosition = opening;
 
             var pump = model.Find("Pump");
-            var gun = Finish(runner, item, slot, model, null, new Vector3(0f, 0.064f, 0.57f), BuildParts.Child("Foregrip", root, pump.localPosition));
+            var gun = Finish(runner, item, slot, model, null, new Vector3(0f, 0.064f, 0.57f),
+                (new Color(1f, 0.88f, 0.55f), 0.14f, 0.01f, 0.0045f), BuildParts.Child("Foregrip", root, pump.localPosition));
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
             SmokeBuilder.Add(gun, model, puffs: 9, size: 0.2f, heat: 0.8f);
@@ -84,7 +87,8 @@ namespace CouchDuck.Editor
 
             // The bolt rattles back and forth with every shot.
             var foregrip = BuildParts.Child("Foregrip", root, new Vector3(0f, 0.05f, 0.29f));
-            var gun = Finish(runner, item, slot, model, model.Find("Bolt"), new Vector3(0f, 0.058f, 0.541f), foregrip);
+            var gun = Finish(runner, item, slot, model, model.Find("Bolt"), new Vector3(0f, 0.058f, 0.541f),
+                (new Color(1f, 0.4f, 0.12f), 0.12f, 0.014f, 0.0075f), foregrip);
             // Out of the slot the bolt slides in, just in front of where it stops.
             AddShells(gun, model, ground, new Vector3(0.024f, 0.084f, 0.15f), "rifle_shell", RifleShells);
             SmokeBuilder.Add(gun, model, puffs: 5, size: 0.1f, heat: 0.08f);
@@ -105,7 +109,8 @@ namespace CouchDuck.Editor
 
             // The bolt slams back far enough to clear the whole opening.
             var foregrip = BuildParts.Child("Foregrip", root, new Vector3(0f, 0.044f, 0.3f));
-            var gun = Finish(runner, item, slot, model, model.Find("Bolt"), new Vector3(0f, 0.056f, 0.66f), foregrip, slideTravel: 0.07f);
+            var gun = Finish(runner, item, slot, model, model.Find("Bolt"), new Vector3(0f, 0.056f, 0.66f),
+                (new Color(0.93f, 0.96f, 1f), 0.45f, 0.018f, 0.007f), foregrip, slideTravel: 0.07f);
             // On the right side of the opening, so it flies past the rail and the scope.
             AddShells(gun, model, ground, new Vector3(0.014f, 0.068f, 0.095f), "sniper_shell", SniperShells);
             SmokeBuilder.Add(gun, model, puffs: 18, size: 0.17f, heat: 0.7f, sideways: true);
@@ -149,10 +154,12 @@ namespace CouchDuck.Editor
         }
 
         /// <summary>Makes a gun of the finished model: shooting, kick, flash, tracers and sounds.</summary>
+        /// <param name="tracer">The colour of the streak behind a bullet, how many seconds you see it, how wide it is at the barrel, and how much wider with every metre.</param>
         /// <param name="slide">The part that jumps back with every shot, or null.</param>
         /// <param name="slideTravel">How far that part jumps, in metres.</param>
         /// <param name="foregrip">Where the second hand goes, or null. A child of the root, not of the kicking model.</param>
-        static Gun Finish(HuntRunner runner, ItemDef item, Transform slot, Transform model, Transform slide, Vector3 muzzleAt, Transform foregrip = null, float slideTravel = 0.035f)
+        static Gun Finish(HuntRunner runner, ItemDef item, Transform slot, Transform model, Transform slide, Vector3 muzzleAt,
+            (Color colour, float seconds, float width, float widthPerMetre) tracer, Transform foregrip = null, float slideTravel = 0.035f)
         {
             // Not part of the kicking model, so a shot always starts from where the player is aiming.
             var root = model.parent;
@@ -161,11 +168,13 @@ namespace CouchDuck.Editor
             gun.Configure(runner, item.id, slot, muzzle, foregrip);
             root.gameObject.AddComponent<GunFeedback>().Configure(gun, model, slide, slideTravel);
             root.gameObject.AddComponent<MuzzleFlash>().Configure(gun, BuildFlash(item.weapon, model, muzzleAt));
-            var pellets = runner.ReadContent().Weapon(item.weapon).pellets;
-            root.gameObject.AddComponent<Tracer>().Configure(gun, Enumerable.Range(0, pellets).Select(_ => BuildTracer(root)).ToArray());
+            AddTracers(gun, runner.ReadContent(), item.weapon, tracer);
             AddSounds(root.gameObject, gun, item.weapon);
             return gun;
         }
+
+        static void AddTracers(Gun gun, GameContent content, string type, (Color colour, float seconds, float width, float widthPerMetre) look) =>
+            TracerBuilder.Add(gun, content.Weapon(type), look.colour, look.seconds, look.width, look.widthPerMetre);
 
         static void AddSounds(GameObject root, Gun gun, string type)
         {
@@ -192,20 +201,6 @@ namespace CouchDuck.Editor
             look.shadowCastingMode = ShadowCastingMode.Off;
             flash.gameObject.SetActive(false);
             return flash;
-        }
-
-        static LineRenderer BuildTracer(Transform root)
-        {
-            var line = BuildParts.Child("Tracer line", root).gameObject.AddComponent<LineRenderer>();
-            line.gameObject.layer = ScopeBuilder.TracerLayer;
-            line.sharedMaterial = BuildParts.Glow("Tracer", new Color(1f, 0.9f, 0.55f));
-            line.useWorldSpace = true;
-            line.positionCount = 2;
-            line.startWidth = 0.01f;
-            line.endWidth = 0.05f;
-            line.shadowCastingMode = ShadowCastingMode.Off;
-            line.enabled = false;
-            return line;
         }
     }
 }

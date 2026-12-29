@@ -28,6 +28,7 @@ live in `controls.json`.
    - Show that it is empty: pass `Finish` a sliding top, or add a `ReloadLight` like the shotgun and rifle have.
    - Ammo counter: call `CounterBuilder.Add` with the back of the gun, on a sliding top if that would cover it.
    - Muzzle flash: add a part called `<id>` to `art/models/muzzle_flash.py`, and leave out the flames that would cover the sights.
+   - Tracer: pass `Finish` its colour, how long you see it, its width at the barrel and how much wider it gets with every metre.
    - Smoke: call `SmokeBuilder.Add`. More than about ten puffs straight ahead hide what you aim at.
    - Keep it short and without a long stock: it must fit a holster and not poke the player.
    - Before the file passes 250 lines, split it.

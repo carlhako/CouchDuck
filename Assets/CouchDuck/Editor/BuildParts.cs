@@ -92,6 +92,9 @@ namespace CouchDuck.Editor
         /// <summary>Like Glow, but every particle brings its own colour.</summary>
         public static Material Sparkle(string name) => Load(name, "Universal Render Pipeline/Particles/Unlit");
 
+        /// <summary>The glow of a bullet on a line, see Shaders/Streak.shader. The line brings its own colour.</summary>
+        public static Material Streak(string name) => Load(name, "CouchDuck/Streak");
+
         /// <summary>See-through with soft edges, see Shaders/Smoke.shader. Every particle brings its own colour.</summary>
         public static Material Smoke(string name, Color color)
         {

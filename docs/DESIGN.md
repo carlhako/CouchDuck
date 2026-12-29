@@ -77,6 +77,8 @@ The owner finds the sniper rifle hard to use on normal levels. So ducks now stay
   One shotgun pellet in the head is enough. A special that spreads to a duck is never a headshot.
 - **Blood:** every hit gives a red puff and some drops, a burst gives more. A headshot is a big splat with a wet sound, and the beak, two eyes, a bone,
   lumps of meat, both wings and both feet fly off. They fall and stay on the ground until the level is over, like the dropped ducks. The owner asked for that.
+- **Tracers:** a glowing streak with a white hot middle, from the barrel to where the bullet stopped. The hit is still instant. Yellow for the pistol, orange-red for the rifle,
+  a thin pale one for every shotgun pellet, and a white one that hangs in the air longest for the sniper rifle (proposed).
 - **Feathers:** in the colours of the duck. A burst throws out a cloud of them, a dropped duck loses a trail on its way down and a few when it lands.
   They rock down slowly like leaves and stay on the ground until the level is over, like the blood bits (proposed).
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
