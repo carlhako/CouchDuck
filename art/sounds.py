@@ -82,6 +82,16 @@ def duck_splat(rng):
     return press(track, 3)
 
 
+def critter_hit(rng):
+    """Somebody steps on a dog toy, and there was money in it."""
+    track = silence(0.9)
+    add(track, tone(0.12, 0.03, 300, 80, 0.02), gain=0.8)
+    add(track, cut("splat_heavy", 0.13, 0.3, 1.3), gain=0.6)
+    add(track, bend(thin(cut("bike_horn", 0.01, 0.4), 500), 2.9, 2.1), at=0.02, gain=0.7)
+    add(track, thin(cut("coins", 0.02, 0.6, 1.15), 700), at=0.2, gain=0.55)
+    return press(track, 1.5)
+
+
 def special_bounce(rng):
     """The bullet glances off, and whines away into the distance."""
     track = silence(0.8)
@@ -241,6 +251,7 @@ SOUNDS = {
     **GUN_SOUNDS,
     mallard_quack_1: 0.5, mallard_quack_2: 0.5, mallard_quack_3: 0.5, mallard_quack_4: 0.5,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
+    critter_hit: 0.6,
     wave_start: 0.55, wave_pass: 0.4, wave_fail: 0.55, level_pass: 0.5,
     combo_bell: 0.6, tv_select: 0.7, tv_denied: 0.28, tv_buy: 0.7, tv_unlock: 0.5,
     special_bounce: 0.7, special_blast: 0.65, special_fire: 0.8, special_freeze: 0.75,

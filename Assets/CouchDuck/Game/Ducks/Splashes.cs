@@ -1,3 +1,4 @@
+using CouchDuck.Game.Critters;
 using CouchDuck.Game.World;
 using UnityEngine;
 
@@ -13,14 +14,16 @@ namespace CouchDuck.Game.Ducks
         const float BitSpeed = 0.45f, BitRipple = 0.3f;
 
         [SerializeField] DuckFlock flock;
+        [SerializeField] CritterPack critters;
         [SerializeField] FlyingBits bits;
         [SerializeField] Ripples ripples;
         [SerializeField] ParticleSystem drops;
         [SerializeField] ParticleSystem spray;
 
-        public void Configure(DuckFlock duckFlock, FlyingBits flyingBits, Ripples rings)
+        public void Configure(DuckFlock duckFlock, CritterPack critterPack, FlyingBits flyingBits, Ripples rings)
         {
             flock = duckFlock;
+            critters = critterPack;
             bits = flyingBits;
             ripples = rings;
         }
@@ -34,19 +37,29 @@ namespace CouchDuck.Game.Ducks
         void OnEnable()
         {
             flock.Landed += OnLanded;
+            critters.Landed += OnCritterLanded;
             bits.Plopped += OnPlopped;
         }
 
         void OnDisable()
         {
             flock.Landed -= OnLanded;
+            critters.Landed -= OnCritterLanded;
             bits.Plopped -= OnPlopped;
         }
 
         void OnLanded(DuckView duck)
         {
-            if (!duck.InWater) return;
-            var at = OnWater(duck.transform.position);
+            if (duck.InWater) Splash(OnWater(duck.transform.position));
+        }
+
+        void OnCritterLanded(CritterView critter)
+        {
+            if (critter.InWater) Splash(OnWater(critter.Middle));
+        }
+
+        void Splash(Vector3 at)
+        {
             Crown(Drops, at, DuckWide, 1f);
             spray.Throw(Spray, at + Vector3.up * 0.15f, 0.3f, 0.3f, 1.4f, Vector3.up * 1.6f);
             ripples.Add(at, 1f);

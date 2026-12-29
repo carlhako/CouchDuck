@@ -45,6 +45,12 @@ namespace CouchDuck.Game.Tv
         public void Show(TvPage page, float lockSeconds = 0f)
         {
             readyAt = Time.time + lockSeconds;
+            Refresh(page);
+        }
+
+        /// <summary>The same page with other numbers. A lock goes on.</summary>
+        public void Refresh(TvPage page)
+        {
             buttons.Clear();
             var root = document.rootVisualElement;
             root.Clear();

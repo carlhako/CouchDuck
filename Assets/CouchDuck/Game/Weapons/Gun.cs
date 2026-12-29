@@ -4,6 +4,7 @@ using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Weapons;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.Critters;
 using CouchDuck.Game.Ducks;
 using CouchDuck.Game.Rig;
 using UnityEngine;
@@ -24,6 +25,7 @@ namespace CouchDuck.Game.Weapons
         // By this pellet, and by the whole shot.
         readonly List<DuckTarget> inTheWay = new List<DuckTarget>();
         readonly List<(DuckTarget duck, bool head, bool falling)> hits = new List<(DuckTarget, bool, bool)>();
+        readonly List<CritterTarget> critters = new List<CritterTarget>();
         ReloadGesture gesture;
         WildAim wild;
         HeavyAim heavy;
@@ -190,6 +192,7 @@ namespace CouchDuck.Game.Weapons
             var help = controls.aimHelpRadius + Stats.aimHelpExtra;
             var turn = Random.Range(0f, 360f);
             hits.Clear();
+            critters.Clear();
             for (var i = 0; i < Stats.pellets; i++)
             {
                 var aim = new Ray(muzzle.position, ShotSpread.Direction(transform.rotation, i, Stats.pellets, Stats.spreadDegrees, turn));
@@ -200,6 +203,14 @@ namespace CouchDuck.Game.Weapons
                 {
                     var duck = ShotCaster.Cast(aim, help, controls.shotRange, out end);
                     if (duck != null) inTheWay.Add(duck);
+                }
+
+                // Ducks come first, whatever is closer. Only a bullet that goes through everything can have both.
+                if (inTheWay.Count == 0 || Stats.piercing)
+                {
+                    var critter = ShotCaster.CastAtCritter(aim, help, controls.shotRange, out var there);
+                    if (critter != null) critters.Add(critter);
+                    if (critter != null && !Stats.piercing) end = there;
                 }
 
                 foreach (var duck in inTheWay) hits.Add((duck, duck.IsHeadshot(aim, controls.headHelpRadius), duck.Falling));
@@ -214,6 +225,8 @@ namespace CouchDuck.Game.Weapons
                 if (falling) runner.Hunt.HitFallingDuck(Holder.Player, Weapon.Id, duck.Duck);
                 else runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck.Duck, head);
             }
+
+            foreach (var critter in critters) runner.Hunt.HitCritter(Holder.Player, Weapon.Id, critter.Critter);
 
             wild.Shoot(WildAim.RandomPush());
         }

@@ -47,6 +47,14 @@ so there is time to find it in the scope of the sniper rifle. The owner asked fo
 
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 
+## Little animals
+Rabbits and squirrels run around on the land, all the time: during a wave, in the rest after it, and when no level is going on. The owner asked for that.
+- One shot kills, with any gun, and pays 10 points. They go straight to the bank, also when you fail the level or are not playing one. No combo and no headshots (proposed).
+- They have nothing to do with the pass mark, and a bullet that can hit a duck always takes the duck. The bullets they cost you are gone, though.
+- They pop out of the ground, hop from place to place, sit up and look around in between, and dig themselves in again after a while. At most 4 at a time, a new one every 3 to 8 seconds (proposed).
+- They stay between 4 and 15 metres away, never behind you, and out of the water (proposed).
+- A shot one squeaks like a dog toy, flies up and lies on its back until the next level starts. Guns that burst ducks burst them too (proposed). Specials do nothing to them (proposed).
+
 ## Weapons
 Each kind of weapon has its own ammo, so bringing more weapons means more ammo. Guns of the same kind share theirs: two pistols
 have one pile of spare rounds, and what is loaded in the one on the couch counts too. You never have to swap guns to go on shooting.

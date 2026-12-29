@@ -1,12 +1,13 @@
 using CouchDuck.Core;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.Critters;
 using UnityEngine;
 
 namespace CouchDuck.Game.Ducks
 {
     /// <summary>
     /// The blood: a puff and some drops for every hit, more when a duck bursts, and a big splat with flying bits for a headshot
-    /// or for a falling duck that is shot again.
+    /// or for a falling duck that is shot again. The little animals bleed too.
     /// Nothing else knows about it, so switching this off gives a game without blood.
     /// </summary>
     public sealed class Gore : MonoBehaviour
@@ -18,6 +19,7 @@ namespace CouchDuck.Game.Ducks
 
         [SerializeField] HuntRunner runner;
         [SerializeField] DuckFlock flock;
+        [SerializeField] CritterPack critters;
         [SerializeField] ParticleSystem clouds;
         [SerializeField] ParticleSystem drops;
         [SerializeField] FlyingBits bits;
@@ -29,10 +31,11 @@ namespace CouchDuck.Game.Ducks
 
         public AudioClip SplatSound => splat;
 
-        public void Configure(HuntRunner huntRunner, DuckFlock duckFlock, AudioSource[] sources, AudioClip splatClip)
+        public void Configure(HuntRunner huntRunner, DuckFlock duckFlock, CritterPack critterPack, AudioSource[] sources, AudioClip splatClip)
         {
             runner = huntRunner;
             flock = duckFlock;
+            critters = critterPack;
             speakers = sources;
             splat = splatClip;
         }
@@ -50,6 +53,7 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<DuckHit>(OnHit);
             events.Subscribe<DuckKilled>(OnKilled);
             events.Subscribe<DuckBlownUp>(OnBlownUp);
+            events.Subscribe<CritterKilled>(OnCritterKilled);
         }
 
         void OnDestroy()
@@ -58,6 +62,7 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DuckHit>(OnHit);
             events.Unsubscribe<DuckKilled>(OnKilled);
             events.Unsubscribe<DuckBlownUp>(OnBlownUp);
+            events.Unsubscribe<CritterKilled>(OnCritterKilled);
         }
 
         void OnHit(DuckHit hit)
@@ -79,6 +84,16 @@ namespace CouchDuck.Game.Ducks
         {
             var duck = isActiveAndEnabled ? flock.Find(blown.Duck) : null;
             if (duck != null) TearApart(duck);
+        }
+
+        void OnCritterKilled(CritterKilled killed)
+        {
+            var critter = isActiveAndEnabled ? critters.Find(killed.Critter) : null;
+            if (critter == null) return;
+            Bleed(critter.Middle, killed.Burst ? Splat : Burst);
+            if (!killed.Burst) return;
+            bits.ExplodeCritter(critter.Middle, critter.transform.forward);
+            Play(splat, critter.Middle);
         }
 
         void TearApart(DuckView duck)

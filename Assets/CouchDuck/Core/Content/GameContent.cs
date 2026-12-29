@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
 using CouchDuck.Core.Waves;
@@ -20,9 +21,11 @@ namespace CouchDuck.Core.Content
         public IReadOnlyList<UpgradeDef> Upgrades { get; }
         public IReadOnlyList<SpecialDef> Specials { get; }
         public IReadOnlyList<LookDef> Looks { get; }
+        public WildlifeDef Wildlife { get; }
 
         public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels, ScoringDef scoring, ItemDef[] shop,
-            ControlsDef controls, UpgradeDef[] upgrades, SpecialDef[] specials, LookDef[] looks)
+            ControlsDef controls, UpgradeDef[] upgrades, SpecialDef[] specials, LookDef[] looks,
+            WildlifeDef wildlife = null)
         {
             Weapons = weapons ?? Array.Empty<WeaponDef>();
             Ducks = ducks ?? Array.Empty<DuckDef>();
@@ -33,6 +36,7 @@ namespace CouchDuck.Core.Content
             Upgrades = upgrades ?? Array.Empty<UpgradeDef>();
             Specials = specials ?? Array.Empty<SpecialDef>();
             Looks = looks ?? Array.Empty<LookDef>();
+            Wildlife = wildlife ?? new WildlifeDef();
         }
 
         public WeaponDef Weapon(string id) => Find(Weapons, w => w.id, id, "weapon");
@@ -40,6 +44,7 @@ namespace CouchDuck.Core.Content
         public LevelDef Level(string id) => Find(Levels, l => l.id, id, "level");
         public ItemDef Item(string id) => Find(Shop, i => i.id, id, "shop item");
         public LookDef Look(string id) => Find(Looks, l => l.id, id, "look");
+        public CritterDef Critter(string id) => Find(Wildlife.critters, c => c.id, id, "critter");
         public UpgradeDef Upgrade(string weapon, string track) => Find(Upgrades, u => $"{u.weapon} {u.track}", $"{weapon} {track}", "upgrade");
         /// <summary>The special of this weapon, or null if there is none.</summary>
         public SpecialDef Special(string weapon) => Specials.FirstOrDefault(s => s.weapon == weapon);

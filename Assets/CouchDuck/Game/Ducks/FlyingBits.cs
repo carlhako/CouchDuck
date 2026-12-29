@@ -15,6 +15,8 @@ namespace CouchDuck.Game.Ducks
         public static readonly string[] Names = { "Beak", "Eye", "Meat", "Bone", "Wing", "Foot" };
         // What is left of one duck. The numbers are places in Names.
         static readonly int[] Duck = { 0, 1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 5, 5 };
+        // A little animal has no beak, wings or webbed feet.
+        static readonly int[] Critter = { 1, 1, 2, 2, 2, 2, 2, 3, 3 };
         // Enough for 60 ducks in one level. After that the oldest ones are used again.
         const int Most = 780;
         const float Speed = 4f;
@@ -51,9 +53,13 @@ namespace CouchDuck.Game.Ducks
         void OnDestroy() => events?.Unsubscribe<LevelStarted>(OnLevelStarted);
 
         /// <param name="forward">Where the duck was going.</param>
-        public void Explode(Vector3 head, Vector3 forward)
+        public void Explode(Vector3 head, Vector3 forward) => Explode(Duck, head, forward);
+
+        public void ExplodeCritter(Vector3 middle, Vector3 forward) => Explode(Critter, middle, forward);
+
+        void Explode(int[] kinds, Vector3 head, Vector3 forward)
         {
-            foreach (var kind in Duck)
+            foreach (var kind in kinds)
             {
                 var velocity = Random.insideUnitSphere * Speed + Vector3.up * Lift + forward * Carry;
                 var bit = Take(kind);

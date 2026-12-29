@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using CouchDuck.Core.Content;
+using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
 using CouchDuck.Core.Waves;
@@ -42,6 +43,7 @@ namespace CouchDuck.Tests
         [TestCase("specials", typeof(SpecialDef))]
         [TestCase("levels", typeof(LevelDef), typeof(WaveDef))]
         [TestCase("looks", typeof(LookDef))]
+        [TestCase("critters", typeof(WildlifeDef), typeof(CritterDef), typeof(RangeDef))]
         public void Every_name_in_the_json_is_spelled_right(string file, params Type[] types)
         {
             var known = types.SelectMany(t => t.GetFields()).Select(f => f.Name).Append(file);

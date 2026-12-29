@@ -1,5 +1,6 @@
 using System.Linq;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.Critters;
 using CouchDuck.Game.Ducks;
 using CouchDuck.Game.World;
 using UnityEngine;
@@ -12,13 +13,13 @@ namespace CouchDuck.Editor
     {
         const int Speakers = 5;
 
-        public static FlyingBits Add(HuntRunner runner, Lake lake, DuckFlock flock)
+        public static FlyingBits Add(HuntRunner runner, Lake lake, DuckFlock flock, CritterPack critters)
         {
             var root = BuildParts.Child("Gore", flock.transform);
             var speakers = Enumerable.Range(1, Speakers)
                 .Select(i => DuckBuilder.Speaker(BuildParts.Child($"Splat speaker {i}", root).gameObject)).ToArray();
             var gore = root.gameObject.AddComponent<Gore>();
-            gore.Configure(runner, flock, speakers, BuildParts.Sound("duck_splat"));
+            gore.Configure(runner, flock, critters, speakers, BuildParts.Sound("duck_splat"));
 
             // The drop is ten centimetres across, so these sizes are in tenths of a metre.
             var drop = BuildParts.Part("bits", "Drop");

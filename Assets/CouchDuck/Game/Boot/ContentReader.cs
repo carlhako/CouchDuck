@@ -1,5 +1,6 @@
 using System;
 using CouchDuck.Core.Content;
+using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
 using CouchDuck.Core.Waves;
@@ -20,7 +21,8 @@ namespace CouchDuck.Game.Boot
         [Serializable] sealed class LookFile { public LookDef[] looks; }
 
         public static GameContent Read(string weaponsJson, string ducksJson, string levelsJson, string scoringJson,
-            string shopJson, string controlsJson, string upgradesJson, string specialsJson, string looksJson) => new GameContent(
+            string shopJson, string controlsJson, string upgradesJson, string specialsJson, string looksJson,
+            string crittersJson) => new GameContent(
             JsonUtility.FromJson<WeaponFile>(weaponsJson).weapons,
             JsonUtility.FromJson<DuckFile>(ducksJson).ducks,
             JsonUtility.FromJson<LevelFile>(levelsJson).levels,
@@ -29,6 +31,7 @@ namespace CouchDuck.Game.Boot
             JsonUtility.FromJson<ControlsDef>(controlsJson),
             JsonUtility.FromJson<UpgradeFile>(upgradesJson).upgrades,
             JsonUtility.FromJson<SpecialFile>(specialsJson).specials,
-            JsonUtility.FromJson<LookFile>(looksJson).looks);
+            JsonUtility.FromJson<LookFile>(looksJson).looks,
+            JsonUtility.FromJson<WildlifeDef>(crittersJson));
     }
 }

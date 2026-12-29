@@ -29,9 +29,9 @@ art/                      models/ (one script per model, kit.py has the building
                           and sounds.py for the sounds (the guns are in gun_sounds.py). They are mixed from the real sounds in
                           recordings/. recorded.py, synth.py and gun_synth.py have the building blocks
 Assets/CouchDuck/
-  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json
-  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Economy/ Save/ Content/
-  Game/                   Ducks/ Weapons/ Tv/ Couch/ World/ Effects/ Audio/ Save/ Rig/ Boot/
+  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json looks.json critters.json
+  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Critters/ Economy/ Save/ Content/
+  Game/                   Ducks/ Critters/ Weapons/ Tv/ Couch/ World/ Effects/ Audio/ Save/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
   Models/ Audio/ Shaders/
   Materials/ Scenes/      written by the builders, never by hand
@@ -49,7 +49,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp CritterSpawned CritterKilled`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -119,6 +119,13 @@ Only close ones throw shadows and stop bullets. No tree stands in front of where
 `UndergrowthBuilder` has a list of rules: which parts, how far from the couch, on grass, at the shore or in the water, how many, and how big the patches are. Change a rule and rebuild, the others stay where they are.
 The scene only remembers what stands where. `Undergrowth` (Game/World) melts it all into a few big shapes when the game starts, so 6,000 plants cost next to nothing. That is why models must stay readable in `ModelImport`.
 In front of the couch nothing is as high as your eyes, and straight ahead there are no reeds, so the ducks stay in view. `UndergrowthTests` checks it. Bullets fly through all of it.
+
+## The little animals
+`Wildlife` (Core) sends them out all the time, waves or not, by the numbers in `critters.json`. `Hunt.HitCritter` pays straight into `Progress`, so `LevelScore` never sees those points.
+`CritterPack` (Game/Critters) is to them what `DuckFlock` is to the ducks. `CritterPath` works out a whole life from one seed, and `CritterGround` says where they can run.
+What is in their way comes from `UndergrowthBuilder` (trees, rocks, logs, bushes) and `CritterBuilder` (couch and TV), and is kept in the scene.
+`ShotCaster` lets a bullet for a duck fly past them. Only when there is no duck does `Gun` ask for a `CritterTarget`.
+A new animal: an entry in `critters.json`, a model with the parts `Body`, `Front legs` and `Back legs` that stands at height 0, and a line in `CritterBuilder`.
 
 ## The wind
 `Shaders/Plants.shader` draws everything that grows and bends it. Gusts run over the land as long waves. How hard it blows is `wind` in the look.

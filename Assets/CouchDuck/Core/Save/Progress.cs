@@ -39,6 +39,8 @@ namespace CouchDuck.Core.Save
             Points += points;
         }
 
+        internal void Earn(int points) => Points += points;
+
         internal void Buy(string item, int price)
         {
             ownedItems.Add(item);

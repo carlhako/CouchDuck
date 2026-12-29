@@ -1,3 +1,4 @@
+using System;
 using CouchDuck.Core;
 using CouchDuck.Game.Boot;
 using UnityEngine;
@@ -22,6 +23,7 @@ namespace CouchDuck.Game.Tv
         readonly System.Random seeds = new System.Random();
         TvScoreboard scoreboard;
         TvPages pages;
+        Func<TvPage> current;
 
         public AudioClip[] Clips => new[] { select, denied, buy, unlock };
 
@@ -46,29 +48,40 @@ namespace CouchDuck.Game.Tv
             pages = new TvPages(hunt, runner.Content)
             {
                 Play = level => hunt.StartLevel(runner.Content.Level(level), seeds.Next()),
-                OpenLevels = () => screen.Show(pages.Levels()),
-                OpenShop = () => screen.Show(pages.Shop()),
-                OpenGuns = () => screen.Show(pages.Guns()),
-                OpenSlot = slot => screen.Show(pages.Slot(slot)),
-                OpenUpgrades = () => screen.Show(pages.Upgrades()),
-                OpenWeapon = weapon => screen.Show(pages.Weapon(weapon)),
+                OpenLevels = () => Open(pages.Levels),
+                OpenShop = () => Open(pages.Shop),
+                OpenGuns = () => Open(pages.Guns),
+                OpenSlot = slot => Open(() => pages.Slot(slot)),
+                OpenUpgrades = () => Open(pages.Upgrades),
+                OpenWeapon = weapon => Open(() => pages.Weapon(weapon)),
             };
 
             hunt.Events.Subscribe<LevelEnded>(ended =>
-                screen.Show(pages.Result(ended, scoreboard.LastWave, scoreboard.WaveNumber), LockAfterLevel));
+                Open(() => pages.Result(ended, scoreboard.LastWave, scoreboard.WaveNumber), LockAfterLevel));
             hunt.Events.Subscribe<ItemBought>(_ =>
             {
                 speaker.PlayOneShot(buy);
-                screen.Show(pages.Shop());
+                Open(pages.Shop);
             });
             hunt.Events.Subscribe<UpgradeBought>(bought =>
             {
                 speaker.PlayOneShot(buy);
-                screen.Show(pages.Weapon(bought.WeaponType), LockAfterUpgrade);
+                Open(() => pages.Weapon(bought.WeaponType), LockAfterUpgrade);
             });
             hunt.Events.Subscribe<SpecialUnlocked>(_ => speaker.PlayOneShot(unlock));
             screen.Pressed += works => speaker.PlayOneShot(works ? select : denied);
-            screen.Show(pages.Levels());
+            // A little animal pays right away, also while you look at the shop.
+            hunt.Events.Subscribe<CritterKilled>(_ =>
+            {
+                if (!hunt.InLevel) screen.Refresh(current());
+            });
+            Open(pages.Levels);
+        }
+
+        void Open(Func<TvPage> page, float lockSeconds = 0f)
+        {
+            current = page;
+            screen.Show(page(), lockSeconds);
         }
     }
 }

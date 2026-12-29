@@ -154,6 +154,31 @@ namespace CouchDuck.Core
     /// <summary>Every gun on the couch is empty. Ducks still in the air speed off, and the rest of the wave never shows up.</summary>
     public readonly struct DucksFled { }
 
+    /// <summary>A little animal comes out to run around on the land. Also between waves and levels.</summary>
+    public readonly struct CritterSpawned
+    {
+        public readonly int Critter;
+        public readonly string CritterType;
+        /// <summary>Decides where it runs.</summary>
+        public readonly int PathSeed;
+        public CritterSpawned(int critter, string critterType, int pathSeed) =>
+            (Critter, CritterType, PathSeed) = (critter, critterType, pathSeed);
+    }
+
+    /// <summary>Its points are in the bank already, whatever happens to the level. A PointsChanged follows.</summary>
+    public readonly struct CritterKilled
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly int Critter;
+        public readonly string CritterType;
+        public readonly int Points;
+        /// <summary>True: blown up. False: it stays in one piece.</summary>
+        public readonly bool Burst;
+        public CritterKilled(PlayerId player, int weapon, int critter, string critterType, int points, bool burst) =>
+            (Player, Weapon, Critter, CritterType, Points, Burst) = (player, weapon, critter, critterType, points, burst);
+    }
+
     public readonly struct LevelStarted
     {
         public readonly string Level;

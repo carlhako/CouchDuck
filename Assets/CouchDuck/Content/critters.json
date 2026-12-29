@@ -1,0 +1,28 @@
+{
+  "most": 4,
+  "secondsBetween": { "min": 3, "max": 8 },
+  "sideDegrees": 90,
+  "distance": { "min": 4, "max": 15 },
+  "critters": [
+    {
+      "id": "rabbit",
+      "points": 10,
+      "speed": 4.5,
+      "hopMetres": 1.1,
+      "hopHeight": 0.32,
+      "runs": { "min": 4, "max": 8 },
+      "runMetres": { "min": 2, "max": 6 },
+      "restSeconds": { "min": 0.5, "max": 2.5 }
+    },
+    {
+      "id": "squirrel",
+      "points": 10,
+      "speed": 5,
+      "hopMetres": 0.7,
+      "hopHeight": 0.16,
+      "runs": { "min": 6, "max": 11 },
+      "runMetres": { "min": 1.5, "max": 4.5 },
+      "restSeconds": { "min": 0.3, "max": 1.4 }
+    }
+  ]
+}

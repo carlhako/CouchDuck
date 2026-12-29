@@ -63,7 +63,8 @@ namespace CouchDuck.Editor
         };
 
         /// <param name="trees">Where the trunks are.</param>
-        public static void Build(Lake lake, IEnumerable<Vector3> trees)
+        /// <returns>What nobody can walk through, trees included: x and z of the middle, and y is how much room it takes.</returns>
+        public static IReadOnlyList<Vector3> Build(Lake lake, IEnumerable<Vector3> trees)
         {
             var shapes = new List<Undergrowth.Shape>();
             var plants = new List<Undergrowth.Plant>();
@@ -81,6 +82,7 @@ namespace CouchDuck.Editor
             }
 
             new GameObject("Undergrowth").AddComponent<Undergrowth>().Configure(BuildParts.Plants(), shapes.ToArray(), plants.ToArray());
+            return solid.Select(each => new Vector3(each.place.x, each.room, each.place.z)).ToArray();
 
             void Try(Rule rule, Random random, int first)
             {

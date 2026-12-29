@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core.Content;
+using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
 using CouchDuck.Core.Save;
@@ -16,6 +17,7 @@ namespace CouchDuck.Core
         readonly GameContent content;
         readonly List<Weapon> weapons = new List<Weapon>();
         readonly FallingDucks falling;
+        readonly Wildlife wildlife;
         LevelRun level;
         Wave wave;
         double now;
@@ -28,10 +30,12 @@ namespace CouchDuck.Core
         public bool InLevel => level != null;
         public bool InWave => wave != null;
 
-        public Hunt(GameContent content, SaveData save)
+        /// <param name="wildSeed">Decides which little animals come out, and when.</param>
+        public Hunt(GameContent content, SaveData save, int wildSeed = 0)
         {
             this.content = content;
             falling = new FallingDucks(Events);
+            wildlife = new Wildlife(content.Wildlife, wildSeed, Events);
             Progress = new Progress(save);
             Upgrades = new Upgrades(content, Progress);
             FillCouch(save.couch ?? Array.Empty<string>());
@@ -114,6 +118,7 @@ namespace CouchDuck.Core
         public void Tick(double seconds)
         {
             now += seconds;
+            wildlife.Tick(seconds);
             if (InWave) TickWave(seconds);
             else if (InLevel && level.Rest(seconds)) StartNextWave();
         }
@@ -176,6 +181,20 @@ namespace CouchDuck.Core
 
         /// <summary>A dropped duck hit the ground. From now on it is left in peace.</summary>
         public void DuckLanded(int duckId) => falling.Land(duckId);
+
+        /// <summary>One bullet or pellet reached a little animal. Pays at once, in a level or not. False if it is already dead or gone.</summary>
+        public bool HitCritter(PlayerId player, int weaponId, int critterId)
+        {
+            var critter = wildlife.Remove(critterId);
+            if (critter == null) return false;
+            Progress.Earn(critter.points);
+            Events.Publish(new CritterKilled(player, weaponId, critterId, critter.id, critter.points, weapons[weaponId].Bursts));
+            Events.Publish(new PointsChanged(Progress.Points));
+            return true;
+        }
+
+        /// <summary>A little animal is back in its hole. False if it was already dead or gone.</summary>
+        public bool CritterLeft(int critterId) => wildlife.Remove(critterId) != null;
 
         /// <summary>The answer to SpecialWentOff: this duck was close enough. False if it is dead or gone, or already burns.</summary>
         public bool SpecialReached(PlayerId player, int weaponId, int duckId)

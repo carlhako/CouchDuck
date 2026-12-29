@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using CouchDuck.Game.Critters;
 using CouchDuck.Game.Ducks;
 using UnityEngine;
 
@@ -28,7 +29,7 @@ namespace CouchDuck.Game.Weapons
             foreach (var hit in Physics.RaycastAll(aim, range))
             {
                 var target = hit.collider.GetComponentInParent<DuckTarget>();
-                if (hit.distance >= nearest || (target != null && target.Falling != falling)) continue;
+                if (hit.distance >= nearest || (target != null ? target.Falling != falling : IsCritter(hit))) continue;
                 (duck, nearest, end) = (target, hit.distance, hit.point);
             }
 
@@ -47,6 +48,31 @@ namespace CouchDuck.Game.Weapons
             return duck;
         }
 
+        /// <summary>For a bullet that found no duck, or that goes through everything.</summary>
+        /// <param name="end">Where it stopped: at the animal, or at the first solid thing.</param>
+        /// <returns>The little animal it hit, or null.</returns>
+        public static CritterTarget CastAtCritter(Ray aim, float helpRadius, float range, out Vector3 end)
+        {
+            Physics.SyncTransforms();
+            var nearest = range;
+            foreach (var hit in Physics.RaycastAll(aim, range))
+                if (hit.distance < nearest && !IsCritter(hit) && hit.collider.GetComponentInParent<DuckTarget>() == null) nearest = hit.distance;
+            end = aim.GetPoint(nearest);
+
+            CritterTarget critter = null;
+            foreach (var hit in Physics.SphereCastAll(aim, helpRadius, nearest))
+            {
+                var target = hit.collider.GetComponentInParent<CritterTarget>();
+                if (target == null || hit.distance >= nearest) continue;
+                (critter, nearest) = (target, hit.distance);
+                end = hit.distance > 0f ? hit.point : target.transform.position;
+            }
+
+            return critter;
+        }
+
+        static bool IsCritter(RaycastHit hit) => hit.collider.GetComponentInParent<CritterTarget>() != null;
+
         /// <summary>For a bullet that flies on through ducks. Only something solid stops it.</summary>
         /// <param name="ducks">Gets every duck in its way, the nearest first.</param>
         public static void CastThrough(Ray aim, float helpRadius, float range, List<DuckTarget> ducks, out Vector3 end)
@@ -54,7 +80,7 @@ namespace CouchDuck.Game.Weapons
             Physics.SyncTransforms();
             var reach = range;
             foreach (var hit in Physics.RaycastAll(aim, range))
-                if (hit.distance < reach && hit.collider.GetComponentInParent<DuckTarget>() == null) reach = hit.distance;
+                if (hit.distance < reach && !IsCritter(hit) && hit.collider.GetComponentInParent<DuckTarget>() == null) reach = hit.distance;
             end = aim.GetPoint(reach);
 
             ducks.AddRange(Physics.SphereCastAll(aim, helpRadius, reach).Where(hit => hit.distance < reach).OrderBy(hit => hit.distance)

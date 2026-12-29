@@ -21,6 +21,7 @@ namespace CouchDuck.Game.Boot
         [SerializeField] TextAsset upgrades;
         [SerializeField] TextAsset specials;
         [SerializeField] TextAsset looks;
+        [SerializeField] TextAsset critters;
 
         SaveFile file;
 
@@ -28,7 +29,8 @@ namespace CouchDuck.Game.Boot
         public Hunt Hunt { get; private set; }
 
         public void Configure(TextAsset weaponsJson, TextAsset ducksJson, TextAsset levelsJson, TextAsset scoringJson,
-            TextAsset shopJson, TextAsset controlsJson, TextAsset upgradesJson, TextAsset specialsJson, TextAsset looksJson)
+            TextAsset shopJson, TextAsset controlsJson, TextAsset upgradesJson, TextAsset specialsJson, TextAsset looksJson,
+            TextAsset crittersJson)
         {
             weapons = weaponsJson;
             ducks = ducksJson;
@@ -39,18 +41,19 @@ namespace CouchDuck.Game.Boot
             upgrades = upgradesJson;
             specials = specialsJson;
             looks = looksJson;
+            critters = crittersJson;
         }
 
         /// <summary>Also used by the scene builder, to know which guns to make.</summary>
         public GameContent ReadContent() =>
             ContentReader.Read(weapons.text, ducks.text, levels.text, scoring.text, shop.text, controls.text,
-                upgrades.text, specials.text, looks.text);
+                upgrades.text, specials.text, looks.text, critters.text);
 
         void Awake()
         {
             Content = ReadContent();
-            Hunt = new Hunt(Content, LoadSave());
-            // Passing a level and buying anything change the points.
+            Hunt = new Hunt(Content, LoadSave(), Environment.TickCount);
+            // Passing a level, shooting a little animal and buying anything change the points.
             Hunt.Events.Subscribe<PointsChanged>(_ => Save());
             Hunt.Events.Subscribe<CouchChanged>(_ => Save());
         }

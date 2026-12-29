@@ -1,3 +1,4 @@
+using CouchDuck.Game.Critters;
 using CouchDuck.Game.Ducks;
 using CouchDuck.Game.World;
 using UnityEngine;
@@ -26,7 +27,7 @@ namespace CouchDuck.Editor
             return lake;
         }
 
-        public static void AddSplashes(Lake lake, DuckFlock flock, FlyingBits bits)
+        public static void AddSplashes(Lake lake, DuckFlock flock, CritterPack critters, FlyingBits bits)
         {
             var root = BuildParts.Child("Splashes", flock.transform);
             // The drops are ten centimetres long.
@@ -36,7 +37,7 @@ namespace CouchDuck.Editor
             var spray = SpecialsBuilder.Clouds("Spray", root, (0.4f, 0.8f), (0.4f, 0.9f), 0.25f, new Color(0.93f, 0.97f, 1f), 0.55f);
 
             var splashes = root.gameObject.AddComponent<Splashes>();
-            splashes.Configure(flock, bits, lake.GetComponent<Ripples>());
+            splashes.Configure(flock, critters, bits, lake.GetComponent<Ripples>());
             splashes.SetLooks(drops, spray);
         }
     }

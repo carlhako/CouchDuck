@@ -25,7 +25,7 @@ namespace CouchDuck.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var lake = LakeBuilder.Build();
             var trees = TreeBuilder.Build(lake);
-            UndergrowthBuilder.Build(lake, trees);
+            var solid = UndergrowthBuilder.Build(lake, trees);
             FarViewBuilder.Build();
             CouchBuilder.Build();
 
@@ -39,7 +39,7 @@ namespace CouchDuck.Editor
             var runner = BuildRunner(boot.gameObject);
             WeatherBuilder.Build(runner);
             BuildWeapons(runner, vr, mouse);
-            DuckBuilder.Build(runner, lake);
+            DuckBuilder.Build(runner, lake, CritterBuilder.Build(runner, lake, solid));
             TvBuilder.Build(runner);
 
             BuildParts.EnsureFolder("Assets/CouchDuck/Scenes");
@@ -53,7 +53,7 @@ namespace CouchDuck.Editor
             TextAsset Json(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/CouchDuck/Content/{file}.json");
             var runner = owner.AddComponent<HuntRunner>();
             runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"),
-                Json("upgrades"), Json("specials"), Json("looks"));
+                Json("upgrades"), Json("specials"), Json("looks"), Json("critters"));
 
             var speaker = owner.AddComponent<AudioSource>();
             speaker.playOnAwake = false;

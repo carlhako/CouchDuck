@@ -40,6 +40,8 @@ namespace CouchDuck.Tests
             Record<SpecialWentOff>();
             Record<DuckIgnited>();
             Record<DuckFrozen>();
+            Record<CritterSpawned>();
+            Record<CritterKilled>();
         }
     }
 
@@ -51,7 +53,7 @@ namespace CouchDuck.Tests
         {
             string Json(string file) => System.IO.File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");
             return Game.Boot.ContentReader.Read(
-                Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"), Json("upgrades"), Json("specials"), Json("looks"));
+                Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"), Json("upgrades"), Json("specials"), Json("looks"), Json("critters"));
         }
 
         public static Core.Content.GameContent Make() => new Core.Content.GameContent(

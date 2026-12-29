@@ -1,5 +1,6 @@
 using System.Linq;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.Critters;
 using CouchDuck.Game.Ducks;
 using CouchDuck.Game.World;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace CouchDuck.Editor
         // Every duck has this many different quacks.
         const int Quacks = 4;
 
-        public static void Build(HuntRunner runner, Lake lake)
+        public static void Build(HuntRunner runner, Lake lake, CritterPack critters)
         {
             var root = new GameObject("Ducks").transform;
             var flock = root.gameObject.AddComponent<DuckFlock>();
@@ -24,7 +25,7 @@ namespace CouchDuck.Editor
             root.gameObject.AddComponent<DuckEffects>().Configure(flock, FeatherBuilder.Build(runner, lake, root, flock.Templates.Select(duck => duck.Type).ToArray()), speakers,
                 BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"), BuildParts.Sound("duck_splash"));
             SpecialsBuilder.Add(runner, flock);
-            LakeBuilder.AddSplashes(lake, flock, GoreBuilder.Add(runner, lake, flock));
+            LakeBuilder.AddSplashes(lake, flock, critters, GoreBuilder.Add(runner, lake, flock, critters));
         }
 
         /// <summary>Everything a duck needs: a model called {id} with a body and two wings, something to hit, and a voice: {id}_quack_1 to {id}_quack_4.</summary>

@@ -66,6 +66,7 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 - [x] The far view: hills and a tree line all the way around, so no edge of the world shows (proposed)
 - [x] Plants sway a little in the wind, done in a shader like the wings (proposed)
 - [x] Three lighting and weather looks: dawn, sunset, night storm
+- [x] Little animals on the land: a rabbit and a squirrel that run around all the time, also between levels. 10 points for each one you shoot. See DESIGN
 
 **Try it:** look all around from the couch. It feels like sitting by a lake, and still holds 90 fps with 60 ducks in all three looks.
 
