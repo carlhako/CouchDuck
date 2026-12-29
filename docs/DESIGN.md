@@ -74,8 +74,8 @@ The owner finds the sniper rifle hard to use on normal levels. Leave it as it is
   not enough: the owner thought the shotgun had run out.
 - **Ammo counter:** a small screen on the back of every gun shows the shots left in the magazine, big, and the rounds it can still load, small: `6/16`.
   The big number turns orange for the last quarter of the magazine and red at zero.
-- **Pump:** after a shot the second hand pulls the front of the shotgun back and pushes it forward. Until then a red shell shows
-  on top and the trigger only clicks. Reloading does not pump it, or nobody would need the second hand (proposed).
+- **Pump:** after a shot the second hand pulls the front of the shotgun back and pushes it forward. Until then the bolt
+  stands open with the fired red shell in it, and the trigger only clicks. Pulling back throws that shell out to the right, pushing forward closes the bolt. Reloading does not pump it, or nobody would need the second hand (proposed).
 - **Automatic:** the rifle fires for as long as you hold the trigger, and clicks once when it runs dry.
 - **Wild:** keep firing the rifle with one hand and the barrel climbs and wanders, up to 6 degrees, and the bullets go where it points.
   The first shot is always true, so short taps work. A second hand stops it completely (proposed).

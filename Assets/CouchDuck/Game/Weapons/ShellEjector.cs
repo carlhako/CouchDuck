@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Weapons
 {
-    /// <summary>Throws an empty shell out of the side of the gun with every shot. They stay on the ground until they are needed again.</summary>
+    /// <summary>Throws an empty shell out of the side of the gun, with every shot or when the pump comes back. They stay on the ground until they are needed again.</summary>
     [DefaultExecutionOrder(60)]
     public sealed class ShellEjector : MonoBehaviour
     {
@@ -22,6 +22,7 @@ namespace CouchDuck.Game.Weapons
         ShellFlight[] flights;
         float[] ages;
         int next;
+        float thickness;
         float wait;
         bool waiting;
 
@@ -39,6 +40,7 @@ namespace CouchDuck.Game.Weapons
         {
             flights = new ShellFlight[shells.Length];
             ages = new float[shells.Length];
+            thickness = shells[0].GetComponentInChildren<MeshFilter>().sharedMesh.bounds.extents.y;
             // On their own from now on, or they would move along with the hand.
             foreach (var shell in shells) shell.SetParent(null, false);
             events = gun.Runner.Hunt.Events;
@@ -63,8 +65,15 @@ namespace CouchDuck.Game.Weapons
 
         void OnShot(ShotFired shot)
         {
-            if (shot.Weapon != gun.Weapon.Id) return;
-            wait = SlideMotion.BackAfter(gun.Stats.shotsPerSecond);
+            // The shell of a pump gun waits for the pump.
+            if (shot.Weapon != gun.Weapon.Id || gun.Stats.pump) return;
+            ThrowAfter(SlideMotion.BackAfter(gun.Stats.shotsPerSecond));
+        }
+
+        /// <summary>Throws one out after this many seconds.</summary>
+        public void ThrowAfter(float seconds)
+        {
+            wait = seconds;
             waiting = true;
         }
 
@@ -88,7 +97,7 @@ namespace CouchDuck.Game.Weapons
             waiting = false;
             var spread = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), Random.Range(-1f, 1f));
             var speed = port.rotation * (Throw + Vector3.Scale(spread, ThrowSpread));
-            flights[next] = new ShellFlight(port.position, port.rotation, speed, Spin * Random.Range(0.7f, 1.3f));
+            flights[next] = new ShellFlight(port.position, port.rotation, speed, Spin * Random.Range(0.7f, 1.3f), thickness);
             ages[next] = 0f;
             shells[next].gameObject.SetActive(true);
             Place(next);

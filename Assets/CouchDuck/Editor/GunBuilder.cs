@@ -7,11 +7,12 @@ using UnityEngine.Rendering;
 
 namespace CouchDuck.Editor
 {
-    /// <summary>Builds the guns: the pistol and the rifle from their models, the others out of grey boxes until theirs arrive. The origin is the grip, barrel along +Z.</summary>
+    /// <summary>Builds the guns: the pistol, the shotgun and the rifle from their models, the sniper rifle out of grey boxes until its model arrives. The origin is the grip, barrel along +Z.</summary>
     static class GunBuilder
     {
         // More than a whole wave of shots. After that the oldest one on the ground is used again.
         const int PistolShells = 30;
+        const int ShotgunShells = 35;
         // The biggest magazine you can buy, or a long burst would take shells away while you look at them.
         const int RifleShells = 60;
 
@@ -42,39 +43,28 @@ namespace CouchDuck.Editor
             return gun;
         }
 
-        // Short and without a stock, so it never bumps into the player or the couch.
+        // The shapes are in art/models/shotgun.py. Move the sights, the opening or the counter there and here.
         static Gun BuildShotgun(HuntRunner runner, ItemDef item, Transform slot)
         {
-            var root = Begin(item, slot, out var model);
-            var (steel, grip, sight) = (Steel(), Grip(), Sight());
-            BuildParts.Box("Receiver", model, new Vector3(0f, 0.05f, 0.055f), new Vector3(0.036f, 0.058f, 0.21f), steel);
-            BuildParts.Box("Trigger guard", model, new Vector3(0f, 0.01f, 0.055f), new Vector3(0.01f, 0.03f, 0.05f), grip);
-            BuildParts.Box("Barrel", model, new Vector3(0f, 0.064f, 0.36f), new Vector3(0.024f, 0.024f, 0.4f), steel);
-            BuildParts.Box("Tube", model, new Vector3(0f, 0.036f, 0.34f), new Vector3(0.02f, 0.02f, 0.36f), grip);
-            BuildParts.Box("Front sight", model, new Vector3(0f, 0.081f, 0.55f), new Vector3(0.006f, 0.01f, 0.008f), sight);
-            BuildParts.Box("Rear sight left", model, new Vector3(-0.01f, 0.084f, -0.03f), new Vector3(0.006f, 0.01f, 0.008f), grip);
-            BuildParts.Box("Rear sight right", model, new Vector3(0.01f, 0.084f, -0.03f), new Vector3(0.006f, 0.01f, 0.008f), grip);
-
-            // On top, where you see it while aiming.
-            var port = BuildParts.Child("Open port", model, new Vector3(0f, 0.08f, 0.09f));
-            BuildParts.Box("Shell", port, Vector3.zero, new Vector3(0.018f, 0.008f, 0.05f), BuildParts.Paint("Shell", new Color(0.8f, 0.14f, 0.1f)));
-            BuildParts.Box("Brass", port, new Vector3(0f, 0f, -0.032f), new Vector3(0.018f, 0.008f, 0.014f), BuildParts.Paint("Shell brass", new Color(0.85f, 0.65f, 0.25f)));
-            port.gameObject.SetActive(false);
-            var light = BuildParts.Box("Reload light", model, new Vector3(0f, 0.081f, 0.085f), new Vector3(0.026f, 0.012f, 0.075f), sight);
+            var root = Root(item, slot);
+            var model = BuildParts.Model("shotgun", root);
+            BuildParts.Box("Front sight", model, new Vector3(0f, 0.0845f, 0.548f), new Vector3(0.006f, 0.01f, 0.008f), Sight());
+            var light = BuildParts.Box("Reload light", model, new Vector3(0f, 0.081f, 0.085f), new Vector3(0.026f, 0.012f, 0.075f), Sight());
             light.SetActive(false);
 
-            var pumpAt = new Vector3(0f, 0.036f, 0.34f);
-            var pump = BuildParts.Child("Pump", model, pumpAt);
-            var wood = BuildParts.Paint("Gun wood", new Color(0.45f, 0.27f, 0.14f));
-            BuildParts.Box("Wood", pump, Vector3.zero, new Vector3(0.042f, 0.036f, 0.14f), wood);
-            for (var i = -2; i <= 2; i++)
-                BuildParts.Box("Rib", pump, new Vector3(0f, 0f, 0.025f * i), new Vector3(0.046f, 0.03f, 0.01f), wood);
+            // It sticks out on top, where you see it while aiming.
+            var opening = new Vector3(0.003f, 0.0745f, 0.0875f);
+            var fired = BuildShell("shotgun_shell", model);
+            fired.name = "Fired shell";
+            fired.localPosition = opening;
 
-            var gun = Finish(runner, item, slot, model, null, new Vector3(0f, 0.064f, 0.57f), BuildParts.Child("Foregrip", root, pumpAt));
+            var pump = model.Find("Pump");
+            var gun = Finish(runner, item, slot, model, null, new Vector3(0f, 0.064f, 0.57f), BuildParts.Child("Foregrip", root, pump.localPosition));
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
-            root.gameObject.AddComponent<PumpAction>().Configure(gun, pump, port.gameObject, root.GetComponent<AudioSource>(),
-                BuildParts.Sound($"{item.weapon}_pump_back"), BuildParts.Sound($"{item.weapon}_pump_forward"));
+            var action = root.gameObject.AddComponent<PumpAction>();
+            action.Configure(gun, pump, model.Find("Bolt"), fired.gameObject, AddShells(gun, model, opening, "shotgun_shell", ShotgunShells));
+            action.SetSounds(root.GetComponent<AudioSource>(), BuildParts.Sound($"{item.weapon}_pump_back"), BuildParts.Sound($"{item.weapon}_pump_forward"));
             return gun;
         }
 
@@ -129,11 +119,13 @@ namespace CouchDuck.Editor
         }
 
         /// <param name="portAt">Where they fly out, seen from the model.</param>
-        static void AddShells(Gun gun, Transform model, Vector3 portAt, string id, int count)
+        static ShellEjector AddShells(Gun gun, Transform model, Vector3 portAt, string id, int count)
         {
             var port = BuildParts.Child("Shell port", model, portAt);
             var shells = Enumerable.Range(0, count).Select(_ => BuildShell(id, gun.transform)).ToArray();
-            gun.gameObject.AddComponent<ShellEjector>().Configure(gun, port, shells);
+            var ejector = gun.gameObject.AddComponent<ShellEjector>();
+            ejector.Configure(gun, port, shells);
+            return ejector;
         }
 
         static Transform BuildShell(string id, Transform root)

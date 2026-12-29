@@ -4,16 +4,23 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Weapons
 {
-    /// <summary>The pump of a gun that has one. It is locked until a shot, then follows the second hand. An open port with a shell in it says it is time.</summary>
+    /// <summary>
+    /// The pump of a gun that has one. It is locked until a shot, then follows the second hand.
+    /// The bolt stands open with the fired shell in it to say it is time. Pulling back throws the shell out, pushing forward closes the bolt.
+    /// </summary>
     [DefaultExecutionOrder(60)]
     public sealed class PumpAction : MonoBehaviour
     {
         // How far the pump can slide before it meets the rest of the gun.
         const float MaxTravel = 0.09f;
+        const float BoltTravel = 0.07f;
+        const float BoltSpeed = 1.8f;
 
         [SerializeField] Gun gun;
         [SerializeField] Transform pump;
-        [SerializeField] GameObject openPort;
+        [SerializeField] Transform bolt;
+        [SerializeField] GameObject firedShell;
+        [SerializeField] ShellEjector ejector;
         [SerializeField] AudioSource source;
         [SerializeField] AudioClip back;
         [SerializeField] AudioClip forward;
@@ -22,14 +29,25 @@ namespace CouchDuck.Game.Weapons
         PumpGesture gesture;
         Hand lastSupport;
         Vector3 pumpHome;
+        Vector3 boltHome;
+        float boltBack;
+        // The shell of the last shot is out. Once is enough, however often the pump comes back.
+        bool thrown;
 
         public AudioClip[] Clips => new[] { back, forward };
 
-        public void Configure(Gun owner, Transform slidingPump, GameObject portWithShell, AudioSource speaker, AudioClip backClip, AudioClip forwardClip)
+        /// <param name="shellInOpening">Shows after a shot, until the pump throws it out.</param>
+        public void Configure(Gun owner, Transform slidingPump, Transform slidingBolt, GameObject shellInOpening, ShellEjector shellEjector)
         {
             gun = owner;
             pump = slidingPump;
-            openPort = portWithShell;
+            bolt = slidingBolt;
+            firedShell = shellInOpening;
+            ejector = shellEjector;
+        }
+
+        public void SetSounds(AudioSource speaker, AudioClip backClip, AudioClip forwardClip)
+        {
             source = speaker;
             back = backClip;
             forward = forwardClip;
@@ -38,6 +56,7 @@ namespace CouchDuck.Game.Weapons
         void Start()
         {
             pumpHome = pump.localPosition;
+            boltHome = bolt.localPosition;
             gesture = new PumpGesture(gun.Runner.Content.Controls);
             events = gun.Runner.Hunt.Events;
             events.Subscribe<WeaponPumped>(OnPumped);
@@ -47,7 +66,10 @@ namespace CouchDuck.Game.Weapons
 
         void OnPumped(WeaponPumped pumped)
         {
-            if (pumped.Weapon == gun.Weapon.Id) Clack(forward, gun.Runner.Content.Controls.reloadVibration);
+            if (pumped.Weapon != gun.Weapon.Id) return;
+            // Now and not in the next Update, because the gun may fire again before that.
+            thrown = false;
+            Clack(forward, gun.Runner.Content.Controls.reloadVibration);
         }
 
         void Update()
@@ -60,12 +82,23 @@ namespace CouchDuck.Game.Weapons
             else Follow(gesture.Step(Reach()));
 
             pump.localPosition = pumpHome + Vector3.back * Mathf.Min(gesture.Travel, MaxTravel);
-            openPort.SetActive(gun.Weapon.NeedsPump);
+            // A refill between waves closes it too.
+            var open = gun.Weapon.NeedsPump;
+            if (!open) thrown = false;
+            boltBack = Mathf.MoveTowards(boltBack, open ? BoltTravel : 0f, BoltSpeed * Time.deltaTime);
+            bolt.localPosition = boltHome + Vector3.back * boltBack;
+            firedShell.SetActive(open && !thrown);
         }
 
         void Follow(PumpStep step)
         {
-            if (step == PumpStep.Back) Clack(back, gun.Runner.Content.Controls.clickVibration);
+            if (step == PumpStep.Back)
+            {
+                Clack(back, gun.Runner.Content.Controls.clickVibration);
+                if (!thrown) ejector.ThrowAfter(0f);
+                thrown = true;
+            }
+
             if (step == PumpStep.Forward) gun.Runner.Hunt.Pump(gun.Holder.Player, gun.Weapon.Id);
         }
 

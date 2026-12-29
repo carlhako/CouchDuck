@@ -5,8 +5,6 @@ namespace CouchDuck.Game.Weapons
     /// <summary>How an empty shell flies: up and over, spinning, one small bounce, then it lies on its side. The ground is at height 0.</summary>
     public readonly struct ShellFlight
     {
-        /// <summary>How far its middle stays above the ground when it lies there.</summary>
-        public const float LyingHeight = 0.007f;
         const float Gravity = 9.81f;
         const float BounceSpeed = 1.1f;
         const float BounceSeconds = 2f * BounceSpeed / Gravity;
@@ -16,19 +14,22 @@ namespace CouchDuck.Game.Weapons
         readonly Vector3 velocity;
         readonly Vector3 spinAxis;
         readonly float spinDegrees;
+        readonly float lyingHeight;
 
         /// <summary>Seconds until it first touches the ground.</summary>
         public float LandsAfter { get; }
 
         /// <param name="spin">Degrees per second around its own axes.</param>
-        public ShellFlight(Vector3 start, Quaternion facing, Vector3 velocity, Vector3 spin)
+        /// <param name="thickness">Half of it: how far its middle stays above the ground when it lies there.</param>
+        public ShellFlight(Vector3 start, Quaternion facing, Vector3 velocity, Vector3 spin, float thickness)
         {
+            lyingHeight = thickness;
             this.start = start;
             this.facing = facing;
             this.velocity = velocity;
             spinAxis = spin.normalized;
             spinDegrees = spin.magnitude;
-            var drop = Mathf.Max(0f, start.y - LyingHeight);
+            var drop = Mathf.Max(0f, start.y - lyingHeight);
             LandsAfter = Mathf.Max(0f, (velocity.y + Mathf.Sqrt(velocity.y * velocity.y + 2f * Gravity * drop)) / Gravity);
         }
 
@@ -41,7 +42,7 @@ namespace CouchDuck.Game.Weapons
             var position = start + new Vector3(velocity.x, 0f, velocity.z) * (inAir + onGround / 2f);
             position.y = seconds < LandsAfter
                 ? start.y + velocity.y * inAir - Gravity / 2f * inAir * inAir
-                : LyingHeight + BounceSpeed * onGround - Gravity / 2f * onGround * onGround;
+                : lyingHeight + BounceSpeed * onGround - Gravity / 2f * onGround * onGround;
 
             var spinning = facing * Quaternion.AngleAxis(spinDegrees * inAir, spinAxis);
             var onItsSide = Quaternion.Euler(0f, spinning.eulerAngles.y, 0f);
