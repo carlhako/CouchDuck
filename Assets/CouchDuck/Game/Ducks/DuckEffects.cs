@@ -5,26 +5,28 @@ namespace CouchDuck.Game.Ducks
     /// <summary>The feathers and the noise when a duck blows up, gets dropped, or hits the ground.</summary>
     public sealed class DuckEffects : MonoBehaviour
     {
-        const int PopFeathers = 26;
-        const int DropFeathers = 6;
-        const int LandFeathers = 3;
+        // How many feathers, and how fast the fastest one flies.
+        static readonly (int count, float speed) Pop = (44, 9f), Drop = (8, 4f), Land = (5, 1.5f), Shed = (1, 1f);
+        // A dropped duck loses one this often, all the way down.
+        const float ShedSeconds = 0.13f;
 
         [SerializeField] DuckFlock flock;
-        [SerializeField] ParticleSystem feathers;
+        [SerializeField] Feathers feathers;
         [SerializeField] AudioSource[] speakers;
         [SerializeField] AudioClip pop;
         [SerializeField] AudioClip drop;
         [SerializeField] AudioClip thud;
 
         int next;
+        float shedIn;
 
         public AudioClip[] Clips => new[] { pop, drop, thud };
 
-        public void Configure(DuckFlock duckFlock, ParticleSystem featherBurst, AudioSource[] sources,
+        public void Configure(DuckFlock duckFlock, Feathers duckFeathers, AudioSource[] sources,
             AudioClip popClip, AudioClip dropClip, AudioClip thudClip)
         {
             flock = duckFlock;
-            feathers = featherBurst;
+            feathers = duckFeathers;
             speakers = sources;
             pop = popClip;
             drop = dropClip;
@@ -45,18 +47,26 @@ namespace CouchDuck.Game.Ducks
             flock.Landed -= OnLanded;
         }
 
-        void OnPopped(Vector3 position) => Show(position, PopFeathers, pop);
-        void OnDropped(Vector3 position) => Show(position, DropFeathers, drop);
-        void OnLanded(Vector3 position) => Show(position, LandFeathers, thud);
+        void OnPopped(DuckView duck) => Show(duck, Pop, pop);
+        void OnDropped(DuckView duck) => Show(duck, Drop, drop);
+        void OnLanded(DuckView duck) => Show(duck, Land, thud);
 
-        void Show(Vector3 position, int count, AudioClip clip)
+        void Update()
         {
-            feathers.Emit(new ParticleSystem.EmitParams { position = position, applyShapeToPosition = true }, count);
+            shedIn -= Time.deltaTime;
+            if (shedIn > 0f) return;
+            shedIn = ShedSeconds;
+            foreach (var duck in flock.Tumbling) feathers.Throw(duck, Shed.count, Shed.speed);
+        }
+
+        void Show(DuckView duck, (int count, float speed) amount, AudioClip clip)
+        {
+            feathers.Throw(duck, amount.count, amount.speed);
 
             // Takes turns, so quick kills do not drag each other's sound across the sky.
             var speaker = speakers[next];
             next = (next + 1) % speakers.Length;
-            speaker.transform.position = position;
+            speaker.transform.position = duck.transform.position;
             speaker.pitch = Random.Range(0.92f, 1.1f);
             speaker.PlayOneShot(clip);
         }

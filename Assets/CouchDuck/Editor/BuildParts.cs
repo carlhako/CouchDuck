@@ -61,6 +61,16 @@ namespace CouchDuck.Editor
             return material;
         }
 
+        /// <summary>The colours of the palette for a particle system that draws a lot of them at once.</summary>
+        public static Material ManyOfPalette(string name)
+        {
+            var material = Load(name, "Universal Render Pipeline/Particles/Simple Lit");
+            material.SetTexture("_BaseMap", Palette().GetTexture("_BaseMap"));
+            material.SetFloat("_SpecularHighlights", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>Flat bright colour that ignores the light, for flashes and tracers.</summary>
         public static Material Glow(string name, Color color)
         {

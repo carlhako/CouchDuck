@@ -43,6 +43,8 @@ namespace CouchDuck.Game.Ducks
         /// <summary>Only for show, Core decides what the fire does.</summary>
         public bool Burning { get; set; }
         float Pace => frozenFor > 0f ? slowTo : 1f;
+        /// <summary>Dropped, and not on the ground yet.</summary>
+        public bool Tumbling => fallen < tumble.LandsAfter;
         /// <summary>A dropped duck that was told to leave and has shrunk away.</summary>
         public bool Gone => fallen >= goneAt;
 

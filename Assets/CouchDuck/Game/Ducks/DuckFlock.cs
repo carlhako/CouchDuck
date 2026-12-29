@@ -21,15 +21,17 @@ namespace CouchDuck.Game.Ducks
 
         public DuckView[] Templates => templates;
         public IReadOnlyList<DuckView> Flying => flying;
+        /// <summary>Shot, and not on the ground yet.</summary>
+        public IEnumerable<DuckView> Tumbling => dropped.Where(view => view.Tumbling);
         /// <summary>In the air or on the way down.</summary>
         public IEnumerable<DuckView> OnFire => flying.Concat(dropped).Where(view => view.Burning);
 
-        /// <summary>A duck was blown up here.</summary>
-        public event Action<Vector3> Popped;
-        /// <summary>A duck was shot here and starts to fall.</summary>
-        public event Action<Vector3> Dropped;
-        /// <summary>A dropped duck hit the ground here.</summary>
-        public event Action<Vector3> Landed;
+        /// <summary>This duck was blown up. It is switched off already, but still where it was hit.</summary>
+        public event Action<DuckView> Popped;
+        /// <summary>This duck was shot and starts to fall.</summary>
+        public event Action<DuckView> Dropped;
+        /// <summary>This dropped duck hit the ground.</summary>
+        public event Action<DuckView> Landed;
 
         public void Configure(HuntRunner huntRunner, DuckView[] duckTemplates)
         {
@@ -77,7 +79,7 @@ namespace CouchDuck.Game.Ducks
                     // It is a marsh. Everything is wet.
                     view.Burning = false;
                     runner.Hunt.DuckLanded(view.Duck);
-                    Landed?.Invoke(view.transform.position);
+                    Landed?.Invoke(view);
                 }
 
                 if (!view.Gone) continue;
@@ -116,13 +118,13 @@ namespace CouchDuck.Game.Ducks
             if (killed.Burst)
             {
                 Rest(view);
-                Popped?.Invoke(view.transform.position);
+                Popped?.Invoke(view);
                 return;
             }
 
             view.Drop();
             dropped.Add(view);
-            Dropped?.Invoke(view.transform.position);
+            Dropped?.Invoke(view);
         }
 
         void OnBlownUp(DuckBlownUp blown)
@@ -132,7 +134,7 @@ namespace CouchDuck.Game.Ducks
             var view = dropped[index];
             dropped.RemoveAt(index);
             Rest(view);
-            Popped?.Invoke(view.transform.position);
+            Popped?.Invoke(view);
         }
 
         void OnEscaped(DuckEscaped escaped)

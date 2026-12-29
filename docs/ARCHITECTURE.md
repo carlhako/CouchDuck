@@ -95,7 +95,8 @@ A dropped duck can be shot again until it lands: `ShotCaster` looks for living d
 `DuckTarget` knows where the head of a duck is, `DuckBuilder` sets it, and `SceneTests` checks that it matches the model. `Gun` passes on whether a hit went through it, Core decides what that means.
 `Gore` listens for `DuckHit`, `DuckKilled` and `DuckBlownUp` and shows the blood. Nothing else needs it, so switching it off gives a game without blood.
 `FlyingBits` throws the pieces from `art/models/bits.py`. They are objects and not particles, because they stay: each `Bit` falls along a `Tumble`, like a dropped duck, and leaves on `LevelEnded`.
-`BurstParts` (Editor) makes the particle systems of the blood and the specials.
+`Feathers` throws the feathers, out of a model called `<duck>_feathers` for every kind of duck. `FeatherFall` says where each one is, `FeatherPile` keeps them, and a particle system only draws them.
+`BurstParts` (Editor) makes the particle systems of the blood, the feathers, the smoke and the specials.
 
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.

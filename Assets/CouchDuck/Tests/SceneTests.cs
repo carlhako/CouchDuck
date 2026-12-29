@@ -257,6 +257,19 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_duck_loses_feathers_of_its_own() => WithScene(scene =>
+        {
+            var feathers = Find<Feathers>(scene);
+            Assert.That(feathers.Types, Is.EqualTo(Find<DuckFlock>(scene).Templates.Select(duck => duck.Type)));
+            foreach (var system in feathers.Systems)
+            {
+                var shapes = new Mesh[Feathers.Names.Length];
+                Assert.That(system.GetComponent<ParticleSystemRenderer>().GetMeshes(shapes), Is.EqualTo(shapes.Length), system.name);
+                Assert.That(shapes.Select(shape => shape.name), Is.EqualTo(Feathers.Names), system.name);
+            }
+        });
+
+        [Test]
         public void You_hit_a_duck_where_you_see_it() => WithScene(scene =>
         {
             foreach (var duck in Find<DuckFlock>(scene).Templates)

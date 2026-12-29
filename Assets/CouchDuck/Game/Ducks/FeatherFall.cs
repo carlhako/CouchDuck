@@ -1,0 +1,79 @@
+using UnityEngine;
+
+namespace CouchDuck.Game.Ducks
+{
+    /// <summary>How a feather flies: a quick puff that the air stops, then it rocks from side to side all the way down, and lies flat. The ground is at height 0.</summary>
+    public readonly struct FeatherFall
+    {
+        public const float LyingHeight = 0.02f;
+        // How quickly the air stops the puff.
+        const float Drag = 3.5f;
+        // Metres per second to the right, the same way the smoke of the guns goes.
+        const float Breeze = 0.25f;
+        const float SwayWide = 0.4f, SwayLift = 0.14f, SwaysPerSecond = 0.5f;
+        const float TiltDegrees = 50f, TurnDegrees = 45f, SpinDegrees = 700f;
+        // It stops rocking just before it lands, or it would snap flat.
+        const float SettleSeconds = 0.5f;
+
+        readonly Vector3 start;
+        readonly Vector3 velocity;
+        readonly float fallSpeed;
+        readonly float phase;
+        readonly float yaw;
+
+        /// <summary>Seconds until it lies on the ground.</summary>
+        public float LandsAfter { get; }
+
+        /// <param name="velocity">Of the puff, in metres per second.</param>
+        /// <param name="fallSpeed">How fast it comes down after that.</param>
+        /// <param name="phase">Where in its rocking it starts, from 0 to 1.</param>
+        /// <param name="yaw">Which way it rocks, in degrees.</param>
+        public FeatherFall(Vector3 start, Vector3 velocity, float fallSpeed, float phase, float yaw)
+        {
+            start.y = Mathf.Max(start.y, LyingHeight);
+            this.start = start;
+            this.velocity = velocity;
+            this.fallSpeed = fallSpeed;
+            this.phase = phase;
+            this.yaw = yaw;
+
+            // There is no formula for it, so close in on the moment from both sides.
+            var early = 0f;
+            var late = (start.y + Mathf.Max(0f, velocity.y) / Drag) / fallSpeed + 1f / Drag;
+            for (var i = 0; i < 24; i++)
+            {
+                var middle = (early + late) / 2f;
+                if (Height(start.y, velocity.y, fallSpeed, middle) > LyingHeight) early = middle;
+                else late = middle;
+            }
+
+            LandsAfter = late;
+        }
+
+        public Pose At(float seconds)
+        {
+            var inAir = Mathf.Clamp(seconds, 0f, LandsAfter);
+            var puffed = Puffed(inAir);
+            var settle = Mathf.Clamp01((LandsAfter - inAir) / SettleSeconds);
+            // The puff comes first, the rocking takes over.
+            var calm = 1f - Mathf.Exp(-1.5f * inAir);
+            var angle = 2f * Mathf.PI * (SwaysPerSecond * inAir + phase);
+            var way = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
+
+            var position = start + velocity * puffed + Vector3.right * (Breeze * (inAir - puffed)) + way * (SwayWide * calm * Mathf.Sin(angle));
+            // Highest at both ends of a swing, like a leaf.
+            var lift = SwayLift * calm * settle * Mathf.Sin(angle) * Mathf.Sin(angle);
+            position.y = Mathf.Max(LyingHeight, Height(start.y, velocity.y, fallSpeed, inAir) + lift);
+
+            var tilt = Quaternion.AngleAxis(TiltDegrees * calm * settle * Mathf.Cos(angle), Vector3.Cross(way, Vector3.up));
+            var spin = Quaternion.AngleAxis(SpinDegrees * (1f - calm) * settle, (way + Vector3.up).normalized);
+            return new Pose(position, spin * tilt * Quaternion.Euler(0f, yaw + TurnDegrees * inAir, 0f));
+        }
+
+        static float Height(float from, float up, float fallSpeed, float seconds) =>
+            from + up * Puffed(seconds) - fallSpeed * (seconds - Puffed(seconds));
+
+        /// <summary>How far the puff has got, in metres for every metre per second it started with.</summary>
+        static float Puffed(float seconds) => (1f - Mathf.Exp(-Drag * seconds)) / Drag;
+    }
+}
