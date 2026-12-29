@@ -70,6 +70,7 @@ and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on
 `CouchBuilder` places the slots, `art/models/couch.py` the stands and holsters you see. Move one and you must move the other, `SceneTests` checks it.
 The foregrip point sits on the gun itself, not on the kicking model.
 `SlideMotion` says how far the top of a gun is open after a shot, `GunFeedback` moves it. `ShellEjector` is on every gun: it throws a shell along a `ShellFlight` when the top is all the way back, or when `PumpAction` says the pump is.
+`ReloadSpin` is only on the pistols: it turns the model once around the trigger finger after a reload, as far as `SpinMotion` says. The aim does not turn along.
 `MuzzleFlash` is on every gun: it shows one part of `art/models/muzzle_flash.py`, named after the weapon, on the kicking model. `FlashMotion` says how big it is after a shot.
 `GunSmoke` is on every gun, made by `SmokeBuilder`. `BarrelHeat` says how long the barrel smokes after the last shot. `Shaders/Smoke.shader` draws the puffs as see-through balls with soft edges.
 `Tracer` draws a streak for every bullet, `TracerFlight` says where its front and back are, and `TracerBuilder` (Editor) makes the lines. How it looks is set per gun in `GunBuilder`.

@@ -178,6 +178,14 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Only_the_pistols_spin_on_a_finger() => WithScene(scene =>
+        {
+            var content = TestContent.Real();
+            foreach (var gun in Find<Armoury>(scene).Guns)
+                Assert.That(gun.GetComponent<ReloadSpin>() != null, Is.EqualTo(content.Item(gun.Item).weapon == "pistol"), gun.Item);
+        });
+
+        [Test]
         public void Every_gun_throws_out_empty_shells() => WithScene(scene =>
         {
             foreach (var gun in Find<Armoury>(scene).Guns)

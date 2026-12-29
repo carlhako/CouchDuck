@@ -45,6 +45,8 @@ namespace CouchDuck.Editor
             SmokeBuilder.Add(gun, model, puffs: 7, size: 0.1f, heat: 0.35f);
             // On the slide, which would cover it otherwise.
             CounterBuilder.Add(gun, slide, new Vector3(0f, 0f, -0.097f));
+            // Around the middle of the trigger guard.
+            gun.gameObject.AddComponent<ReloadSpin>().Configure(gun, model, new Vector3(0f, 0.02f, 0.055f));
             return gun;
         }
 
