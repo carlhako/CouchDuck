@@ -40,6 +40,7 @@ namespace CouchDuck.Editor
 
             var gun = Finish(runner, item, slot, model, slide, new Vector3(0f, 0.069f, 0.15f), slideTravel: 0.045f);
             AddShells(gun, model, ground, new Vector3(0.016f, 0.08f, 0.03f), "pistol_shell", PistolShells);
+            SmokeBuilder.Add(gun, model, puffs: 7, size: 0.1f, heat: 0.35f);
             // On the slide, which would cover it otherwise.
             CounterBuilder.Add(gun, slide, new Vector3(0f, 0f, -0.097f));
             return gun;
@@ -64,6 +65,7 @@ namespace CouchDuck.Editor
             var gun = Finish(runner, item, slot, model, null, new Vector3(0f, 0.064f, 0.57f), BuildParts.Child("Foregrip", root, pump.localPosition));
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
+            SmokeBuilder.Add(gun, model, puffs: 9, size: 0.2f, heat: 0.8f);
             root.gameObject.AddComponent<SideShells>().Configure(gun, FromTheBack(model, "Side shell "), FromTheBack(model, "Loop "));
             var action = root.gameObject.AddComponent<PumpAction>();
             action.Configure(gun, pump, model.Find("Bolt"), fired.gameObject, AddShells(gun, model, ground, opening, "shotgun_shell", ShotgunShells));
@@ -85,6 +87,7 @@ namespace CouchDuck.Editor
             var gun = Finish(runner, item, slot, model, model.Find("Bolt"), new Vector3(0f, 0.058f, 0.541f), foregrip);
             // Out of the slot the bolt slides in, just in front of where it stops.
             AddShells(gun, model, ground, new Vector3(0.024f, 0.084f, 0.15f), "rifle_shell", RifleShells);
+            SmokeBuilder.Add(gun, model, puffs: 5, size: 0.1f, heat: 0.08f);
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
             return gun;
@@ -105,6 +108,7 @@ namespace CouchDuck.Editor
             var gun = Finish(runner, item, slot, model, model.Find("Bolt"), new Vector3(0f, 0.056f, 0.66f), foregrip, slideTravel: 0.07f);
             // On the right side of the opening, so it flies past the rail and the scope.
             AddShells(gun, model, ground, new Vector3(0.014f, 0.068f, 0.095f), "sniper_shell", SniperShells);
+            SmokeBuilder.Add(gun, model, puffs: 18, size: 0.17f, heat: 0.7f, sideways: true);
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.05f, -0.053f));
             ScopeBuilder.Add(gun, model, glassAt, root.Find("Muzzle"));

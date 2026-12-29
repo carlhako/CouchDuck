@@ -147,6 +147,13 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_gun_smokes_out_of_its_barrel() => WithScene(scene =>
+        {
+            foreach (var gun in Find<Armoury>(scene).Guns)
+                Assert.That(Vector3.Distance(gun.GetComponent<GunSmoke>().BarrelEnd.position, gun.transform.Find("Muzzle").position), Is.LessThan(0.001f), gun.Item);
+        });
+
+        [Test]
         public void Every_gun_shows_when_it_is_empty() => WithScene(scene =>
         {
             foreach (var gun in Find<Armoury>(scene).Guns)

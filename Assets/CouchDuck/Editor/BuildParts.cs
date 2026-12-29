@@ -82,6 +82,15 @@ namespace CouchDuck.Editor
         /// <summary>Like Glow, but every particle brings its own colour.</summary>
         public static Material Sparkle(string name) => Load(name, "Universal Render Pipeline/Particles/Unlit");
 
+        /// <summary>See-through with soft edges, see Shaders/Smoke.shader. Every particle brings its own colour.</summary>
+        public static Material Smoke(string name, Color color)
+        {
+            var material = Load(name, "CouchDuck/Smoke");
+            material.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>Loads a sound made by art/sounds.py.</summary>
         public static AudioClip Sound(string name) =>
             AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/CouchDuck/Audio/{name}.wav");

@@ -50,7 +50,8 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Final gun sounds: real recordings, and shots that echo over the marsh
 - [ ] Final sounds for the ducks, waves, TV and specials (made here or CC0)
 - [x] Muzzle flash: fire from the barrel, a different shape for each gun
-- [ ] The other effects: tracers, feathers, smoke and the specials
+- [x] Gun smoke: a puff with every shot, and a wisp out of the hot barrel after the last one
+- [ ] The other effects: tracers, feathers and the specials
 
 **Try it:** it looks like a real game and holds 90 fps with 60 ducks.
 

@@ -71,6 +71,8 @@ and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on
 The foregrip point sits on the gun itself, not on the kicking model.
 `SlideMotion` says how far the top of a gun is open after a shot, `GunFeedback` moves it. `ShellEjector` is on every gun: it throws a shell along a `ShellFlight` when the top is all the way back, or when `PumpAction` says the pump is.
 `MuzzleFlash` is on every gun: it shows one part of `art/models/muzzle_flash.py`, named after the weapon, on the kicking model. `FlashMotion` says how big it is after a shot.
+`GunSmoke` is on every gun, made by `SmokeBuilder`. `BarrelHeat` says how long the barrel smokes after the last shot. `Shaders/Smoke.shader` draws the puffs as see-through balls with soft edges.
+Fire, smoke and tracers are on a layer that the scope does not show.
 `SideShells` is only on the shotgun: it shows the loaded rounds, without the one in the chamber, as shells in the strap on its side, one part called `Side shell` and one called `Loop` in the model for each.
 `AmmoCounter` is on every gun. Its digits are bars built by `CounterBuilder`, so there is no font. It has two digits per number, and `ContentRules` keeps ammo below 100.
 `WildAim` turns a gun that is fired on and on with one hand, by `wildDegrees` in `weapons.json`. It turns the whole gun, so bullets follow the barrel.
