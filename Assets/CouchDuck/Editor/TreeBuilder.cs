@@ -37,7 +37,7 @@ namespace CouchDuck.Editor
             var root = new GameObject("Trees").transform;
             var random = new Random(Seed);
             // Looked up once, there are hundreds of trees.
-            var bark = BuildParts.Palette();
+            var paint = BuildParts.Plants();
             var shapes = Kinds.ToDictionary(kind => kind, kind => (close: BuildParts.Part(kind, "Tree"), far: BuildParts.Part(kind, "Simple")));
             var planted = new List<(Vector3 place, float room)>();
 
@@ -51,7 +51,7 @@ namespace CouchDuck.Editor
                 var shape = close ? shapes[kind].close : shapes[kind].far;
                 tree.AddComponent<MeshFilter>().sharedMesh = shape;
                 var look = tree.AddComponent<MeshRenderer>();
-                look.sharedMaterial = bark;
+                look.sharedMaterial = paint;
                 look.shadowCastingMode = close ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 if (close) tree.AddComponent<MeshCollider>().sharedMesh = shape;
             }

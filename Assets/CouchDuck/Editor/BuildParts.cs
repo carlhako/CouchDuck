@@ -61,6 +61,14 @@ namespace CouchDuck.Editor
             return material;
         }
 
+        /// <summary>The colours of the palette for what bends in the wind, see Shaders/Plants.shader. How hard it blows is in there.</summary>
+        public static Material Plants()
+        {
+            var material = Fresh("Plants", "CouchDuck/Plants");
+            material.SetTexture("_BaseMap", Palette().GetTexture("_BaseMap"));
+            return material;
+        }
+
         /// <summary>The colours of the palette for a particle system that draws a lot of them at once.</summary>
         public static Material ManyOfPalette(string name)
         {
@@ -125,9 +133,12 @@ namespace CouchDuck.Editor
         }
 
         /// <summary>The surface of the lake, see Shaders/Water.shader. The numbers for the look are in there.</summary>
-        public static Material Water(string name)
+        public static Material Water(string name) => Fresh(name, "CouchDuck/Water");
+
+        // One whose numbers are all in the shader.
+        static Material Fresh(string name, string shader)
         {
-            var material = Load(name, "CouchDuck/Water");
+            var material = Load(name, shader);
             // A material remembers the numbers of the day it was made.
             var fresh = new Material(material.shader);
             material.CopyPropertiesFromMaterial(fresh);

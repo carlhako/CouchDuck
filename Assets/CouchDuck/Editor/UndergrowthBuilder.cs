@@ -80,7 +80,7 @@ namespace CouchDuck.Editor
                 for (var n = 0; n < rule.tries; n++) Try(rule, random, first);
             }
 
-            new GameObject("Undergrowth").AddComponent<Undergrowth>().Configure(BuildParts.Palette(), shapes.ToArray(), plants.ToArray());
+            new GameObject("Undergrowth").AddComponent<Undergrowth>().Configure(BuildParts.Plants(), shapes.ToArray(), plants.ToArray());
 
             void Try(Rule rule, Random random, int first)
             {

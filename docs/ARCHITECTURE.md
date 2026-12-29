@@ -119,6 +119,11 @@ Only close ones throw shadows and stop bullets. No tree stands in front of where
 The scene only remembers what stands where. `Undergrowth` (Game/World) melts it all into a few big shapes when the game starts, so 6,000 plants cost next to nothing. That is why models must stay readable in `ModelImport`.
 In front of the couch nothing is as high as your eyes, and straight ahead there are no reeds, so the ducks stay in view. `UndergrowthTests` checks it. Bullets fly through all of it.
 
+## The wind
+`Shaders/Plants.shader` draws everything that grows and bends it. Gusts run over the land as long waves. `_Wind` in its material says how hard it blows, for a storm later.
+`PlantSway` (Editor) has a line for every kind of plant: how far its top and its leaves go. `ModelImport` writes that into the model, so after changing a number there, raise the version in `ModelImport` and rebuild.
+A new model for `Undergrowth` needs a line too, even if it stays still. The bullets do not know about the wind, and the plants that belong to the TV do not move.
+
 ## The far view
 `art/models/hills.py` is a belt of forest where the land of the lake ends, and three rows of hills behind it. It uses the shoreline numbers from `lake.py`: change the lake, then make the hills again too.
 `FarViewBuilder` puts it in the scene and sets the haze, which is Unity's fog. It begins behind the furthest ducks. Our own shaders (water, smoke) do not know about it, and need not: they are all closer than that.

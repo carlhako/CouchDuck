@@ -64,7 +64,7 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 - [x] Trees: oak, birch, pine, willow and a dead one, close ones in detail and simple ones far away (proposed)
 - [x] Grass, flowers, reeds, bushes, lily pads, rocks and logs, spread out by the scene builder. Nothing tall in front of the couch, so ducks are never hidden for long (proposed)
 - [x] The far view: hills and a tree line all the way around, so no edge of the world shows (proposed)
-- [ ] Plants sway a little in the wind, done in a shader like the wings
+- [x] Plants sway a little in the wind, done in a shader like the wings (proposed)
 - [ ] Three lighting and weather looks: dawn, sunset, night storm
 
 **Try it:** look all around from the couch. It feels like sitting by a lake, and still holds 90 fps with 60 ducks in all three looks.

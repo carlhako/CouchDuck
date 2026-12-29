@@ -10,7 +10,7 @@ namespace CouchDuck.Editor
         public const string Palette = Folder + "/palette.png";
 
         // Raise this after changing something below, or Unity keeps what it imported before.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 5;
 
         void OnPreprocessModel()
         {
@@ -29,6 +29,13 @@ namespace CouchDuck.Editor
             model.importBlendShapes = false;
             model.importCameras = false;
             model.importLights = false;
+        }
+
+        void OnPostprocessModel(GameObject model)
+        {
+            if (!assetPath.StartsWith(Folder + "/")) return;
+            foreach (var part in model.GetComponentsInChildren<MeshFilter>())
+                PlantSway.Put(System.IO.Path.GetFileNameWithoutExtension(assetPath), part.sharedMesh);
         }
 
         // Every pixel counts: no blending between neighbours, no smaller versions for far away, no compression.
