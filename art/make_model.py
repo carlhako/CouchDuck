@@ -51,6 +51,8 @@ def export(name):
     fbx_utils.hash = lambda key: zlib.crc32(repr(key).encode())
     moment = datetime.datetime(2026, 1, 1)
     exporter.datetime = SimpleNamespace(datetime=SimpleNamespace(now=lambda: moment))
+    # Only the name of the palette. Otherwise the file tells where on this computer it was made, and is different in every folder.
+    exporter._gen_vid_path = lambda picture, scene: (Path(picture.filepath).name,) * 2
     file = MODELS / f"{name}.fbx"
     bpy.ops.export_scene.fbx(filepath=str(file), object_types={"MESH"}, apply_scale_options="FBX_SCALE_ALL",
                              axis_forward="-Z", axis_up="Y", bake_space_transform=True, mesh_smooth_type="FACE",
