@@ -42,7 +42,7 @@ namespace CouchDuck.Core.Waves
         {
             fires.Tick(now, (player, weapon, duck) =>
             {
-                if (Hit(player, weapon, duck, now) && !flying.ContainsKey(duck)) GoOff(player, weapon, duck);
+                if (Hit(player, weapon, duck, weapon.Damage, now) && !flying.ContainsKey(duck)) GoOff(player, weapon, duck);
             });
             elapsed += seconds;
             while (!fled && spawned < def.count && spawned / def.groupSize * (double)def.secondsBetweenGroups <= elapsed)
@@ -64,9 +64,9 @@ namespace CouchDuck.Core.Waves
         /// <summary>A bullet or pellet. Sets off the special, if the gun has one.</summary>
         public bool Shoot(PlayerId player, Weapon weapon, int duckId, bool head, double now)
         {
-            if (!Hit(player, weapon, duckId, now, head)) return false;
+            if (!Hit(player, weapon, duckId, weapon.Damage, now, head)) return false;
             if (weapon.Special == null) return true;
-            if (weapon.Special.Lasts) Reach(player, weapon, duckId, now);
+            if (weapon.Special.StartsOnTheDuck) Reach(player, weapon, duckId, now);
             GoOff(player, weapon, duckId);
             return true;
         }
@@ -85,19 +85,19 @@ namespace CouchDuck.Core.Waves
                     events.Publish(new DuckFrozen(player, weapon.Id, duckId, duck.Type, weapon.Special.seconds, weapon.Special.slowTo));
                     return true;
                 default:
-                    return Hit(player, weapon, duckId, now);
+                    return Hit(player, weapon, duckId, Math.Max(weapon.Damage, weapon.Special.damage), now);
             }
         }
 
         void GoOff(PlayerId player, Weapon weapon, int duck) =>
             events.Publish(new SpecialWentOff(player, weapon.Id, weapon.Type, duck));
 
-        bool Hit(PlayerId player, Weapon weapon, int duckId, double now, bool head = false)
+        bool Hit(PlayerId player, Weapon weapon, int duckId, int damage, double now, bool head = false)
         {
             if (!flying.TryGetValue(duckId, out var duck)) return false;
             var clang = head && duckDef.hardHead;
             head &= !clang;
-            duck.Hurt(weapon.Damage);
+            duck.Hurt(damage);
             // Leave the air before anyone is told, so a listener cannot hit the same duck again.
             if (duck.Dead)
             {

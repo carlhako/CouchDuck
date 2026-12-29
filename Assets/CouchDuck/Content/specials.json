@@ -1,7 +1,7 @@
 {
   "specials": [
     { "weapon": "pistol", "name": "Ricochet", "effect": "Bullets bounce on to one more duck", "kind": "bounce", "reach": 8, "ducks": 1, "seconds": 0, "slowTo": 0 },
-    { "weapon": "shotgun", "name": "Explosive pellets", "effect": "Ducks close by blow up too", "kind": "blast", "reach": 6, "ducks": 0, "seconds": 0, "slowTo": 0 },
+    { "weapon": "shotgun", "name": "Explosive pellets", "effect": "Ducks close by blow up too", "kind": "blast", "reach": 6, "ducks": 0, "damage": 3, "seconds": 0, "slowTo": 0 },
     { "weapon": "rifle", "name": "Fire rounds", "effect": "Fire jumps from duck to duck", "kind": "fire", "reach": 8, "ducks": 0, "seconds": 0.7, "slowTo": 0 },
     { "weapon": "sniper", "name": "Freeze shot", "effect": "Ducks around it nearly stop", "kind": "freeze", "reach": 15, "ducks": 0, "seconds": 4, "slowTo": 0.15 }
   ]

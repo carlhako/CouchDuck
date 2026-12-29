@@ -112,6 +112,7 @@ namespace CouchDuck.Core.Content
             need(SpecialDef.Kinds.Contains(s.kind), $"{name}: kind must be " + string.Join(" or ", SpecialDef.Kinds));
             need(s.reach > 0, $"{name}: reach must be above 0");
             need(s.ducks >= 0, $"{name}: ducks must not be negative");
+            need(s.damage >= 0, $"{name}: damage must not be negative");
             need(!s.Lasts || s.seconds > 0, $"{name}: seconds must be above 0");
             need(s.kind != SpecialDef.Freeze || (s.slowTo > 0 && s.slowTo < 1), $"{name}: slowTo must be between 0 and 1, or the duck never leaves");
         }

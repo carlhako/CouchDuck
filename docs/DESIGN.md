@@ -138,12 +138,14 @@ An upgrade counts for every gun of that kind, so both pistols get better (propos
 ### Specials
 A finished weapon unlocks one special for free, and it always works from then on. Finished means that everything for sale is bought, so
 damage does not count while it is closed. A special is never taken away, also not when damage opens later. The owner tried them in the headset and they feel right, so keep these numbers.
+The explosion did as much damage as one pellet at first. Then a bucket duck could fly out of the fireball, and the owner asked for 3.
+If pellets are upgraded beyond that, the explosion does as much as a pellet.
 The freeze shot was not unlocked yet. The owner checked it off for now and will raise it if its numbers feel wrong:
 
-| Weapon | Special | What happens to ducks near the one you hit |
+| Weapon | Special | What happens |
 |---|---|---|
 | Pistol | Ricochet | The bullet bounces on to the nearest duck within 8 m |
-| Shotgun | Explosive pellets | Every duck within 6 m is hit too |
+| Shotgun | Explosive pellets | Every duck within 6 m gets 3 damage, and so does the one you hit |
 | Rifle | Fire rounds | Every duck within 8 m catches fire and is hit after 0.7 seconds. If that kills it, the fire jumps on from there |
 | Sniper rifle | Freeze shot | Every duck within 15 m flies at 15% of its speed for 4 seconds |
 

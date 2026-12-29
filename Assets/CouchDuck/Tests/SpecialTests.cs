@@ -96,6 +96,43 @@ namespace CouchDuck.Tests
             Assert.That(log.Of<SpecialWentOff>(), Has.Count.EqualTo(1));
         }
 
+        // Found by the owner: one pellet set off the explosion, and the bucket duck in the middle of it flew on.
+        [Test]
+        public void A_strong_blast_kills_tough_ducks_and_the_one_it_starts_on()
+        {
+            content.Special("gun").damage = 3;
+            var ducks = Start("blast", "tough", 3);
+            hunt.HitDuck(Me, gun.Id, ducks[0]);
+            hunt.SpecialReached(Me, gun.Id, ducks[1]);
+            Assert.That(Killed, Is.EqualTo(new[] { ducks[0], ducks[1] }));
+            Assert.That(log.Of<SpecialWentOff>().Select(s => s.Duck), Is.EqualTo(new[] { ducks[0] }));
+        }
+
+        [Test]
+        public void A_blast_is_never_weaker_than_the_bullet()
+        {
+            content.Weapon("gun").damage = 3;
+            content.Special("gun").damage = 2;
+            var ducks = Start("blast", "tough", 2);
+            hunt.SpecialReached(Me, gun.Id, ducks[1]);
+            Assert.That(Killed, Is.EqualTo(new[] { ducks[1] }));
+        }
+
+        [Test]
+        public void A_bounce_does_not_hit_the_first_duck_twice()
+        {
+            var duck = Start("bounce", "tough", 1)[0];
+            hunt.HitDuck(Me, gun.Id, duck);
+            Assert.That(log.Of<DuckHit>().Select(h => h.HealthLeft), Is.EqualTo(new[] { 2 }));
+        }
+
+        [Test]
+        public void The_shotgun_blast_kills_a_bucket_duck()
+        {
+            var real = TestContent.Real();
+            Assert.That(real.Special("shotgun").damage, Is.GreaterThanOrEqualTo(real.Duck("bucket").health));
+        }
+
         // The answer comes while the first hit is still being handled, just like in the game.
         [Test]
         public void A_blast_may_end_the_level()
