@@ -42,5 +42,49 @@ namespace CouchDuck.Editor
             look.shadowCastingMode = ShadowCastingMode.Off;
             return system;
         }
+
+        /// <summary>They shoot off and slow down, the higher the drag the sooner.</summary>
+        public static void Slow(ParticleSystem system, float drag)
+        {
+            var limit = system.limitVelocityOverLifetime;
+            limit.enabled = true;
+            limit.limit = 1000f;
+            limit.drag = drag;
+            limit.multiplyDragByParticleSize = false;
+            limit.multiplyDragByParticleVelocity = false;
+        }
+
+        /// <summary>The Z of the mesh points the way each one flies.</summary>
+        public static void PointAhead(ParticleSystem system)
+        {
+            var main = system.main;
+            main.startRotationX = main.startRotationY = main.startRotationZ = 0f;
+            system.GetComponent<ParticleSystemRenderer>().alignment = ParticleSystemRenderSpace.Velocity;
+        }
+
+        /// <summary>The Y of the mesh stays up, give or take a few degrees.</summary>
+        public static void StandUp(ParticleSystem system, float degrees)
+        {
+            var main = system.main;
+            var lean = degrees * Mathf.Deg2Rad;
+            main.startRotationX = main.startRotationZ = new ParticleSystem.MinMaxCurve(-lean, lean);
+        }
+
+        /// <param name="degrees">The most they turn in a second, around each axis.</param>
+        public static void Tumble(ParticleSystem system, float degrees)
+        {
+            var turn = system.rotationOverLifetime;
+            turn.enabled = true;
+            turn.separateAxes = true;
+            var most = degrees * Mathf.Deg2Rad;
+            turn.x = turn.y = turn.z = new ParticleSystem.MinMaxCurve(-most, most);
+        }
+
+        public static void Fade(ParticleSystem system, Gradient colours)
+        {
+            var fade = system.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = colours;
+        }
     }
 }

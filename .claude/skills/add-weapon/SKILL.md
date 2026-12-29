@@ -48,7 +48,7 @@ A scope needs `zoom`, and `ScopeBuilder.Add` in its `Build<Name>`. Otherwise:
 |---|---|
 | Rules: when it may fire, what a shot uses up, what a hit does | `Core/Weapons/`, with tests first. Add a field to `WeaponDef`, check it in `ContentRules`, announce it with an event |
 | Where bullets go: spread, passing through ducks | `ShotSpread` and `ShotCaster` in `Game/Weapons/`, called from `Gun.Fire` |
-| A new kind of special | `SpecialDef.Kinds` and `Wave.Reach` in Core, the looks in `SpecialEffects` and `SpecialsBuilder` |
+| A new kind of special | `SpecialDef.Kinds` and `Wave.Reach` in Core, a sound called `special_<kind>`, the looks in a new `SpecialEffect` and `SpecialsBuilder` |
 | Something you do with your hands | A plain class like `PumpGesture` with tests, a component like `PumpAction` that only that gun gets, and a way to act it out in `MouseRig` |
 
 Never write `if (type == "rifle")`. Give it a field in `weapons.json` that any gun could use.

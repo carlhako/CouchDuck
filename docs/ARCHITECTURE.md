@@ -89,7 +89,9 @@ and `Upgrades` (Core) adds everything up. Always read a gun's numbers from `Weap
 ## Specials
 Core knows the rules but not where ducks are. So a hit with an unlocked special publishes `SpecialWentOff`, `DuckSpecials` (Game) finds the ducks
 in reach and answers with `Hunt.SpecialReached` for each, and Core decides what that does to them. `Fires` (Core) keeps time for burning ducks.
-`SpecialEffects` only shows it. The four kinds are in `SpecialDef`, and any gun can have any kind through `specials.json`.
+`BounceEffect`, `BlastEffect`, `FireEffect` and `FreezeEffect` only show it, each is a `SpecialEffect` for one kind, and `SpecialSounds` plays the sounds.
+`SpecialsBuilder` makes their particles from the pieces in `art/models/specials.py`. `Shockwaves` draws the growing waves with `Shaders/Shell.shader`, which also draws the ice.
+`DuckView` knows whether a duck is in ice, on fire or black from soot, and `DuckFlock.IceBroke` says when the ice is gone. The four kinds are in `SpecialDef`, and any gun can have any kind through `specials.json`.
 
 ## Headshots and blood
 A dropped duck can be shot again until it lands: `ShotCaster` looks for living ducks first, then for falling ones, and `Gun` calls `Hunt.HitFallingDuck`. `FallingDucks` (Core) knows which ones still fall, `DuckFlock` tells it with `Hunt.DuckLanded`.

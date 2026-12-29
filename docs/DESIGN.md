@@ -134,6 +134,9 @@ Only the freeze shot was not unlocked yet, its numbers are proposed:
 | Rifle | Fire rounds | Every duck within 8 m catches fire and is hit after 0.7 seconds. If that kills it, the fire jumps on from there |
 | Sniper rifle | Freeze shot | Every duck within 15 m flies at 15% of its speed for 4 seconds |
 
+- **Looks (proposed):** Ricochet has a star and sparks at both ducks and a streak between them. Explosive pellets make a ball of fire, smoke, and a
+  see-through wave that grows exactly as far as the blast reaches. Fire leaps from duck to duck, and a burning duck trails flames and smoke, turns black, and
+  steams when it lands. A freeze shot puts every duck it gets in a block of ice with icicles, which splinters when it melts, lands or is blown up.
 - A special needs a hit, a miss does nothing. Its kills count for the pass mark and the combo.
 - **Reach:** ducks fly far apart. In the test levels a hit has another duck within 4 m less than half the time, and within 8 m 30 to 80% of the time.
 

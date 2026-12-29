@@ -89,8 +89,28 @@ namespace CouchDuck.Editor
             return material;
         }
 
-        /// <summary>Like Glow, but every particle brings its own colour.</summary>
-        public static Material Sparkle(string name) => Load(name, "Universal Render Pipeline/Particles/Unlit");
+        /// <summary>The colours of the palette, but bright whatever the light is, for the particles of a particle system.</summary>
+        public static Material GlowOfPalette(string name)
+        {
+            var material = Load(name, "Universal Render Pipeline/Particles/Unlit");
+            material.SetTexture("_BaseMap", Palette().GetTexture("_BaseMap"));
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>Hollow and see-through, brightest at the edge, see Shaders/Shell.shader.</summary>
+        /// <param name="middle">How solid the middle is, from 0 to 1.</param>
+        /// <param name="edge">The higher, the thinner the bright edge.</param>
+        public static Material Shell(string name, Color color, float middle, float edge, bool ice)
+        {
+            var material = Load(name, "CouchDuck/Shell");
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Middle", middle);
+            material.SetFloat("_Edge", edge);
+            material.SetFloat("_Facets", ice ? 1f : 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
 
         /// <summary>The glow of a bullet on a line, see Shaders/Streak.shader. The line brings its own colour.</summary>
         public static Material Streak(string name) => Load(name, "CouchDuck/Streak");

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using CouchDuck.Core.Economy;
+using CouchDuck.Core.Weapons;
 using CouchDuck.Editor;
 using CouchDuck.Game.Audio;
 using CouchDuck.Game.Boot;
@@ -263,9 +264,28 @@ namespace CouchDuck.Tests
             }
 
             Assert.That(Find<DuckEffects>(scene).Clips, Has.All.Not.Null);
-            Assert.That(Find<SpecialEffects>(scene).Clips, Has.All.Not.Null);
+            Assert.That(Find<SpecialSounds>(scene).Clips, Has.Length.EqualTo(SpecialDef.Kinds.Length).And.All.Not.Null);
             Assert.That(Find<WaveSounds>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<ComboSounds>(scene).Bell, Is.Not.Null);
+        });
+
+        [Test]
+        public void Every_kind_of_special_has_something_to_see() => WithScene(scene =>
+        {
+            var effects = scene.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<SpecialEffect>(true));
+            Assert.That(effects.Select(effect => effect.Kind), Is.EquivalentTo(SpecialDef.Kinds));
+            Assert.That(Find<Shockwaves>(scene).Balls, Is.Not.Empty.And.All.Property("enabled").False);
+        });
+
+        [Test]
+        public void Every_duck_has_ice_that_fits_and_that_you_do_not_see_yet() => WithScene(scene =>
+        {
+            foreach (var duck in Find<DuckFlock>(scene).Templates)
+            {
+                Assert.That(duck.IceBlock.enabled, Is.False, duck.Type);
+                var ice = duck.IceBlock.GetComponent<MeshFilter>().sharedMesh.bounds.size.z * duck.IceBlock.transform.localScale.z;
+                Assert.That(ice, Is.EqualTo(duck.GetComponent<CapsuleCollider>().height).Within(0.3f), duck.Type);
+            }
         });
 
         [Test]

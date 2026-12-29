@@ -21,7 +21,8 @@ namespace CouchDuck.Tests
             }
 
             duck = made.AddComponent<DuckView>();
-            duck.Configure("test", made.AddComponent<DuckTarget>(), Wing("Left"), Wing("Right"), null, null);
+            duck.Configure("test", made.AddComponent<DuckTarget>(), Wing("Left"), Wing("Right"), made.AddComponent<AudioSource>(), AudioClip.Create("Quack", 1, 1, 8000, false));
+            duck.SetIce(Wing("Ice").gameObject.AddComponent<MeshRenderer>());
             duck.Launch(1, new FlightPath(TestContent.Flight(), 1), 10f);
             made.transform.position = new Vector3(0f, 8f, 15f);
             made.transform.localScale = Vector3.one;
@@ -30,6 +31,29 @@ namespace CouchDuck.Tests
 
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(made);
+
+        [Test]
+        public void It_is_in_ice_until_that_melts()
+        {
+            Assert.That(duck.IceBlock.enabled, Is.False);
+            duck.Launch(2, new FlightPath(TestContent.Flight(), 1), 10f);
+            duck.Freeze(4f, 0.15f);
+            duck.Fly(3.9f);
+            Assert.That(duck.IceBlock.enabled, Is.True);
+            duck.Fly(0.2f);
+            Assert.That(duck.InIce, Is.False);
+            Assert.That(duck.IceBlock.enabled, Is.False);
+        }
+
+        [Test]
+        public void It_stays_black_after_a_fire_until_it_is_another_duck()
+        {
+            duck.Burning = true;
+            duck.Burning = false;
+            Assert.That(duck.Charred, Is.True);
+            duck.Launch(2, new FlightPath(TestContent.Flight(), 1), 10f);
+            Assert.That(duck.Charred, Is.False);
+        }
 
         [Test]
         public void It_lies_there_until_told_to_leave()

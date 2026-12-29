@@ -12,8 +12,7 @@ namespace CouchDuck.Game.Ducks
         const float ShrinkSeconds = 0.4f;
 
         static readonly int BaseColour = Shader.PropertyToID("_BaseColor");
-        static readonly int Picture = Shader.PropertyToID("_BaseMap");
-        static readonly Color Ice = new Color(0.55f, 0.85f, 1f);
+        static readonly Color Ice = new Color(0.65f, 0.95f, 1f), Soot = new Color(0.24f, 0.2f, 0.18f);
 
         [SerializeField] string type;
         [SerializeField] DuckTarget target;
@@ -21,6 +20,7 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] Transform rightWing;
         [SerializeField] AudioSource voice;
         [SerializeField] AudioClip quack;
+        [SerializeField] Renderer iceBlock;
 
         FlightPath path;
         float speed;
@@ -33,6 +33,7 @@ namespace CouchDuck.Game.Ducks
         float size;
         float frozenFor;
         float slowTo;
+        bool burning;
 
         public string Type => type;
         public AudioClip Quack => quack;
@@ -41,8 +42,25 @@ namespace CouchDuck.Game.Ducks
         /// <summary>The middle of its head, in the world.</summary>
         public Vector3 Head => target.Head;
         /// <summary>Only for show, Core decides what the fire does.</summary>
-        public bool Burning { get; set; }
-        float Pace => frozenFor > 0f ? slowTo : 1f;
+        public bool Burning
+        {
+            get => burning;
+            set
+            {
+                burning = value;
+                if (!value || Charred) return;
+                Charred = true;
+                Paint();
+            }
+        }
+        /// <summary>Has been on fire. It stays black, also when the fire is out.</summary>
+        public bool Charred { get; private set; }
+        /// <summary>In a block of ice, which lasts until it melts, or breaks on the ground.</summary>
+        public bool InIce => frozenFor > 0f;
+        public Renderer IceBlock => iceBlock;
+        /// <summary>Which way it moves and how fast, in metres per second.</summary>
+        public Vector3 Speed { get; private set; }
+        float Pace => InIce ? slowTo : 1f;
         /// <summary>Dropped, and not on the ground yet.</summary>
         public bool Tumbling => fallen < tumble.LandsAfter;
         /// <summary>A dropped duck that was told to leave and has shrunk away.</summary>
@@ -58,6 +76,9 @@ namespace CouchDuck.Game.Ducks
             quack = quackClip;
         }
 
+        /// <param name="block">Around the duck, switched off.</param>
+        public void SetIce(Renderer block) => iceBlock = block;
+
         public void Launch(int duck, FlightPath flightPath, float metresPerSecond)
         {
             target.Duck = duck;
@@ -68,9 +89,10 @@ namespace CouchDuck.Game.Ducks
             flown = 0f;
             flap = Random.value;
             nextQuack = Random.Range(0.3f, 1.5f);
-            Burning = false;
+            Burning = Charred = false;
             Thaw();
             Pose();
+            Speed = Vector3.zero;
             gameObject.SetActive(true);
         }
 
@@ -85,22 +107,22 @@ namespace CouchDuck.Game.Ducks
         public void Freeze(float seconds, float shareOfSpeed)
         {
             (frozenFor, slowTo) = (seconds, shareOfSpeed);
-            var colour = new MaterialPropertyBlock();
-            colour.SetColor(BaseColour, Ice);
-            // Ice all over, or a dark head would hardly change.
-            colour.SetTexture(Picture, Texture2D.whiteTexture);
-            Tint(colour);
+            Paint();
         }
 
-        void Thaw()
+        public void Thaw()
         {
             frozenFor = 0f;
-            Tint(null);
+            Paint();
         }
 
-        void Tint(MaterialPropertyBlock colour)
+        void Paint()
         {
-            foreach (var part in GetComponentsInChildren<Renderer>(true)) part.SetPropertyBlock(colour);
+            iceBlock.enabled = InIce;
+            var colour = InIce || Charred ? new MaterialPropertyBlock() : null;
+            colour?.SetColor(BaseColour, InIce ? Ice : Soot);
+            foreach (var part in GetComponentsInChildren<Renderer>(true))
+                if (part != iceBlock) part.SetPropertyBlock(colour);
         }
 
         /// <returns>True once it has reached the end of its flight.</returns>
@@ -108,8 +130,10 @@ namespace CouchDuck.Game.Ducks
         {
             flown += speed * Pace * seconds;
             flap += FlapsPerSecond * Pace * seconds;
-            if (frozenFor > 0f && (frozenFor -= seconds) <= 0f) Thaw();
+            if (InIce && (frozenFor -= seconds) <= 0f) Thaw();
+            var before = transform.position;
             Pose();
+            Move(before, seconds);
 
             nextQuack -= seconds;
             if (nextQuack <= 0f)
@@ -144,13 +168,17 @@ namespace CouchDuck.Game.Ducks
             var inAir = fallen < tumble.LandsAfter;
             if (!inAir) target.Solid = false;
 
+            var before = transform.position;
             var pose = tumble.At(fallen);
             transform.SetPositionAndRotation(pose.position, pose.rotation);
+            Move(before, seconds);
             transform.localScale = Vector3.one * size * Mathf.Clamp((goneAt - fallen) / ShrinkSeconds, 0.01f, 1f);
             // Flung up and fluttering on the way down, flopped out flat on the ground.
             Spread(inAir ? 60f + 20f * Mathf.Sin(fallen * 35f) : 8f);
             return wasInAir && !inAir;
         }
+
+        void Move(Vector3 before, float seconds) => Speed = seconds > 0f ? (transform.position - before) / seconds : Vector3.zero;
 
         void Pose()
         {

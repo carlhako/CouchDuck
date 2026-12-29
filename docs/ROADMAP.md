@@ -53,7 +53,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Gun smoke: a puff with every shot, and a wisp out of the hot barrel after the last one
 - [x] Feathers: in the colours of the duck, they rock down like leaves and stay on the ground until the level is over
 - [x] Tracers: a glowing streak from the barrel to the target, with its own look for each gun
-- [ ] The other effects: the specials
+- [x] Special effects: a bouncing streak, an explosion with a wave as wide as its reach, burning ducks that turn black, and ducks in blocks of ice
 
 **Try it:** it looks like a real game and holds 90 fps with 60 ducks.
 

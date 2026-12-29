@@ -42,6 +42,7 @@ namespace CouchDuck.Editor
             var view = root.gameObject.AddComponent<DuckView>();
             view.Configure(id, target, model.Find("Left wing"), model.Find("Right wing"),
                 Speaker(root.gameObject), BuildParts.Sound($"{id}_quack"));
+            view.SetIce(SpecialsBuilder.IceBlock(root, hitRadius, hitLength));
             // Switched off: the flock copies it for every duck it needs.
             root.gameObject.SetActive(false);
             return view;

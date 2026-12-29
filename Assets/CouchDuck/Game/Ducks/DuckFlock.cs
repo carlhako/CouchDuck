@@ -25,6 +25,7 @@ namespace CouchDuck.Game.Ducks
         public IEnumerable<DuckView> Tumbling => dropped.Where(view => view.Tumbling);
         /// <summary>In the air or on the way down.</summary>
         public IEnumerable<DuckView> OnFire => flying.Concat(dropped).Where(view => view.Burning);
+        public IEnumerable<DuckView> InIce => flying.Concat(dropped).Where(view => view.InIce);
 
         /// <summary>This duck was blown up. It is switched off already, but still where it was hit.</summary>
         public event Action<DuckView> Popped;
@@ -32,6 +33,8 @@ namespace CouchDuck.Game.Ducks
         public event Action<DuckView> Dropped;
         /// <summary>This dropped duck hit the ground.</summary>
         public event Action<DuckView> Landed;
+        /// <summary>The ice around this duck is gone: it melted, hit the ground, or was blown up with the duck.</summary>
+        public event Action<DuckView> IceBroke;
 
         public void Configure(HuntRunner huntRunner, DuckView[] duckTemplates)
         {
@@ -69,7 +72,13 @@ namespace CouchDuck.Game.Ducks
         void Update()
         {
             for (var i = flying.Count - 1; i >= 0; i--)
-                if (flying[i].Fly(Time.deltaTime)) runner.Hunt.DuckGotAway(flying[i].Duck);
+            {
+                var view = flying[i];
+                var wasInIce = view.InIce;
+                var gotAway = view.Fly(Time.deltaTime);
+                if (wasInIce && !view.InIce) IceBroke?.Invoke(view);
+                if (gotAway) runner.Hunt.DuckGotAway(view.Duck);
+            }
 
             for (var i = dropped.Count - 1; i >= 0; i--)
             {
@@ -78,6 +87,12 @@ namespace CouchDuck.Game.Ducks
                 {
                     // It is a marsh. Everything is wet.
                     view.Burning = false;
+                    if (view.InIce)
+                    {
+                        view.Thaw();
+                        IceBroke?.Invoke(view);
+                    }
+
                     runner.Hunt.DuckLanded(view.Duck);
                     Landed?.Invoke(view);
                 }
@@ -117,8 +132,7 @@ namespace CouchDuck.Game.Ducks
             if (view == null) return;
             if (killed.Burst)
             {
-                Rest(view);
-                Popped?.Invoke(view);
+                Pop(view);
                 return;
             }
 
@@ -133,8 +147,14 @@ namespace CouchDuck.Game.Ducks
             if (index < 0) return;
             var view = dropped[index];
             dropped.RemoveAt(index);
+            Pop(view);
+        }
+
+        void Pop(DuckView view)
+        {
             Rest(view);
             Popped?.Invoke(view);
+            if (view.InIce) IceBroke?.Invoke(view);
         }
 
         void OnEscaped(DuckEscaped escaped)
