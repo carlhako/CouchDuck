@@ -6,9 +6,9 @@ namespace CouchDuck.Game.Ducks
     public sealed class DuckEffects : MonoBehaviour
     {
         // How many feathers, and how fast the fastest one flies.
-        static readonly (int count, float speed) Pop = (44, 9f), Drop = (8, 4f), Land = (5, 1.5f), Shed = (1, 1f);
+        static readonly (int count, float speed) Pop = (22, 9f), Drop = (4, 4f), Land = (2, 1.5f), Shed = (1, 1f);
         // A dropped duck loses one this often, all the way down.
-        const float ShedSeconds = 0.13f;
+        const float ShedSeconds = 0.26f;
 
         [SerializeField] DuckFlock flock;
         [SerializeField] Feathers feathers;
