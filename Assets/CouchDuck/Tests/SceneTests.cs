@@ -111,6 +111,20 @@ namespace CouchDuck.Tests
                 Assert.That(part.bounds.max.y, Is.LessThan(SceneBuilder.EyePoint.y - 0.05f), part.name);
         });
 
+        // The glass is placed by TvBuilder and the frame around it by art/models/tv.py, so one can move without the other.
+        [Test]
+        public void The_frame_of_the_tv_fits_around_the_glass() => WithScene(scene =>
+        {
+            var tv = Find<Tv>(scene).transform;
+            var glass = tv.GetComponentInChildren<ShotPanel>().transform;
+            var model = tv.Find("Model").GetComponentInChildren<MeshFilter>();
+            // In here the glass goes from -0.5 to 0.5, and the player is on the side where z is negative.
+            var front = model.sharedMesh.vertices.Select(model.transform.TransformPoint).Select(glass.InverseTransformPoint).Where(p => p.z < 0f).ToArray();
+            Assert.That(front.Where(p => Mathf.Abs(p.x) < 0.48f && Mathf.Abs(p.y) < 0.47f), Is.Empty, "nothing in front of the picture");
+            foreach (var side in new[] { Vector3.left, Vector3.right, Vector3.up, Vector3.down })
+                Assert.That(front.Min(p => Mathf.Abs(Vector3.Dot(p, side) - 0.5f)), Is.LessThan(0.015f), $"the frame at {side}");
+        });
+
         [Test]
         public void Every_gun_has_all_its_sounds() => WithScene(scene =>
         {

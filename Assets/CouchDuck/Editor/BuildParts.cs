@@ -60,6 +60,15 @@ namespace CouchDuck.Editor
             return material;
         }
 
+        /// <summary>A picture on old glass, see Shaders/TvGlass.shader. The numbers for the look are in there.</summary>
+        public static Material TvGlass(string name, Texture picture)
+        {
+            var material = Load(name, "CouchDuck/TV glass");
+            material.SetTexture("_BaseMap", picture);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>Like Glow, but every particle brings its own colour.</summary>
         public static Material Sparkle(string name) => Load(name, "Universal Render Pipeline/Particles/Unlit");
 

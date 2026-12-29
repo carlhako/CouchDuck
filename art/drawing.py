@@ -11,6 +11,16 @@ def oval(x, y, width, height, steps=24):
     return [(x + math.cos(angle) * width / 2, y + math.sin(angle) * height / 2) for angle in angles]
 
 
+def rounded(x, y, width, height, radius, steps=4):
+    """A rectangle with round corners."""
+    points = []
+    for corner, (right, up) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for i in range(steps + 1):
+            angle = math.radians(90 * (corner + i / steps))
+            points.append((x + right * (width / 2 - radius) + math.cos(angle) * radius, y + up * (height / 2 - radius) + math.sin(angle) * radius))
+    return points
+
+
 def bar(length, width, degrees):
     """A straight bar through the middle of the picture."""
     angle = math.radians(degrees)

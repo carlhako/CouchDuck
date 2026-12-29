@@ -1,4 +1,4 @@
-"""The building blocks for art/models: boxes, balls, pillows, tubes, bodies and plates, each in one colour of the palette, and signs with a picture.
+"""The building blocks for art/models: boxes, balls, pillows, tubes, bodies, skins and plates, each in one colour of the palette, and signs with a picture.
 
 Measured like the game: metres, X to the right, Y up, Z forward. Everything is placed from the origin of the whole model,
 also inside a part. Turns are in degrees around X, Y and Z.
@@ -103,11 +103,26 @@ class Part:
             # Half a step round, so there is a flat side on top and below.
             angles = [2 * math.pi * (i + 0.5) / sides for i in range(sides)]
             loops.append([self.mesh.verts.new((math.cos(a) * width / 2, y + math.sin(a) * height / 2, z)) for a in angles])
-        for ring, here, there in zip(rings, loops, loops[1:]):
-            around = [(i, (i + 1) % sides) for i in range(sides)]
-            self._paint([self.mesh.faces.new((here[a], here[b], there[b], there[a])) for a, b in around], ring[4])
-        self._paint([self.mesh.faces.new(loops[0][::-1])], rings[0][4])
-        self._paint([self.mesh.faces.new(loops[-1])], rings[-1][4])
+        self._skin(loops, [ring[4] for ring in rings])
+
+    def skin(self, outlines, colours, ring=False):
+        """A skin from each outline to the next, for shapes the others cannot make. An outline is a list of points, and all have as many.
+        `colours` has one for every outline, which runs from there to the next one. The first and the last also close the ends.
+        A `ring` has no ends: the last outline goes on to the first, like a picture frame."""
+        self._skin([[self.mesh.verts.new(point) for point in outline] for outline in outlines], colours, ring)
+
+    def _skin(self, loops, colours, ring=False):
+        sides = len(loops[0])
+        around = [(i, (i + 1) % sides) for i in range(sides)]
+        for colour, here, there in zip(colours, loops, loops[1:] + loops[:1] if ring else loops[1:]):
+            self._paint([self.mesh.faces.new((here[a], here[b], there[b], there[a])) for a, b in around], colour)
+        if not ring:
+            self._paint([self.mesh.faces.new(loops[0][::-1])], colours[0])
+            self._paint([self.mesh.faces.new(loops[-1])], colours[-1])
+
+    def lean(self, degrees):
+        """Tips over everything the part has so far, around the X of the whole model. Lets you make a thing upright and tilt it at the end."""
+        bmesh.ops.rotate(self.mesh, verts=self.mesh.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(degrees), 3, "X"))
 
     def plate(self, outline, thickness, colour):
         """A flat shape, given by the points around its edge, for wings and tails. The points must lie in one plane."""
