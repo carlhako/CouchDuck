@@ -137,14 +137,13 @@ namespace CouchDuck.Tests
         });
 
         [Test]
-        public void The_shotgun_has_a_shell_on_its_side_for_every_spare_round() => WithScene(scene =>
+        public void The_strap_of_the_shotgun_fits_the_biggest_magazine() => WithScene(scene =>
         {
+            var content = TestContent.Real();
+            var bigger = content.Upgrades.Where(u => u.weapon == "shotgun")
+                .Sum(u => u.prices.Length * u.eachStep.Where(change => change.stat == "magazine").Sum(change => change.add));
             var gun = Find<Armoury>(scene).Guns.Single(g => g.Item == "shotgun");
-            var shells = gun.GetComponent<SpareShells>().Shells;
-            var stats = TestContent.Real().Weapon("shotgun");
-            Assert.That(shells, Has.Length.EqualTo(stats.ammoPerWave - stats.magazine).And.All.Not.Null);
-            // From the player to the front, so they run out at the front first.
-            Assert.That(shells.Select(s => s.transform.localPosition.z), Is.Ordered.And.Unique);
+            Assert.That(gun.GetComponent<SideShells>().Places, Is.EqualTo(content.Weapon("shotgun").magazine + bigger));
         });
 
         [Test]

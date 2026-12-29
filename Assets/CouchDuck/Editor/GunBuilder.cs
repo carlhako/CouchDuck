@@ -59,12 +59,11 @@ namespace CouchDuck.Editor
             fired.name = "Fired shell";
             fired.localPosition = opening;
 
-            var spares = model.Cast<Transform>().Where(part => part.name.StartsWith("Spare ")).OrderBy(part => part.localPosition.z).ToArray();
             var pump = model.Find("Pump");
             var gun = Finish(runner, item, slot, model, null, new Vector3(0f, 0.064f, 0.57f), BuildParts.Child("Foregrip", root, pump.localPosition));
             root.gameObject.AddComponent<ReloadLight>().Configure(gun, light);
             CounterBuilder.Add(gun, model, new Vector3(0f, 0.056f, -0.053f));
-            root.gameObject.AddComponent<SpareShells>().Configure(gun, spares.Select(part => part.gameObject).ToArray());
+            root.gameObject.AddComponent<SideShells>().Configure(gun, FromTheBack(model, "Side shell "), FromTheBack(model, "Loop "));
             var action = root.gameObject.AddComponent<PumpAction>();
             action.Configure(gun, pump, model.Find("Bolt"), fired.gameObject, AddShells(gun, model, opening, "shotgun_shell", ShotgunShells));
             action.SetSounds(root.GetComponent<AudioSource>(), BuildParts.Sound($"{item.weapon}_pump_back"), BuildParts.Sound($"{item.weapon}_pump_forward"));
@@ -110,6 +109,10 @@ namespace CouchDuck.Editor
             ScopeBuilder.Add(gun, model, glassAt, root.Find("Muzzle"));
             return gun;
         }
+
+        /// <summary>All parts of a model whose names start like this, the one closest to the player first.</summary>
+        static GameObject[] FromTheBack(Transform model, string names) =>
+            model.Cast<Transform>().Where(part => part.name.StartsWith(names)).OrderBy(part => part.localPosition.z).Select(part => part.gameObject).ToArray();
 
         /// <param name="portAt">Where they fly out, seen from the model.</param>
         static ShellEjector AddShells(Gun gun, Transform model, Vector3 portAt, string id, int count)

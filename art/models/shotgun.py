@@ -1,4 +1,4 @@
-"""The shotgun: a pump action with a walnut grip and pump, a rib along the barrel, and a strap on its left side with a shell for every spare round.
+"""The shotgun: a pump action with a walnut grip and pump, a rib along the barrel, and a strap on its left side with a shell for every round in the magazine.
 
 The origin is the grip, barrel along Z. It has no stock, so it never bumps into the player or the couch. The glowing front
 sight, the reload light, the ammo counter and the fired shell in the opening are added by GunBuilder.cs.
@@ -15,7 +15,8 @@ HALF = 0.018  # half as wide as the receiver
 TOP, FLOOR, BOTTOM = 0.079, 0.052, 0.021
 BACK, PORT_BACK, PORT_FRONT, FRONT = -0.05, 0.05, 0.125, 0.16
 PUMP = (0, TUBE, 0.34)
-SPARES = 12  # as many as you carry without upgrades, next to a full magazine
+PLACES = 7  # in the strap: the biggest magazine you can buy
+STEP = 0.0188  # from one shell to the next
 BOLT = (0.0014, 0.0655, (PORT_BACK + PORT_FRONT) / 2)
 
 
@@ -26,14 +27,14 @@ def build(model):
     trigger(frame)
     barrel(frame)
     sights(frame)
-    strap(frame)
     # Slides back and forth under the second hand.
     pump(model.part("Pump", at=PUMP))
     # Closes the opening. It slides into the back of the receiver.
     bolt(model.part("Bolt", at=BOLT))
-    # Each on its own, because the game hides the ones that are used up.
-    for i in range(SPARES):
-        spare_shell(model.part(f"Spare {i + 1}", at=spare_at(i)), spare_at(i))
+    # Each on its own. The game hides the shells that are used up, and the loops your magazine is too small for.
+    for i in range(PLACES):
+        loop(model.part(f"Loop {i + 1}", at=shell_at(i)), shell_at(i))
+        side_shell(model.part(f"Side shell {i + 1}", at=shell_at(i)), shell_at(i))
 
 
 def leaning(x, up, forward):
@@ -67,9 +68,9 @@ def receiver(frame):
     frame.box((0.0015, FLOOR + 0.0005, middle), (0.0286, 0.0032, long - 0.004), "black")
     # Where new shells go in, underneath.
     frame.box((0, BOTTOM, 0.122), (0.019, 0.0034, 0.05), "black")
-    # Pins on the right. On the left the spare shells are in the way.
-    for z in (-0.028, 0.142):
-        frame.tube((0.015, 0.033, z), (0.0197, 0.033, z), 0.0036, "charcoal", sides=8)
+    for side in (-1, 1):
+        for z in (-0.028, 0.142):
+            frame.tube((side * 0.015, 0.033, z), (side * 0.0197, 0.033, z), 0.0036, "charcoal", sides=8)
     # Holds the ammo counter.
     frame.box((0, 0.0568, -0.049), (0.051, 0.026, 0.01), "charcoal", turn=(12, 0, 0), bevel=0.003)
 
@@ -105,23 +106,21 @@ def sights(frame):
         frame.box((side * 0.0095, 0.0838, -0.03), (0.006, 0.0114, 0.008), "black")
 
 
-def strap(frame):
-    """Holds the spare shells. Where one is gone you see a dark, empty loop."""
-    back, front = spare_at(0)[2], spare_at(SPARES - 1)[2]
-    frame.box((-0.02375, 0.0555, (back + front) / 2), (0.0145, 0.012, front - back + 0.018), "charcoal", bevel=0.003)
-    for i in range(SPARES):
-        x, _, z = spare_at(i)
-        frame.tube((x, 0.053, z), (x, 0.0632, z), 0.0045, "black", sides=6)
-
-
-def spare_at(i):
+def shell_at(i):
     """Half sunk into the left side, so the gun still fits its holster. Number 0 is the closest to the player."""
-    return -0.022, 0.052, -0.036 + i * 0.0164
+    return -0.022, 0.052, i * STEP
 
 
-def spare_shell(part, at):
+def loop(part, at):
+    """A piece of the strap. Without a shell in it, it is dark inside."""
     x, _, z = at
-    part.tube((x, 0.029, z), (x, 0.032, z), 0.0081, "gold", sides=10)
+    part.box((-0.02375, 0.05475, z), (0.0145, 0.0135, STEP), "charcoal")
+    part.tube((x, 0.053, z), (x, 0.0632, z), 0.0045, "black", sides=6)
+
+
+def side_shell(part, at):
+    x, _, z = at
+    part.tube((x, 0.029, z), (x, 0.032, z), 0.0082, "gold", sides=10)
     part.tube((x, 0.032, z), (x, 0.041, z), 0.0075, "gold", sides=10)
     part.tube((x, 0.041, z), (x, 0.073, z), 0.0074, "red", sides=10)
     part.tube((x, 0.073, z), (x, 0.0748, z), 0.0074, "red", end_radius=0.0055, sides=10)
