@@ -1,8 +1,6 @@
-using System.IO;
 using System.Linq;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Ducks;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -22,7 +20,7 @@ namespace CouchDuck.Editor
             gore.Configure(runner, flock, speakers, BuildParts.Sound("duck_splat"));
 
             // The drop is ten centimetres across, so these sizes are in tenths of a metre.
-            var drop = Part("Drop");
+            var drop = BuildParts.Part("bits", "Drop");
             var puff = new AnimationCurve(new Keyframe(0f, 0.3f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0f));
             var shrink = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.7f, 0.9f), new Keyframe(1f, 0f));
             var clouds = BurstParts.Make("Blood clouds", root, 800, (0.25f, 0.55f), (0.4f, 2.6f), 0.1f, (1.8f, 4.5f), puff, BuildParts.Palette(), drop);
@@ -41,21 +39,13 @@ namespace CouchDuck.Editor
         static Bit Template(string name, Transform parent)
         {
             var bit = BuildParts.Child(name, parent).gameObject;
-            bit.AddComponent<MeshFilter>().sharedMesh = Part(name);
+            bit.AddComponent<MeshFilter>().sharedMesh = BuildParts.Part("bits", name);
             var look = bit.AddComponent<MeshRenderer>();
             look.sharedMaterial = BuildParts.Palette();
             // There can be hundreds.
             look.shadowCastingMode = ShadowCastingMode.Off;
             bit.SetActive(false);
             return bit.AddComponent<Bit>();
-        }
-
-        static Mesh Part(string part)
-        {
-            var file = $"{ModelImport.Folder}/bits.fbx";
-            return AssetDatabase.LoadAllAssetsAtPath(file).OfType<GameObject>().Where(o => o.name == part)
-                .Select(o => o.GetComponent<MeshFilter>()).FirstOrDefault(f => f != null)?.sharedMesh
-                ?? throw new FileNotFoundException($"There is no part '{part}' in {file}. Make it with: tools/model.ps1 bits");
         }
     }
 }

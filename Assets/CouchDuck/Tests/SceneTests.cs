@@ -132,6 +132,20 @@ namespace CouchDuck.Tests
                 Assert.That(gun.GetComponent<GunSounds>().Clips, Has.All.Not.Null, gun.name);
         });
 
+        // The flash sits on the kicking model and the bullets start at the muzzle, so one can move without the other.
+        [Test]
+        public void Every_gun_spits_fire_where_its_bullets_come_out() => WithScene(scene =>
+        {
+            foreach (var gun in Find<Armoury>(scene).Guns)
+            {
+                var fire = gun.GetComponent<MuzzleFlash>().Fire;
+                Assert.That(fire.gameObject.activeSelf, Is.False, gun.Item);
+                Assert.That(Vector3.Distance(fire.position, gun.transform.Find("Muzzle").position), Is.LessThan(0.001f), gun.Item);
+                var kind = TestContent.Real().Item(gun.Item).weapon;
+                Assert.That(fire.GetComponent<MeshFilter>().sharedMesh.name, Is.EqualTo(kind), gun.Item);
+            }
+        });
+
         [Test]
         public void Every_gun_shows_when_it_is_empty() => WithScene(scene =>
         {

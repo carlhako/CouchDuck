@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -39,6 +40,15 @@ namespace CouchDuck.Editor
             model.name = "Model";
             foreach (var part in model.GetComponentsInChildren<Renderer>()) part.sharedMaterial = Palette();
             return model;
+        }
+
+        /// <summary>The shape of a single part, from a model whose parts have nothing to do with each other.</summary>
+        public static Mesh Part(string id, string part)
+        {
+            var file = $"{ModelImport.Folder}/{id}.fbx";
+            return AssetDatabase.LoadAllAssetsAtPath(file).OfType<GameObject>().Where(o => o.name == part)
+                .Select(o => o.GetComponent<MeshFilter>()).FirstOrDefault(f => f != null)?.sharedMesh
+                ?? throw new FileNotFoundException($"There is no part '{part}' in {file}. Make it with: tools/model.ps1 {id}");
         }
 
         /// <summary>The one material all models share.</summary>

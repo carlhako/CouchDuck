@@ -49,7 +49,8 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Blood and gore: a red puff and drops on a normal hit, a big splat with flying bits and a wet sound on a headshot. The bits stay on the ground until the level is over
 - [x] Final gun sounds: shots that echo over the marsh, and metal you can hear moving
 - [ ] Final sounds for the ducks, waves, TV and specials (made here or CC0)
-- [ ] Effects
+- [x] Muzzle flash: fire from the barrel, a different shape for each gun
+- [ ] The other effects: tracers, feathers, smoke and the specials
 
 **Try it:** it looks like a real game and holds 90 fps with 60 ducks.
 

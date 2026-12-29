@@ -19,7 +19,7 @@ A colour that several models share: change its value in `art/palette.py`, then `
    - Everything is placed from the origin of the whole model, also inside a part. A gun's origin is its grip.
    - Anything that moves in the game is its own `model.part(name, at=...)`. `at` is the point it turns around. Everything else goes in one part, because every part costs drawing time.
 2. **Colours** come from `art/palette.py` by name. New ones go at the end, never in between: models remember the place, not the name.
-   Things that glow are not in the model. The builder adds them with `BuildParts.Glow`.
+   Things that glow are not in the model. The builder adds them with `BuildParts.Glow`. Only a model that glows all over, like `muzzle_flash`, is a model of its own.
 3. **Make it and look at it.** `tools/model.ps1 <id>`, then read `tools/out/<id>.png`. Six views: front at an angle, side, front, back at an angle,
    above, below. Fix what looks wrong before going on. It should be funny, readable from far away, and never look like a Nintendo duck or dog.
 4. **Put it in the game.** `BuildParts.Model("<id>", parent)` in the builder gives you the model, `.Find("<part>")` a part of it.

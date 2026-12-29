@@ -155,7 +155,8 @@ namespace CouchDuck.Editor
             var muzzle = BuildParts.Child("Muzzle", root, muzzleAt);
             var gun = root.gameObject.AddComponent<Gun>();
             gun.Configure(runner, item.id, slot, muzzle, foregrip);
-            root.gameObject.AddComponent<GunFeedback>().Configure(gun, model, slide, slideTravel, BuildFlash(muzzle));
+            root.gameObject.AddComponent<GunFeedback>().Configure(gun, model, slide, slideTravel);
+            root.gameObject.AddComponent<MuzzleFlash>().Configure(gun, BuildFlash(item.weapon, model, muzzleAt));
             var pellets = runner.ReadContent().Weapon(item.weapon).pellets;
             root.gameObject.AddComponent<Tracer>().Configure(gun, Enumerable.Range(0, pellets).Select(_ => BuildTracer(root)).ToArray());
             AddSounds(root.gameObject, gun, item.weapon);
@@ -173,18 +174,20 @@ namespace CouchDuck.Editor
             root.AddComponent<GunSounds>().Configure(gun, source, Clip("fire"), Clip("dry"), Clip("reload"), Clip("empty"));
         }
 
-        static GameObject BuildFlash(Transform muzzle)
+        /// <summary>The fire of this kind of gun, a part of art/models/muzzle_flash.py. On the kicking model, so it never comes out next to the barrel.</summary>
+        static Transform BuildFlash(string type, Transform model, Vector3 muzzleAt)
         {
-            var glow = BuildParts.Glow("Muzzle flash", new Color(1f, 0.85f, 0.4f));
-            var flash = BuildParts.Child("Flash", muzzle, new Vector3(0f, 0f, 0.03f));
-            for (var i = 0; i < 2; i++)
-            {
-                var burst = BuildParts.Box("Burst", flash, Vector3.zero, new Vector3(0.05f, 0.05f, 0.05f), glow);
-                burst.transform.localRotation = Quaternion.Euler(45f * i, 0f, 45f);
-                burst.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            }
+            var glow = BuildParts.Glow("Muzzle flash", Color.white);
+            glow.SetTexture("_BaseMap", BuildParts.Palette().GetTexture("_BaseMap"));
+            var flash = BuildParts.Child("Flash", model, muzzleAt);
+            // Not in the scope, or it would hide what you just hit.
+            flash.gameObject.layer = ScopeBuilder.TracerLayer;
+            flash.gameObject.AddComponent<MeshFilter>().sharedMesh = BuildParts.Part("muzzle_flash", type);
+            var look = flash.gameObject.AddComponent<MeshRenderer>();
+            look.sharedMaterial = glow;
+            look.shadowCastingMode = ShadowCastingMode.Off;
             flash.gameObject.SetActive(false);
-            return flash.gameObject;
+            return flash;
         }
 
         static LineRenderer BuildTracer(Transform root)

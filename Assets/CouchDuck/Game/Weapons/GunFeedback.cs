@@ -3,18 +3,16 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Weapons
 {
-    /// <summary>What you see and feel from a gun: kick, sliding top, muzzle flash and controller vibration.</summary>
+    /// <summary>What you see and feel from a gun: kick, sliding top and controller vibration.</summary>
     public sealed class GunFeedback : MonoBehaviour
     {
         const float KickSeconds = 0.14f;
         const float KickBack = 0.02f;
-        const float FlashSeconds = 0.04f;
 
         [SerializeField] Gun gun;
         [SerializeField] Transform model;
         [SerializeField] Transform slide;
         [SerializeField] float slideTravel;
-        [SerializeField] GameObject flash;
 
         /// <summary>Its top stays open on an empty magazine.</summary>
         public bool HasSlide => slide != null;
@@ -23,17 +21,15 @@ namespace CouchDuck.Game.Weapons
         Vector3 slideHome;
         float kick;
         float sinceShot = float.PositiveInfinity;
-        float flashLeft;
 
         /// <param name="slidingTop">Null for a gun without one.</param>
         /// <param name="travel">How far the top slides back, in metres.</param>
-        public void Configure(Gun owner, Transform kickingModel, Transform slidingTop, float travel, GameObject muzzleFlash)
+        public void Configure(Gun owner, Transform kickingModel, Transform slidingTop, float travel)
         {
             gun = owner;
             model = kickingModel;
             slide = slidingTop;
             slideTravel = travel;
-            flash = muzzleFlash;
         }
 
         void Start()
@@ -58,8 +54,6 @@ namespace CouchDuck.Game.Weapons
             if (shot.Weapon != gun.Weapon.Id) return;
             kick = 1f;
             sinceShot = 0f;
-            flashLeft = FlashSeconds;
-            flash.SetActive(true);
             gun.Vibrate(gun.Stats.vibration, 0.08f);
         }
 
@@ -84,8 +78,6 @@ namespace CouchDuck.Game.Weapons
 
             sinceShot += Time.deltaTime;
             kick = Mathf.Max(0f, kick - Time.deltaTime / KickSeconds);
-            if (flashLeft <= 0f) flash.SetActive(false);
-            flashLeft -= Time.deltaTime;
         }
     }
 }

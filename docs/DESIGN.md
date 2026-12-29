@@ -100,6 +100,7 @@ The owner finds the sniper rifle hard to use on normal levels. So ducks now stay
 - **Letting go** anywhere else returns the gun to its last slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
 - **Aim help:** shots are instant and slightly wider than a real bullet. Strength is a setting.
 - **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The top of the pistol, or the bolt of the rifle and the sniper rifle, slams back and an empty shell flies out to the right. The view itself never shakes.
+- **Muzzle flash:** cartoon fire, white hot at the barrel and orange at the tips, a bit different with every shot. Small for the pistol, a cross for the rifle, a ball of fire for the shotgun, and out to both sides for the sniper rifle. It leaves the way over the sights mostly clear.
 
 ### Upgrades
 Four tracks per weapon, three steps each: damage, magazine, ammo, handling. Bought on the TV under Upgrades, for guns you own.

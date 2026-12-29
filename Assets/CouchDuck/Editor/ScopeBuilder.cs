@@ -12,7 +12,7 @@ namespace CouchDuck.Editor
         const float GlassRadius = 0.031f;
         const int GlassCorners = 48;
         const int Pixels = 1024;
-        // Built-in layer. Tracers are on it, or your own bullet would light up the whole picture.
+        // Built-in layer. Tracers and muzzle flashes are on it, or your own shot would light up the whole picture.
         public const int TracerLayer = 1;
 
         /// <param name="at">The middle of the glass, seen from the grip. The model has a hollow eyepiece there.</param>
@@ -64,7 +64,7 @@ namespace CouchDuck.Editor
             var camera = BuildParts.Child("Scope camera", muzzle).gameObject.AddComponent<Camera>();
             // Before the player's own view, which shows the picture.
             camera.depth = -10f;
-            // Past the muzzle flash.
+            // Past the end of the barrel, also while it kicks.
             camera.nearClipPlane = 0.2f;
             camera.farClipPlane = 400f;
             camera.cullingMask = ~(1 << TracerLayer);
