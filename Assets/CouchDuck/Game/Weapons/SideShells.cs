@@ -24,8 +24,10 @@ namespace CouchDuck.Game.Weapons
             loops = strap;
         }
 
-        /// <summary>A shot does not take a shell yet, the pump after it does.</summary>
-        public static int Count(int loaded, bool needsPump, int magazine) => Mathf.Min(magazine, loaded + (needsPump ? 1 : 0));
+        /// <summary>A shot does not take a shell yet, the pump after it does. Only the last one goes with its shot:
+        /// a shell that is still there would promise a shot that you do not have.</summary>
+        public static int Count(int loaded, bool needsPump, int magazine) =>
+            loaded == 0 ? 0 : Mathf.Min(magazine, loaded + (needsPump ? 1 : 0));
 
         void LateUpdate()
         {
