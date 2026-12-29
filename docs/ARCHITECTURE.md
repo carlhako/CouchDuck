@@ -179,7 +179,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 
 ## Save file
 `save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.
-A damaged file is kept as `.broken`. `PointsChanged` (every purchase) and `CouchChanged` trigger a save. Mouse test runs use `save-mouse.json`, so they never touch real progress.
+A damaged file is kept as `.broken`. `PointsChanged` (every purchase) and `CouchChanged` trigger a save. `BackgroundSaver` writes it beside the game, so the picture never waits for the disk, and closing the game waits for the last one. Mouse test runs use `save-mouse.json`, so they never touch real progress.
 
 ## Ready for later, without building it now
 - **Multiplayer:** Core owns all game state, spawns come from a seed, events carry `PlayerId`, and the couch has two seat positions. No networking package until that milestone.

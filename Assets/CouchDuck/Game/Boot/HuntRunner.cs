@@ -23,7 +23,8 @@ namespace CouchDuck.Game.Boot
         [SerializeField] TextAsset looks;
         [SerializeField] TextAsset critters;
 
-        SaveFile file;
+        // Null if the save could not be opened.
+        BackgroundSaver saver;
 
         public GameContent Content { get; private set; }
         public Hunt Hunt { get; private set; }
@@ -60,6 +61,9 @@ namespace CouchDuck.Game.Boot
 
         void Update() => Hunt.Tick(Time.deltaTime);
 
+        // Also when the game is closed.
+        void OnDestroy() => saver?.Finish();
+
         SaveData LoadSave()
         {
             // Test runs with the mouse must never touch the real save.
@@ -67,7 +71,7 @@ namespace CouchDuck.Game.Boot
             try
             {
                 var save = saveFile.Load();
-                file = saveFile;
+                saver = new BackgroundSaver(saveFile.Write);
                 return save;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
@@ -78,16 +82,6 @@ namespace CouchDuck.Game.Boot
             }
         }
 
-        void Save()
-        {
-            try
-            {
-                file?.Write(Hunt.Progress.ToSave());
-            }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-            {
-                Debug.LogError($"CouchDuck: could not save. {e.Message}");
-            }
-        }
+        void Save() => saver?.Save(Hunt.Progress.ToSave());
     }
 }

@@ -35,7 +35,7 @@ Query the editor or use the scripts below instead.
   To undo a scene change, undo the script and rebuild. Restoring `Main.unity` with git makes Unity stop and wait on a pop-up.
 - `tools/model.ps1 <id>`: builds a model from `art/models/` with Blender and saves a picture of it in `tools/out/`. Then rebuild.
 - `tools/shot.ps1`: runs the game in mouse mode and saves one screenshot.
-- `tools/speed.ps1`: milliseconds per frame with 60 ducks in every look, in mouse mode with the pixels of a headset. An estimate, Quest Link comes on top.
+- `tools/speed.ps1`: milliseconds per frame with 60 ducks in every look and with fast shooting into big flocks, in mouse mode with the pixels of a headset. About a minute, `-Shooting` skips the looks. An estimate, Quest Link comes on top.
 - `play.cmd` (double-click) or `tools/play.ps1`: starts the game in the headset, opening Unity if needed. `-Stop` ends it.
 - `tools/release.ps1`: builds the game for people without Unity and zips it into `Builds/` with the instructions in `docs/BETA.txt`. The version is in `ProjectSetup`,
   raise it for every build you hand out, then run `CouchDuck/Apply project settings`. Keep `BETA.txt` true when controls or levels change.
