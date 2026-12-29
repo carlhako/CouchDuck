@@ -1,6 +1,7 @@
 """Every sound the guns make, from real recordings in art/recordings. art/sounds.py saves them.
 A shot is a take from close by for the punch, and one from further away for the echo off the trees."""
-from gun_synth import boom, cut, press, two_notes
+from gun_synth import boom, two_notes
+from recorded import cut, press
 from synth import add, silence
 
 

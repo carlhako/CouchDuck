@@ -48,7 +48,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Headshots: a hit on the head counts as one, and a killing headshot blows the duck up with any gun, for a few extra points. See DESIGN
 - [x] Blood and gore: a red puff and drops on a normal hit, a big splat with flying bits and a wet sound on a headshot. The bits stay on the ground until the level is over
 - [x] Final gun sounds: real recordings, and shots that echo over the marsh
-- [ ] Final sounds for the ducks, waves, TV and specials (made here or CC0)
+- [x] Final sounds for the ducks, waves, TV and specials: real recordings too. A horn starts a wave, a bugle says you passed, and the ducks laugh when you fail
 - [x] Muzzle flash: fire from the barrel, a different shape for each gun
 - [x] Gun smoke: a puff with every shot, and a wisp out of the hot barrel after the last one
 - [x] Feathers: in the colours of the duck, they rock down like leaves and stay on the ground until the level is over

@@ -26,8 +26,8 @@ docs/                     design, architecture, roadmap
 .claude/skills/           step-by-step recipes, loaded only when used
 tools/                    check, rebuild, model, shot, play, balance scripts
 art/                      models/ (one script per model, kit.py has the building blocks), palette.py (all colours), make_model.py (runs in Blender),
-                          and sounds.py for the sounds (the guns are in gun_sounds.py and use the real shots in
-                          recordings/; synth.py and gun_synth.py have the building blocks)
+                          and sounds.py for the sounds (the guns are in gun_sounds.py). They are mixed from the real sounds in
+                          recordings/. recorded.py, synth.py and gun_synth.py have the building blocks
 Assets/CouchDuck/
   Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json
   Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Economy/ Save/ Content/

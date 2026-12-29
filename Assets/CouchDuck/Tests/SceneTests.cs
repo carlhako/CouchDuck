@@ -263,7 +263,7 @@ namespace CouchDuck.Tests
                 Assert.That(duck.gameObject.activeSelf, Is.False, duck.Type);
                 Assert.That(duck.GetComponent<DuckTarget>(), Is.Not.Null, duck.Type);
                 Assert.That(duck.GetComponent<Collider>(), Is.Not.Null, duck.Type);
-                Assert.That(duck.Quack, Is.Not.Null, duck.Type);
+                Assert.That(duck.Quacks, Is.Not.Empty.And.All.Not.Null, duck.Type);
                 Assert.That(duck.Wings, Has.All.Not.Null, duck.Type);
             }
 

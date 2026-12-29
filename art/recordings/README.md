@@ -1,7 +1,10 @@
 # Recordings
 
-Short takes of real guns, all CC0. `art/gun_sounds.py` turns them into the sounds in the game.
-Mono, 48 kHz, left channel only, loudest point near 1.
+Short pieces of real sounds, all CC0. `art/gun_sounds.py` and `art/sounds.py` turn them into the sounds in the game.
+Mono, 48 kHz, loudest point near 1.
+
+## Guns
+Left channel only.
 
 | File | Taken from | Start | What |
 |---|---|---|---|
@@ -14,3 +17,23 @@ Mono, 48 kHz, left channel only, loudest point near 1.
 - Library: [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney.
   It has two to five takes of 23 guns, so look there first for a new gun.
 - Reloads: [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) by SpringySpringo.
+
+## Everything else
+The numbers are from [BigSoundBank](https://bigsoundbank.com) by Joseph Sardin, where everything is CC0. The page of a sound ends in `-s<number>.html`.
+It has over 3000 sounds, so look there first.
+
+| File | Taken from | Start | What |
+|---|---|---|---|
+| `quack_1`, `quack_2`, `quack_3`, `quack_4` | 0276 | 5.62 s, 6.08 s, 18.46 s, 18.70 s | One quack each |
+| `quack_startled`, `quack_laugh` | 0276 | 0.31 s, 18.24 s | Two upset quacks, a long row of them |
+| `body_fall`, `mud` | 2452, 0495 | 0.05 s, 7.80 s | A man falls on a floor, a boot in wet mud |
+| `splat_heavy`, `splat_wet`, `splat_long` | Splats: `impactsplat02`, `04`, `05` | 0.09 s, 0.10 s, 0.05 s | Wet things hitting something |
+| `blast_near`, `blast_far` | 1808, 1023 | start | A cannon that scares birds off a field |
+| `petrol`, `whoosh` | 1340, 1796 | start, 0.15 s | Petrol catching fire, a swung rope |
+| `ice`, `ice_block` | 2206, 2205 | 0.10 s, 0.38 s | A block of ice being crushed |
+| `horn` | 2520 | 0.08 s | A blown horn, one note of 308 Hz |
+| `bugle_d5`, `bugle_f5`, `bugle_long` | 3263 | 2.40 s, 6.87 s, 17.35 s | An army bugle: D, F and a long B flat |
+| `counter_bell`, `typewriter_bell`, `coins` | 0479, 2845, 0193 | 0.02 s, 0.10 s, 0.10 s | For the shop and the combos |
+| `light_switch`, `bike_horn` | 0540, 0972 | 0.15 s, 2.35 s | An old light switch, a bicycle horn with a rubber ball |
+
+- Splats: [8 wet squish, slurp impacts](https://opengameart.org/content/8-wet-squish-slurp-impacts) by Independent.nu.

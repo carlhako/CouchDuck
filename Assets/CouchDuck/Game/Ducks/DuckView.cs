@@ -19,7 +19,7 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] Transform leftWing;
         [SerializeField] Transform rightWing;
         [SerializeField] AudioSource voice;
-        [SerializeField] AudioClip quack;
+        [SerializeField] AudioClip[] quacks;
         [SerializeField] Renderer iceBlock;
 
         FlightPath path;
@@ -36,7 +36,7 @@ namespace CouchDuck.Game.Ducks
         bool burning;
 
         public string Type => type;
-        public AudioClip Quack => quack;
+        public AudioClip[] Quacks => quacks;
         public Transform[] Wings => new[] { leftWing, rightWing };
         public int Duck => target.Duck;
         /// <summary>The middle of its head, in the world.</summary>
@@ -66,14 +66,14 @@ namespace CouchDuck.Game.Ducks
         /// <summary>A dropped duck that was told to leave and has shrunk away.</summary>
         public bool Gone => fallen >= goneAt;
 
-        public void Configure(string duckType, DuckTarget duckTarget, Transform left, Transform right, AudioSource source, AudioClip quackClip)
+        public void Configure(string duckType, DuckTarget duckTarget, Transform left, Transform right, AudioSource source, AudioClip[] quackClips)
         {
             type = duckType;
             target = duckTarget;
             leftWing = left;
             rightWing = right;
             voice = source;
-            quack = quackClip;
+            quacks = quackClips;
         }
 
         /// <param name="block">Around the duck, switched off.</param>
@@ -140,7 +140,7 @@ namespace CouchDuck.Game.Ducks
             {
                 nextQuack = Random.Range(1.5f, 4f);
                 voice.pitch = Random.Range(0.9f, 1.15f);
-                voice.PlayOneShot(quack);
+                voice.PlayOneShot(quacks[Random.Range(0, quacks.Length)]);
             }
 
             return flown >= path.Length;

@@ -21,7 +21,7 @@ namespace CouchDuck.Tests
             }
 
             duck = made.AddComponent<DuckView>();
-            duck.Configure("test", made.AddComponent<DuckTarget>(), Wing("Left"), Wing("Right"), made.AddComponent<AudioSource>(), AudioClip.Create("Quack", 1, 1, 8000, false));
+            duck.Configure("test", made.AddComponent<DuckTarget>(), Wing("Left"), Wing("Right"), made.AddComponent<AudioSource>(), new[] { AudioClip.Create("Quack", 1, 1, 8000, false) });
             duck.SetIce(Wing("Ice").gameObject.AddComponent<MeshRenderer>());
             duck.Launch(1, new FlightPath(TestContent.Flight(), 1), 10f);
             made.transform.position = new Vector3(0f, 8f, 15f);

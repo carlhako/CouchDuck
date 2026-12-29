@@ -9,6 +9,8 @@ namespace CouchDuck.Editor
     static class DuckBuilder
     {
         const int EffectSpeakers = 10;
+        // Every duck has this many different quacks.
+        const int Quacks = 4;
 
         public static void Build(HuntRunner runner)
         {
@@ -24,7 +26,7 @@ namespace CouchDuck.Editor
             GoreBuilder.Add(runner, flock);
         }
 
-        /// <summary>Everything a duck needs: a model called {id} with a body and two wings, something to hit, and a voice called {id}_quack.</summary>
+        /// <summary>Everything a duck needs: a model called {id} with a body and two wings, something to hit, and a voice: {id}_quack_1 to {id}_quack_4.</summary>
         /// <param name="head">The middle of its head in the model. A shot this close to it, by headRadius, is a headshot.</param>
         static DuckView BuildDuck(Transform parent, string id, float hitRadius, float hitLength, Vector3 head, float headRadius)
         {
@@ -41,7 +43,7 @@ namespace CouchDuck.Editor
             target.Configure(head, headRadius);
             var view = root.gameObject.AddComponent<DuckView>();
             view.Configure(id, target, model.Find("Left wing"), model.Find("Right wing"),
-                Speaker(root.gameObject), BuildParts.Sound($"{id}_quack"));
+                Speaker(root.gameObject), Enumerable.Range(1, Quacks).Select(i => BuildParts.Sound($"{id}_quack_{i}")).ToArray());
             view.SetIce(SpecialsBuilder.IceBlock(root, hitRadius, hitLength));
             // Switched off: the flock copies it for every duck it needs.
             root.gameObject.SetActive(false);

@@ -1,152 +1,206 @@
 """Makes every sound in the game. Run: python art/sounds.py
-The guns are in gun_sounds.py, from real recordings. The ones here are made from maths and still placeholders."""
+The guns are in gun_sounds.py. Nearly everything starts from a real recording in art/recordings."""
 import math
 import random
 
 from gun_sounds import GUN_SOUNDS
-from synth import OUT, RATE, add, clack, noise, save, silence, tone, tune, voice
+from recorded import bend, cut, echo, press, thin
+from synth import OUT, RATE, add, noise, save, silence, tone
 
 
-def mallard_quack(rng):
-    return voice(rng, 0.2, lambda t: 265 - 75 * t)
+def quack(name, speed=1.0):
+    """A real mallard, without the pond around it. A higher `speed` sounds like a smaller duck."""
+    return thin(cut(name, speed=speed), 260)
+
+
+def mallard_quack_1(rng):
+    return quack("quack_1")
+
+
+def mallard_quack_2(rng):
+    return quack("quack_2")
+
+
+def mallard_quack_3(rng):
+    return quack("quack_3")
+
+
+def mallard_quack_4(rng):
+    return quack("quack_4")
 
 
 def duck_pop(rng):
-    track = silence(0.6)
-    add(track, tone(0.12, 0.03, 620, 140, 0.02), gain=0.9)
-    add(track, noise(rng, 0.45, 0.09, low=2600, high=300), gain=0.9)
-    squawk = voice(rng, 0.24, lambda t: 300 + 260 * math.sin(math.pi * min(1, t * 1.6)), 0.4)
-    add(track, squawk, at=0.03, gain=0.8 / max(map(abs, squawk)))
-    return track
+    """Bursts: a thump, feathers and wet bits, and half a quack that never gets finished."""
+    track = silence(0.8)
+    add(track, tone(0.2, 0.045, 260, 60, 0.03), gain=1.0)
+    add(track, cut("splat_heavy", 0.13, 0.6), gain=0.8)
+    add(track, thin(cut("quack_startled", 0.02, 0.2, 1.35), 300), at=0.02, gain=0.9)
+    return press(track, 1.5)
 
 
 def duck_drop(rng):
-    """A dull smack and a startled quack that slides down as the duck does."""
-    track = silence(0.6)
-    add(track, tone(0.1, 0.025, 420, 110, 0.02), gain=0.9)
-    add(track, noise(rng, 0.06, 0.015, low=3000, high=300), gain=0.9)
-    squawk = voice(rng, 0.5, lambda t: 470 - 270 * t + 12 * math.sin(40 * t), 0.3)
-    add(track, squawk, at=0.04, gain=0.8 / max(map(abs, squawk)))
+    """The bullet smacks into feathers, and a startled quack slides down as the duck does."""
+    track = silence(0.95)
+    add(track, tone(0.12, 0.03, 300, 80, 0.02), gain=0.9)
+    add(track, cut("body_fall", 0.16, 0.12, 1.5), gain=0.7)
+    add(track, bend(thin(cut("quack_startled", 0.44, 0.42), 260), 1.3, 0.72), at=0.05, gain=0.8)
     return track
 
 
 def duck_thud(rng):
     """Something soft and heavy meets wet ground."""
-    track = silence(0.4)
-    add(track, tone(0.3, 0.06, 170, 60, 0.03), gain=1.2)
-    add(track, noise(rng, 0.2, 0.04, low=700), gain=1.6)
-    add(track, noise(rng, 0.3, 0.07, low=3500, high=900), at=0.02, gain=0.3)
-    return track
+    track = silence(0.55)
+    add(track, tone(0.3, 0.06, 150, 52, 0.03), gain=0.7)
+    add(track, cut("body_fall", 0.16, 0.34, 1.15), gain=0.9)
+    add(track, cut("mud", 0.13, 0.3), at=0.015, gain=0.4)
+    return press(track, 2)
 
 
 def duck_splat(rng):
     """A ripe melon that meets a wall: a wet smack, a squelch, and bits that come down after it."""
-    track = silence(0.95)
-    add(track, tone(0.2, 0.05, 210, 55, 0.03), gain=1.3)
-    add(track, noise(rng, 0.12, 0.02, low=4200, high=350), gain=1.3)
-    # The squelch gurgles, because its loudness wobbles.
-    squelch = noise(rng, 0.45, 0.13, low=1300, high=220)
-    add(track, [v * (0.55 + 0.45 * math.sin(2 * math.pi * (34 - 30 * i / len(squelch)) * i / RATE)) for i, v in enumerate(squelch)], at=0.03, gain=2.6)
-    # Drops: short notes that bend upwards sound wet.
-    for _ in range(8):
-        hertz = rng.uniform(320, 760)
-        add(track, tone(0.07, 0.016, hertz, hertz * 2.1, 0.03), at=rng.uniform(0.16, 0.8), gain=rng.uniform(0.15, 0.4))
-    return [math.tanh(1.3 * v) for v in track]
+    track = silence(1.35)
+    add(track, tone(0.25, 0.055, 190, 50, 0.03), gain=1.0)
+    add(track, cut("splat_long", 0.05, 1.25), gain=0.9)
+    add(track, cut("splat_wet", 0.1, 0.6), at=0.04, gain=0.8)
+    return press(track, 3)
 
 
 def special_bounce(rng):
-    """The whine of a bullet that glances off something."""
-    track = silence(0.55)
-    add(track, clack(rng, 2900), gain=0.8)
-    add(track, tone(0.55, 0.13, 3100, 1300, 0.22), at=0.01, gain=0.6)
-    add(track, tone(0.4, 0.09, 4350, 1900, 0.2), at=0.01, gain=0.25)
+    """The bullet glances off, and whines away into the distance."""
+    track = silence(0.8)
+    add(track, cut("pump", 0.045, 0.06, 1.6), gain=0.7)
+    # A struck bell that slows down is what a spinning bullet sounds like.
+    whine = bend(thin(cut("counter_bell", 0.02, 1.4), 700), 3.4, 1.3)
+    count = len(whine)
+    spin = [0.65 + 0.35 * math.sin(2 * math.pi * (38 - 14 * i / count) * i / RATE) for i in range(count)]
+    add(track, [v * spin[i] * min(1, i / 900) * (1 - i / count) for i, v in enumerate(whine)], at=0.01, gain=1.1)
+    add(track, tone(0.6, 0.14, 3100, 1250, 0.24), at=0.01, gain=0.25)
     return track
 
 
 def special_blast(rng):
-    track = silence(1.2)
-    add(track, noise(rng, 0.05, 0.01), gain=0.8)
-    add(track, tone(0.7, 0.16, 95, 30, 0.08), gain=2.2)
-    add(track, noise(rng, 1.2, 0.24, low=750), gain=2.4)
-    add(track, noise(rng, 0.5, 0.1, low=3000, high=500), at=0.03, gain=0.7)
-    return [math.tanh(1.3 * v) for v in track]
+    """You feel it first, then it rolls away over the water."""
+    track = silence(2.3)
+    add(track, tone(0.9, 0.18, 90, 32, 0.08), gain=0.9)
+    add(track, cut("blast_near", speed=0.6), gain=1.0)
+    add(track, cut("shotgun_far", speed=0.55), at=0.01, gain=0.9)
+    add(track, cut("blast_far", 0.05, 2.0, 0.9), at=0.05, gain=0.8)
+    return press(track, 7)
 
 
 def special_fire(rng):
-    """A whoosh that swells and crackles."""
-    track = silence(0.75)
-    whoosh = noise(rng, 0.75, 0.28, low=1100, high=180)
-    add(track, [v * min(1, i / 7000) for i, v in enumerate(whoosh)], gain=2.0)
-    for _ in range(9):
-        add(track, noise(rng, 0.012, 0.002, high=1800), at=rng.uniform(0.08, 0.6), gain=rng.uniform(0.3, 0.8))
-    return track
+    """Petrol that catches, and the crackle after it."""
+    track = silence(1.7)
+    add(track, cut("petrol", 0.0, 1.7), gain=1.0)
+    add(track, cut("whoosh", speed=0.7), gain=0.35)
+    return press(track, 3)
 
 
 def special_freeze(rng):
-    """Small high bells going up, over the creak of ice."""
-    track = silence(1.0)
-    add(track, noise(rng, 0.3, 0.05, low=6000, high=2200), gain=0.7)
-    for i, hertz in enumerate((1760, 2217, 2637, 3520, 4435)):
-        add(track, tone(0.6, 0.13, hertz), at=0.05 * i, gain=0.4 - 0.04 * i)
-    return track
+    """Cold air, ice that grows over everything with a creak, and small bells on top."""
+    track = silence(1.3)
+    add(track, noise(rng, 0.5, 0.12, high=3500), gain=0.4)
+    add(track, thin(cut("ice", 0.1, 0.9), 400), at=0.03, gain=0.8)
+    add(track, thin(cut("ice_block", 0.2, 0.7, 1.2), 400), at=0.12, gain=0.5)
+    for i, speed in enumerate((2, 2.5, 3, 4)):
+        add(track, cut("counter_bell", 0.03, 1.2, speed), at=0.09 * i, gain=0.3)
+    return press(track, 2)
 
 
 def combo_bell(rng):
-    """Rung by a combo. The game plays it higher with every step."""
-    track = silence(0.5)
-    for ratio, gain, fade in ((1, 0.6, 0.12), (2.76, 0.25, 0.06), (5.4, 0.12, 0.03)):
-        add(track, tone(0.5, fade, 880 * ratio), gain=gain)
-    return track
+    """The bell on a hotel desk. The game plays it higher with every step of a combo."""
+    return thin(cut("counter_bell", 0.0, 0.9), 500)
+
+
+def brass(track, name, at, seconds, speed=1.0, gain=1.0, start=0.02):
+    """One note, with the last fifth of it let go softly."""
+    note = cut(name, start, seconds * speed, speed)
+    add(track, [v * min(1, 5 * (1 - i / len(note))) for i, v in enumerate(note)], at=at, gain=gain)
 
 
 def wave_start(rng):
-    return tune([(294, 0.13), (294, 0.13), (440, 0.4)])
+    """A hunting horn over the marsh: here they come."""
+    track = silence(1.0)
+    brass(track, "horn", 0.0, 0.15, 0.96)
+    brass(track, "horn", 0.17, 0.15, 0.96)
+    brass(track, "horn", 0.34, 0.6, 1.44)
+    return echo(track, 1.6)
+
+
+# The bugle plays the notes of one chord. These are B flat, D and F, from its longest note and two others.
+def fanfare(track, at, final):
+    """Three quick notes up and a last one that rings."""
+    brass(track, "bugle_long", at, 0.12, 0.75)
+    brass(track, "bugle_long", at + 0.12, 0.12, 1.0)
+    brass(track, "bugle_d5", at + 0.24, 0.12, 1.0)
+    for speed, gain in final:
+        brass(track, "bugle_long", at + 0.37, 0.72 / speed, speed, gain)
 
 
 def wave_pass(rng):
-    return tune([(392, 0.12), (494, 0.12), (587, 0.12), (784, 0.45)])
+    track = silence(1.0)
+    fanfare(track, 0.0, ((1.5, 1.0),))
+    return echo(track, 1.5)
 
 
 def level_pass(rng):
-    return tune([(392, 0.12), (494, 0.12), (587, 0.12), (784, 0.24), (587, 0.12), (784, 0.24), (988, 0.8)])
+    """The same fanfare, but it goes on, and all the bugles join in for the end."""
+    track = silence(2.0)
+    fanfare(track, 0.0, ())
+    brass(track, "bugle_f5", 0.37, 0.24, start=0.025)
+    brass(track, "bugle_d5", 0.62, 0.12)
+    brass(track, "bugle_f5", 0.75, 0.24, start=0.025)
+    for speed, gain in ((0.75, 0.35), (1.0, 0.4), (1.25, 0.4), (1.5, 0.6), (2.0, 0.25)):
+        brass(track, "bugle_long", 1.0, 0.72 / speed, speed, gain)
+    return echo(track, 2.6, 0.4)
 
 
 def wave_fail(rng):
-    return tune([(311, 0.22), (277, 0.22), (233, 0.55)])
+    """The horn runs out of breath, and the ducks have something to say about it."""
+    track = silence(2.9)
+    brass(track, "horn", 0.0, 0.24, 1.0)
+    brass(track, "horn", 0.26, 0.24, 0.89)
+    add(track, bend(cut("horn", 0.02, 0.45), 0.78, 0.55), at=0.52)
+    add(track, quack("quack_laugh", 1.08), at=1.0, gain=0.8)
+    return echo(track, 3.2, 0.2)
 
 
 def tv_select(rng):
-    return tune([(523, 0.05), (784, 0.09)])
+    """The knob of an old TV."""
+    return press(cut("light_switch", 0.052, 0.12), 3)
 
 
 def tv_denied(rng):
-    return tune([(139, 0.11), (131, 0.2)])
+    """Honk: no."""
+    return cut("bike_horn", 0.01, 0.42, 0.85)
 
 
 def tv_buy(rng):
-    """An old cash register."""
-    track = silence(0.8)
-    add(track, clack(rng, 700))
-    add(track, clack(rng, 900), at=0.07)
-    for ratio, gain in ((1, 0.5), (1.5, 0.35), (2.76, 0.2)):
-        add(track, tone(0.65, 0.18, 1568 * ratio), at=0.14, gain=gain)
+    """An old cash register: keys, bell, drawer, change."""
+    track = silence(1.3)
+    add(track, cut("light_switch", 0.045, 0.1, 0.8), gain=0.7)
+    add(track, cut("light_switch", 0.045, 0.1, 0.65), at=0.08, gain=0.8)
+    add(track, thin(cut("typewriter_bell", 0.0, 1.0), 500), at=0.15, gain=0.7)
+    add(track, cut("counter_bell", 0.0, 1.0, 1.5), at=0.15, gain=0.5)
+    add(track, thin(cut("coins", 0.02, 0.8), 500), at=0.3, gain=0.5)
     return track
 
 
 def tv_unlock(rng):
     """After the cash register: you finished a gun."""
-    track = silence(1.7)
-    add(track, tune([(392, 0.1), (523, 0.1), (659, 0.1), (784, 0.2), (659, 0.1), (1047, 0.6)]), at=0.45)
-    return track
+    track = silence(1.6)
+    fanfare(track, 0.55, ((1.0, 0.45), (1.25, 0.45), (1.5, 0.7)))
+    return echo(track, 2.1)
 
 
 # Loudest point of each sound, from 0 to 1. This is where to balance them against each other.
 SOUNDS = {
     **GUN_SOUNDS,
-    mallard_quack: 0.6, duck_pop: 0.85, duck_drop: 0.75, duck_thud: 0.8, duck_splat: 0.95,
-    wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35, level_pass: 0.4,
-    combo_bell: 0.3, tv_select: 0.3, tv_denied: 0.3, tv_buy: 0.45, tv_unlock: 0.4,
-    special_bounce: 0.55, special_blast: 0.95, special_fire: 0.7, special_freeze: 0.5,
+    mallard_quack_1: 0.5, mallard_quack_2: 0.5, mallard_quack_3: 0.5, mallard_quack_4: 0.5,
+    duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splat: 0.68,
+    wave_start: 0.55, wave_pass: 0.4, wave_fail: 0.55, level_pass: 0.5,
+    combo_bell: 0.6, tv_select: 0.7, tv_denied: 0.28, tv_buy: 0.7, tv_unlock: 0.5,
+    special_bounce: 0.7, special_blast: 0.65, special_fire: 0.8, special_freeze: 0.75,
 }
 
 
