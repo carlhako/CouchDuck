@@ -23,6 +23,8 @@ namespace CouchDuck.Core.Critters
     public sealed class CritterDef
     {
         public string id;
+        /// <summary>Times the size of the model.</summary>
+        public float size;
         /// <summary>Goes straight to the bank. Nothing multiplies it.</summary>
         public int points;
         /// <summary>Metres per second while it runs.</summary>

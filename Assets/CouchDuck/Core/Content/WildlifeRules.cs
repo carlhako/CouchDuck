@@ -22,6 +22,7 @@ namespace CouchDuck.Core.Content
             {
                 var name = $"critter {c.id}";
                 need(!string.IsNullOrWhiteSpace(c.id), "critters: an entry has no id");
+                need(c.size > 0 && c.size <= 3, $"{name}: size must be above 0 and at most 3");
                 need(c.points > 0, $"{name}: points must be above 0");
                 need(c.speed > 0, $"{name}: speed must be above 0");
                 need(c.hopMetres > 0, $"{name}: hopMetres must be above 0");

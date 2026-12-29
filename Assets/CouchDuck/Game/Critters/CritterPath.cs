@@ -50,10 +50,13 @@ namespace CouchDuck.Game.Critters
             float Between(float low, float high) => Mathf.Lerp(low, high, (float)random.NextDouble());
             float Pick(RangeDef range) => Between(range.min, range.max);
 
+            // As many on every square metre, close by and far away. Otherwise most of them would be close.
+            float Far(RangeDef range) => Mathf.Sqrt(Between(range.min * range.min, range.max * range.max));
+
             var place = Vector3.zero;
             for (var i = 0; i < StartTries; i++)
             {
-                place = Quaternion.Euler(0f, Between(-wildlife.sideDegrees, wildlife.sideDegrees), 0f) * Vector3.forward * Pick(wildlife.distance);
+                place = Quaternion.Euler(0f, Between(-wildlife.sideDegrees, wildlife.sideDegrees), 0f) * Vector3.forward * Far(wildlife.distance);
                 if (ground.Clear(place, place)) break;
             }
 

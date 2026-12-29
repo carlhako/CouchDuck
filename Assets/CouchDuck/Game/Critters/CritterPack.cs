@@ -81,7 +81,8 @@ namespace CouchDuck.Game.Critters
         {
             var view = Rested(spawned.CritterType);
             running.Add(view);
-            view.Launch(spawned.Critter, new CritterPath(runner.Content.Critter(spawned.CritterType), runner.Content.Wildlife, spawned.PathSeed, ground));
+            var def = runner.Content.Critter(spawned.CritterType);
+            view.Launch(spawned.Critter, def.size, new CritterPath(def, runner.Content.Wildlife, spawned.PathSeed, ground));
         }
 
         void OnKilled(CritterKilled killed)

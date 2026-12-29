@@ -52,7 +52,7 @@ Rabbits and squirrels run around on the land, all the time: during a wave, in th
 - One shot kills, with any gun, and pays 10 points. They go straight to the bank, also when you fail the level or are not playing one. No combo and no headshots (proposed).
 - They have nothing to do with the pass mark, and a bullet that can hit a duck always takes the duck. The bullets they cost you are gone, though.
 - They pop out of the ground, hop from place to place, sit up and look around in between, and dig themselves in again after a while. At most 4 at a time, a new one every 3 to 8 seconds (proposed).
-- They stay between 4 and 15 metres away, never behind you, and out of the water (proposed).
+- They stay between 7 and 20 metres away, spread evenly over the land, never behind you, and out of the water. The owner found 4 to 15 metres too close, and wanted them 30% smaller: `size` in `critters.json`.
 - A shot one squeaks like a dog toy, flies up and lies on its back until the next level starts. Guns that burst ducks burst them too (proposed). Specials do nothing to them (proposed).
 
 ## Weapons

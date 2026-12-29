@@ -85,6 +85,19 @@ namespace CouchDuck.Tests
             }
         }
 
+        // The owner found that most of them came out too close. That was at 7.4 metres on average.
+        [Test]
+        public void They_do_not_crowd_around_the_couch()
+        {
+            using var lake = TestLake.Real();
+            var ground = new CritterGround(lake.Lake, pack.Obstacles);
+            var wildlife = TestContent.Real().Wildlife;
+            var starts = Enumerable.Range(0, Seeds).Select(seed => new CritterPath(wildlife.critters[0], wildlife, seed, ground).At(0f).Position)
+                .Select(place => new Vector2(place.x, place.z).magnitude).ToArray();
+            Assert.That(starts.Min(), Is.GreaterThanOrEqualTo(wildlife.distance.min - 0.01f));
+            Assert.That(starts.Average(), Is.GreaterThan(12f));
+        }
+
         [Test]
         public void It_starts_and_ends_under_the_ground_and_never_jumps_to_another_place()
         {

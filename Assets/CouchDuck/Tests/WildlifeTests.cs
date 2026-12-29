@@ -37,7 +37,7 @@ namespace CouchDuck.Tests
         };
 
         static CritterDef Animal(string id) => new CritterDef
-            { id = id, points = 10, speed = 3f, hopMetres = 1f, hopHeight = 0.2f, runs = Range(2f, 4f), runMetres = Range(1f, 3f), restSeconds = Range(0f, 1f) };
+            { id = id, size = 1f, points = 10, speed = 3f, hopMetres = 1f, hopHeight = 0.2f, runs = Range(2f, 4f), runMetres = Range(1f, 3f), restSeconds = Range(0f, 1f) };
 
         static RangeDef Range(float min, float max) => new RangeDef { min = min, max = max };
 

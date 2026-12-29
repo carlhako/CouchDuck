@@ -10,7 +10,7 @@ namespace CouchDuck.Game.Critters
         // The body tips up when it jumps off and down when it lands, and the legs stretch out in the air.
         const float HopTilt = 16f, FrontSwing = 62f, BackSwing = 68f;
         const float SitTilt = 38f, PawsUp = 30f, LookDegrees = 14f, LookSpeed = 2.6f;
-        // Half as thick as it is wide, because it ends up on its side.
+        // Half as thick as the model is wide, because it ends up on its side.
         const float LyingHeight = 0.14f;
         const float DropUp = 2.5f, DropAway = 2f;
         static readonly Quaternion OnItsSide = Quaternion.Euler(0f, 0f, 90f);
@@ -48,8 +48,10 @@ namespace CouchDuck.Game.Critters
             middle = bodyMiddle;
         }
 
-        public void Launch(int critter, CritterPath critterPath)
+        /// <param name="size">Times the size of the model.</param>
+        public void Launch(int critter, float size, CritterPath critterPath)
         {
+            transform.localScale = Vector3.one * size;
             target.Critter = critter;
             target.Solid = true;
             path = critterPath;
@@ -96,7 +98,7 @@ namespace CouchDuck.Game.Critters
 
             var away = new Vector3(start.x, 0f, start.z).normalized * DropAway;
             var spin = new Vector3(Random.Range(-500f, -300f), Random.Range(-90f, 90f), Random.Range(-200f, 200f));
-            tumble = Tumble.Onto(lake, start, facing, away + Vector3.up * DropUp, spin, LyingHeight);
+            tumble = Tumble.Onto(lake, start, facing, away + Vector3.up * DropUp, spin, LyingHeight * transform.localScale.y);
             fallen = 0f;
             Fall(0f);
         }
