@@ -108,6 +108,11 @@ ends up on what you see. The empty shells do not: they never get further than th
 `Shaders/Water.shader` draws the water. It is flat, only its reflection has waves, and the colours of the sky are numbers in there: another time of day needs other numbers.
 `Splashes` listens for ducks and bits that fall in. `Ripples` tells the shader where the rings are, 16 at most. `LakeBuilder` puts it all in the scene.
 
+## The trees
+Each kind is a model with two parts: `Tree` in detail and `Simple` for far away. `art/plants.py` has the building blocks: lumps of leaves, bent branches and the skirts of a pine.
+`TreeBuilder` plants them, always in the same places. A few close ones are picked by hand, the rest grow in groves by chance. You never move, so a tree is detailed or simple for good, there is no switching.
+Only close ones throw shadows and stop bullets. No tree stands in front of where ducks fly: `TreeTests` flies every kind of duck and checks. A duck that flies wider than now needs other numbers in `TreeBuilder`.
+
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
 - Names connect things: id `shotgun` uses `shotgun.fbx`, `shotgun.prefab` and `shotgun_fire.wav`.

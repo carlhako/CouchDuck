@@ -36,6 +36,8 @@ COLOURS = {
     "desert": "a48d62", "desert dark": "7d6b49",
     # The land around the lake
     "meadow": "5c683d",
+    # Trees
+    "leaf": "47632f", "pine dark": "1a3226", "driftwood": "81776a",
 }
 
 

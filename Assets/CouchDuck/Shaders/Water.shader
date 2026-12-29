@@ -7,8 +7,8 @@ Shader "CouchDuck/Water"
         [MainColor] _BaseColor("The water itself", Color) = (0.13, 0.27, 0.28, 1)
         _Horizon("Sky at the horizon", Color) = (0.62, 0.8, 0.9, 1)
         _Zenith("Sky above", Color) = (0.27, 0.38, 0.56, 1)
-        _FarShore("Land across the lake", Color) = (0.2, 0.27, 0.17, 1)
-        _FarShoreHigh("How high that is", Range(0, 0.2)) = 0.035
+        _FarShore("Land across the lake", Color) = (0.15, 0.22, 0.13, 1)
+        _FarShoreHigh("How high that is, with the trees", Range(0, 0.2)) = 0.09
         _Murk("How murky it is", Range(0, 2)) = 0.4
         _Waves("How rough it is", Range(0, 3)) = 1
         _Lap("How far it goes up and down at the beach, in metres", Range(0, 0.018)) = 0.014

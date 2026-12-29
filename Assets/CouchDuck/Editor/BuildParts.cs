@@ -125,7 +125,16 @@ namespace CouchDuck.Editor
         }
 
         /// <summary>The surface of the lake, see Shaders/Water.shader. The numbers for the look are in there.</summary>
-        public static Material Water(string name) => Load(name, "CouchDuck/Water");
+        public static Material Water(string name)
+        {
+            var material = Load(name, "CouchDuck/Water");
+            // A material remembers the numbers of the day it was made.
+            var fresh = new Material(material.shader);
+            material.CopyPropertiesFromMaterial(fresh);
+            Object.DestroyImmediate(fresh);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
 
         /// <summary>Loads a sound made by art/sounds.py.</summary>
         public static AudioClip Sound(string name) =>

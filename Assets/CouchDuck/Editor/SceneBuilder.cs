@@ -26,6 +26,7 @@ namespace CouchDuck.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             BuildLight();
             var lake = LakeBuilder.Build();
+            TreeBuilder.Build(lake);
             CouchBuilder.Build();
 
             var eye = new GameObject("Eye point").transform;
