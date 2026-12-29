@@ -8,6 +8,7 @@ namespace CouchDuck.Tests
     {
         GameObject made;
         DuckView duck;
+        TestLake lake;
 
         [SetUp]
         public void SetUp()
@@ -26,11 +27,16 @@ namespace CouchDuck.Tests
             duck.Launch(1, new FlightPath(TestContent.Flight(), 1), 10f);
             made.transform.position = new Vector3(0f, 8f, 15f);
             made.transform.localScale = Vector3.one;
-            duck.Drop();
+            lake = TestLake.Dry();
+            duck.Drop(lake.Lake);
         }
 
         [TearDown]
-        public void TearDown() => Object.DestroyImmediate(made);
+        public void TearDown()
+        {
+            Object.DestroyImmediate(made);
+            lake.Dispose();
+        }
 
         [Test]
         public void It_is_in_ice_until_that_melts()

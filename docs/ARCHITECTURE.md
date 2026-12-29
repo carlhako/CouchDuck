@@ -101,6 +101,13 @@ A dropped duck can be shot again until it lands: `ShotCaster` looks for living d
 `Feathers` throws the feathers, out of a model called `<duck>_feathers` for every kind of duck. `FeatherFall` says where each one is, `FeatherPile` keeps them, and a particle system only draws them.
 `BurstParts` (Editor) makes the particle systems of the blood, the feathers, the smoke and the specials.
 
+## The lake
+`art/models/lake.py` has all of the land, also under the water, and the water itself. The couch and the TV stand on flat ground at height 0, `LakeTests` checks that.
+`Lake` (Game/World) says for any place how high the land is and whether there is water, by asking the model. `Tumble.Onto` and `FeatherFall.Onto` use it, so whatever falls
+ends up on what you see. The empty shells do not: they never get further than the flat part. `Lake.WaterHeight` is also in the model, move them together.
+`Shaders/Water.shader` draws the water. It is flat, only its reflection has waves, and the colours of the sky are numbers in there: another time of day needs other numbers.
+`Splashes` listens for ducks and bits that fall in. `Ripples` tells the shader where the rings are, 16 at most. `LakeBuilder` puts it all in the scene.
+
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
 - Names connect things: id `shotgun` uses `shotgun.fbx`, `shotgun.prefab` and `shotgun_fire.wav`.
@@ -127,7 +134,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 - Parts that move, like wings, are separate objects in the model, with their origin at the hinge.
 - Scripts are repeatable, diff well, and changing "longer barrel" is a one-line edit.
 - The official Blender connector is optional, for looking at and nudging a model live. It needs Blender 5.1 or newer.
-- All models share one small colour palette texture, `Models/palette.png`, made by `art/palette.py`. Limits per kind are in `art/make_model.py`: duck 800 triangles, gun 4,000, couch 5,000.
+- All models share one small colour palette texture, `Models/palette.png`, made by `art/palette.py`. Limits per kind are in `art/make_model.py`: duck 800 triangles, gun 4,000, couch 5,000, land 6,000.
 
 ## Save file
 `save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.

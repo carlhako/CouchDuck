@@ -14,7 +14,7 @@ def find(parts):
     names = {tuple(round(each, 4) for each in palette.uv(name)): name for name in palette.COLOURS}
     faces = []
     for part in parts:
-        face_outwards(part.mesh)
+        face_outwards(part.mesh, Vector((0, 1, 0)) if part.lies else None)
         for face in part.mesh.faces:
             colour = names[tuple(round(each, 4) for each in face.loops[0][part.colour_at].uv)]
             faces.append((face.normal.copy(), face.calc_center_median(), colour, [vert.co.copy() for vert in face.verts]))

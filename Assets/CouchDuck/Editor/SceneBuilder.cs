@@ -24,7 +24,8 @@ namespace CouchDuck.Editor
         public static void Build()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            BuildWorld();
+            BuildLight();
+            var lake = LakeBuilder.Build();
             CouchBuilder.Build();
 
             var eye = new GameObject("Eye point").transform;
@@ -36,7 +37,7 @@ namespace CouchDuck.Editor
             boot.Configure(vr, mouse);
             var runner = BuildRunner(boot.gameObject);
             BuildWeapons(runner, vr, mouse);
-            DuckBuilder.Build(runner);
+            DuckBuilder.Build(runner, lake);
             TvBuilder.Build(runner);
 
             BuildParts.EnsureFolder("Assets/CouchDuck/Scenes");
@@ -76,7 +77,7 @@ namespace CouchDuck.Editor
             armoury.Configure(runner, hands, guns, slots);
         }
 
-        static void BuildWorld()
+        static void BuildLight()
         {
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -91,11 +92,6 @@ namespace CouchDuck.Editor
             RenderSettings.ambientSkyColor = new Color(0.55f, 0.65f, 0.78f);
             RenderSettings.ambientEquatorColor = new Color(0.45f, 0.47f, 0.48f);
             RenderSettings.ambientGroundColor = new Color(0.22f, 0.23f, 0.2f);
-
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
-            ground.transform.localScale = new Vector3(50f, 1f, 50f);
-            ground.GetComponent<Renderer>().sharedMaterial = BuildParts.Paint("Ground", new Color(0.36f, 0.42f, 0.33f));
         }
     }
 }

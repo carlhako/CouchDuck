@@ -60,7 +60,7 @@ Measured with `tools/speed.ps1` on the RTX 4060, in the editor with the pixels o
 
 ## M5 Scenery
 The marsh becomes a real place: a lake in front of the couch, with everything around it modeled in Blender.
-- [ ] The lake: water, a shoreline, and the bank the couch stands on. Ducks that fall in splash and float (proposed)
+- [x] The lake: water, a shoreline, and the bank the couch stands on. Ducks that fall in splash and float on their backs, and so do the bits and feathers (proposed)
 - [ ] Trees: a few kinds, close ones in detail and simple ones far away
 - [ ] Grass, reeds, bushes, lily pads, rocks and logs, spread out by the scene builder. Nothing tall in front of the couch, so ducks are never hidden for long
 - [ ] The far view: hills and a tree line all the way around, so no edge of the world shows

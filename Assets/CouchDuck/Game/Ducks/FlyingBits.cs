@@ -1,11 +1,14 @@
+using System;
 using System.Collections.Generic;
 using CouchDuck.Core;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.World;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace CouchDuck.Game.Ducks
 {
-    /// <summary>Throws pieces of duck around and leaves them on the ground until the next level starts.</summary>
+    /// <summary>Throws pieces of duck around and leaves them on the ground or the water until the next level starts.</summary>
     public sealed class FlyingBits : MonoBehaviour
     {
         /// <summary>The parts of art/models/bits.py that fly around, in the order of the templates.</summary>
@@ -20,6 +23,7 @@ namespace CouchDuck.Game.Ducks
         const float SpinDegrees = 540f;
 
         [SerializeField] HuntRunner runner;
+        [SerializeField] Lake lake;
         [SerializeField] Bit[] templates;
 
         // The oldest first.
@@ -28,10 +32,13 @@ namespace CouchDuck.Game.Ducks
         EventBus events;
 
         public Bit[] Templates => templates;
+        /// <summary>One fell in the water, here.</summary>
+        public event Action<Vector3> Plopped;
 
-        public void Configure(HuntRunner huntRunner, Bit[] bitTemplates)
+        public void Configure(HuntRunner huntRunner, Lake ground, Bit[] bitTemplates)
         {
             runner = huntRunner;
+            lake = ground;
             templates = bitTemplates;
         }
 
@@ -50,7 +57,7 @@ namespace CouchDuck.Game.Ducks
             {
                 var velocity = Random.insideUnitSphere * Speed + Vector3.up * Lift + forward * Carry;
                 var bit = Take(kind);
-                bit.Throw(head, Random.rotation, velocity, Random.insideUnitSphere * SpinDegrees, Random.Range(1f, 1.5f));
+                bit.Throw(lake, head, Random.rotation, velocity, Random.insideUnitSphere * SpinDegrees, Random.Range(1f, 1.5f));
             }
         }
 
@@ -61,7 +68,8 @@ namespace CouchDuck.Game.Ducks
 
         void Update()
         {
-            foreach (var (_, bit) in lying) bit.Fall(Time.deltaTime);
+            foreach (var (_, bit) in lying)
+                if (bit.Fall(Time.deltaTime)) Plopped?.Invoke(bit.transform.position);
         }
 
         Bit Take(int kind)

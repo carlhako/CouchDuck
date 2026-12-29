@@ -56,6 +56,23 @@ def duck_thud(rng):
     return press(track, 2)
 
 
+def duck_splash(rng):
+    """A duck falls in the lake: a slap, water thrown up and coming down again, and bubbles after it."""
+    track = silence(1.3)
+    add(track, tone(0.3, 0.07, 170, 60, 0.03), gain=0.7)
+    add(track, cut("body_fall", 0.16, 0.2, 1.3), gain=0.5)
+    add(track, cut("splat_wet", 0.1, 0.5, 0.8), gain=0.5)
+    # Water thrown up hisses, first loud and bright, then once more, softer, when it comes down.
+    for at, fade, low, gain in ((0.01, 0.13, 5200, 0.9), (0.3, 0.17, 3600, 0.35)):
+        hiss = noise(rng, 0.8, fade, low=low, high=700)
+        add(track, [v * min(1, i / 700) for i, v in enumerate(hiss)], at=at, gain=gain)
+    # A bubble is a short note that slides up.
+    for i in range(11):
+        start = rng.uniform(320, 900)
+        add(track, tone(0.09, 0.022, start, start * rng.uniform(1.3, 1.9), 0.03), at=0.18 + 0.075 * i + rng.uniform(0, 0.05), gain=0.3 * 0.86 ** i)
+    return press(track, 1.6)
+
+
 def duck_splat(rng):
     """A ripe melon that meets a wall: a wet smack, a squelch, and bits that come down after it."""
     track = silence(1.35)
@@ -197,7 +214,7 @@ def tv_unlock(rng):
 SOUNDS = {
     **GUN_SOUNDS,
     mallard_quack_1: 0.5, mallard_quack_2: 0.5, mallard_quack_3: 0.5, mallard_quack_4: 0.5,
-    duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splat: 0.68,
+    duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     wave_start: 0.55, wave_pass: 0.4, wave_fail: 0.55, level_pass: 0.5,
     combo_bell: 0.6, tv_select: 0.7, tv_denied: 0.28, tv_buy: 0.7, tv_unlock: 0.5,
     special_bounce: 0.7, special_blast: 0.65, special_fire: 0.8, special_freeze: 0.75,

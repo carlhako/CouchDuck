@@ -14,7 +14,7 @@ A colour that several models share: change its value in `art/palette.py`, then `
 
 ## Steps
 1. **Script.** Copy the closest one in `art/models/`. It has a `KIND`, which sets the triangle limit (`LIMITS` in `art/make_model.py`),
-   and `build(model)`. The building blocks are in `art/kit.py`: `box ball pillow tube body plate`, `skin` for any other shape, `sign` for a flat picture such as a logo (shapes in `art/drawing.py`, dripping letters in `art/lettering.py`), `lean` to tilt a part when it is finished, and `mirror` for the other side.
+   and `build(model)`. The building blocks are in `art/kit.py`: `box ball pillow tube body plate`, `skin` for any other shape, `ground` for land you only see from above, `sign` for a flat picture such as a logo (shapes in `art/drawing.py`, dripping letters in `art/lettering.py`), `lean` to tilt a part when it is finished, and `mirror` for the other side.
    - Same measurements as the builders in `Assets/CouchDuck/Editor/`: metres, X right, Y up, Z forward. When replacing grey boxes, start from their numbers.
    - Everything is placed from the origin of the whole model, also inside a part. A gun's origin is its grip.
    - Anything that moves in the game is its own `model.part(name, at=...)`. `at` is the point it turns around. Everything else goes in one part, because every part costs drawing time.

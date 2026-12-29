@@ -34,6 +34,8 @@ COLOURS = {
     "ak wood": "a3481d", "ak grain": "7d3214", "ak grip": "5a251e",
     # The sniper rifle
     "desert": "a48d62", "desert dark": "7d6b49",
+    # The land around the lake
+    "meadow": "5c683d",
 }
 
 

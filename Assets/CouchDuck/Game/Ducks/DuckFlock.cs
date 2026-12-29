@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.World;
 using UnityEngine;
 
 namespace CouchDuck.Game.Ducks
@@ -11,10 +12,11 @@ namespace CouchDuck.Game.Ducks
     public sealed class DuckFlock : MonoBehaviour
     {
         [SerializeField] HuntRunner runner;
+        [SerializeField] Lake lake;
         [SerializeField] DuckView[] templates;
 
         readonly List<DuckView> flying = new List<DuckView>();
-        // Shot down. They stay on the ground until the next level starts.
+        // Shot down. They stay on the ground or in the water until the next level starts.
         readonly List<DuckView> dropped = new List<DuckView>();
         readonly List<DuckView> resting = new List<DuckView>();
         EventBus events;
@@ -31,14 +33,15 @@ namespace CouchDuck.Game.Ducks
         public event Action<DuckView> Popped;
         /// <summary>This duck was shot and starts to fall.</summary>
         public event Action<DuckView> Dropped;
-        /// <summary>This dropped duck hit the ground.</summary>
+        /// <summary>This dropped duck hit the ground, or fell in the water.</summary>
         public event Action<DuckView> Landed;
         /// <summary>The ice around this duck is gone: it melted, hit the ground, or was blown up with the duck.</summary>
         public event Action<DuckView> IceBroke;
 
-        public void Configure(HuntRunner huntRunner, DuckView[] duckTemplates)
+        public void Configure(HuntRunner huntRunner, Lake ground, DuckView[] duckTemplates)
         {
             runner = huntRunner;
+            lake = ground;
             templates = duckTemplates;
         }
 
@@ -129,7 +132,7 @@ namespace CouchDuck.Game.Ducks
                 return;
             }
 
-            view.Drop();
+            view.Drop(lake);
             dropped.Add(view);
             Dropped?.Invoke(view);
         }

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Ducks
 {
-    /// <summary>The feathers and the noise when a duck blows up, gets dropped, or hits the ground.</summary>
+    /// <summary>The feathers and the noise when a duck blows up, gets dropped, or hits the ground or the water.</summary>
     public sealed class DuckEffects : MonoBehaviour
     {
         // How many feathers, and how fast the fastest one flies.
@@ -16,14 +16,15 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] AudioClip pop;
         [SerializeField] AudioClip drop;
         [SerializeField] AudioClip thud;
+        [SerializeField] AudioClip splash;
 
         int next;
         float shedIn;
 
-        public AudioClip[] Clips => new[] { pop, drop, thud };
+        public AudioClip[] Clips => new[] { pop, drop, thud, splash };
 
         public void Configure(DuckFlock duckFlock, Feathers duckFeathers, AudioSource[] sources,
-            AudioClip popClip, AudioClip dropClip, AudioClip thudClip)
+            AudioClip popClip, AudioClip dropClip, AudioClip thudClip, AudioClip splashClip)
         {
             flock = duckFlock;
             feathers = duckFeathers;
@@ -31,6 +32,7 @@ namespace CouchDuck.Game.Ducks
             pop = popClip;
             drop = dropClip;
             thud = thudClip;
+            splash = splashClip;
         }
 
         void OnEnable()
@@ -49,7 +51,7 @@ namespace CouchDuck.Game.Ducks
 
         void OnPopped(DuckView duck) => Show(duck, Pop, pop);
         void OnDropped(DuckView duck) => Show(duck, Drop, drop);
-        void OnLanded(DuckView duck) => Show(duck, Land, thud);
+        void OnLanded(DuckView duck) => Show(duck, Land, duck.InWater ? splash : thud);
 
         void Update()
         {

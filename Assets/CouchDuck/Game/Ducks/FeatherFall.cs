@@ -1,10 +1,12 @@
+using CouchDuck.Game.World;
 using UnityEngine;
 
 namespace CouchDuck.Game.Ducks
 {
-    /// <summary>How a feather flies: a quick puff that the air stops, then it rocks from side to side all the way down, and lies flat. The ground is at height 0.</summary>
+    /// <summary>How a feather flies: a quick puff that the air stops, then it rocks from side to side all the way down, and lies flat, on the land or on the water.</summary>
     public readonly struct FeatherFall
     {
+        /// <summary>Above the ground, or the waves would go over it.</summary>
         public const float LyingHeight = 0.02f;
         // How quickly the air stops the puff.
         const float Drag = 3.5f;
@@ -20,6 +22,7 @@ namespace CouchDuck.Game.Ducks
         readonly float fallSpeed;
         readonly float phase;
         readonly float yaw;
+        readonly float restHeight;
 
         /// <summary>Seconds until it lies on the ground.</summary>
         public float LandsAfter { get; }
@@ -28,9 +31,11 @@ namespace CouchDuck.Game.Ducks
         /// <param name="fallSpeed">How fast it comes down after that.</param>
         /// <param name="phase">Where in its rocking it starts, from 0 to 1.</param>
         /// <param name="yaw">Which way it rocks, in degrees.</param>
-        public FeatherFall(Vector3 start, Vector3 velocity, float fallSpeed, float phase, float yaw)
+        /// <param name="surface">What it lands on.</param>
+        public FeatherFall(Vector3 start, Vector3 velocity, float fallSpeed, float phase, float yaw, Surface surface = default)
         {
-            start.y = Mathf.Max(start.y, LyingHeight);
+            restHeight = surface.Height + LyingHeight;
+            start.y = Mathf.Max(start.y, restHeight);
             this.start = start;
             this.velocity = velocity;
             this.fallSpeed = fallSpeed;
@@ -39,15 +44,26 @@ namespace CouchDuck.Game.Ducks
 
             // There is no formula for it, so close in on the moment from both sides.
             var early = 0f;
-            var late = (start.y + Mathf.Max(0f, velocity.y) / Drag) / fallSpeed + 1f / Drag;
+            var late = (start.y - restHeight + LyingHeight + Mathf.Max(0f, velocity.y) / Drag) / fallSpeed + 1f / Drag;
             for (var i = 0; i < 24; i++)
             {
                 var middle = (early + late) / 2f;
-                if (Height(start.y, velocity.y, fallSpeed, middle) > LyingHeight) early = middle;
+                if (Height(start.y, velocity.y, fallSpeed, middle) > restHeight) early = middle;
                 else late = middle;
             }
 
             LandsAfter = late;
+        }
+
+        /// <summary>The same fall, with whatever there is under it.</summary>
+        public static FeatherFall Onto(Lake lake, Vector3 start, Vector3 velocity, float fallSpeed, float phase, float yaw)
+        {
+            FeatherFall On(Surface surface) => new FeatherFall(start, velocity, fallSpeed, phase, yaw, surface);
+            return On(lake.Under(surface =>
+            {
+                var fall = On(surface);
+                return fall.At(fall.LandsAfter).position;
+            }));
         }
 
         public Pose At(float seconds)
@@ -63,7 +79,7 @@ namespace CouchDuck.Game.Ducks
             var position = start + velocity * puffed + Vector3.right * (Breeze * (inAir - puffed)) + way * (SwayWide * calm * Mathf.Sin(angle));
             // Highest at both ends of a swing, like a leaf.
             var lift = SwayLift * calm * settle * Mathf.Sin(angle) * Mathf.Sin(angle);
-            position.y = Mathf.Max(LyingHeight, Height(start.y, velocity.y, fallSpeed, inAir) + lift);
+            position.y = Mathf.Max(restHeight, Height(start.y, velocity.y, fallSpeed, inAir) + lift);
 
             var tilt = Quaternion.AngleAxis(TiltDegrees * calm * settle * Mathf.Cos(angle), Vector3.Cross(way, Vector3.up));
             var spin = Quaternion.AngleAxis(SpinDegrees * (1f - calm) * settle, (way + Vector3.up).normalized);

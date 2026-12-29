@@ -121,7 +121,7 @@ namespace CouchDuck.Editor
             BurstParts.Make(name, parent, most, seconds, (0f, 0f), gravity, metres, size, BuildParts.GlowOfPalette("Specials"), BuildParts.Part("specials", part));
 
         /// <param name="solid">How little you see through it at its thickest, from 0 to 1.</param>
-        static ParticleSystem Clouds(string name, Transform parent, (float, float) seconds, (float min, float max) metres, float gravity, Color colour, float solid)
+        public static ParticleSystem Clouds(string name, Transform parent, (float, float) seconds, (float min, float max) metres, float gravity, Color colour, float solid)
         {
             var grow = new AnimationCurve(new Keyframe(0f, 0.4f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
             // The puff it is made of is ten centimetres across.

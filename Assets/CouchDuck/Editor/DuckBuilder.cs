@@ -1,6 +1,7 @@
 using System.Linq;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Ducks;
+using CouchDuck.Game.World;
 using UnityEngine;
 
 namespace CouchDuck.Editor
@@ -12,18 +13,18 @@ namespace CouchDuck.Editor
         // Every duck has this many different quacks.
         const int Quacks = 4;
 
-        public static void Build(HuntRunner runner)
+        public static void Build(HuntRunner runner, Lake lake)
         {
             var root = new GameObject("Ducks").transform;
             var flock = root.gameObject.AddComponent<DuckFlock>();
-            flock.Configure(runner, new[] { BuildDuck(root, "mallard", 0.28f, 1.1f, new Vector3(0f, 0.16f, 0.45f), 0.14f) });
+            flock.Configure(runner, lake, new[] { BuildDuck(root, "mallard", 0.28f, 1.1f, new Vector3(0f, 0.16f, 0.45f), 0.14f) });
 
             var speakers = Enumerable.Range(1, EffectSpeakers)
                 .Select(i => Speaker(BuildParts.Child($"Effect speaker {i}", root).gameObject)).ToArray();
-            root.gameObject.AddComponent<DuckEffects>().Configure(flock, FeatherBuilder.Build(runner, root, flock.Templates.Select(duck => duck.Type).ToArray()), speakers,
-                BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"));
+            root.gameObject.AddComponent<DuckEffects>().Configure(flock, FeatherBuilder.Build(runner, lake, root, flock.Templates.Select(duck => duck.Type).ToArray()), speakers,
+                BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"), BuildParts.Sound("duck_splash"));
             SpecialsBuilder.Add(runner, flock);
-            GoreBuilder.Add(runner, flock);
+            LakeBuilder.AddSplashes(lake, flock, GoreBuilder.Add(runner, lake, flock));
         }
 
         /// <summary>Everything a duck needs: a model called {id} with a body and two wings, something to hit, and a voice: {id}_quack_1 to {id}_quack_4.</summary>

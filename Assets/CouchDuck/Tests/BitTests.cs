@@ -9,22 +9,28 @@ namespace CouchDuck.Tests
     {
         GameObject made;
         Bit bit;
+        TestLake lake;
 
         [SetUp]
         public void SetUp()
         {
             made = new GameObject("Test bit", typeof(MeshFilter)) { hideFlags = HideFlags.HideAndDontSave };
             bit = made.AddComponent<Bit>();
+            lake = TestLake.Dry();
         }
 
         [TearDown]
-        public void TearDown() => Object.DestroyImmediate(made);
+        public void TearDown()
+        {
+            Object.DestroyImmediate(made);
+            lake.Dispose();
+        }
 
         void Throw(string part)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CouchDuck/Models/bits.fbx");
             made.GetComponent<MeshFilter>().sharedMesh = model.transform.Find(part).GetComponent<MeshFilter>().sharedMesh;
-            bit.Throw(new Vector3(0f, 8f, 15f), Quaternion.Euler(30f, 70f, 10f), new Vector3(2f, 3f, 1f), new Vector3(300f, 200f, 100f), 1.3f);
+            bit.Throw(lake.Lake, new Vector3(0f, 8f, 3f), Quaternion.Euler(30f, 70f, 10f), new Vector3(2f, 3f, 1f), new Vector3(300f, 200f, 100f), 1.3f);
         }
 
         // Not sunk into the ground, and not floating above it.

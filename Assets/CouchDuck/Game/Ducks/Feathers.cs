@@ -2,12 +2,13 @@ using System;
 using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.World;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace CouchDuck.Game.Ducks
 {
-    /// <summary>Throws feathers in the colours of the duck that lost them. They float down and stay on the ground until the next level starts.</summary>
+    /// <summary>Throws feathers in the colours of the duck that lost them. They float down and stay on the ground or the water until the next level starts.</summary>
     public sealed class Feathers : MonoBehaviour
     {
         /// <summary>The parts of every model called {duck}_feathers.</summary>
@@ -20,6 +21,7 @@ namespace CouchDuck.Game.Ducks
         const float Carry = 3f, Lift = 1.5f;
 
         [SerializeField] HuntRunner runner;
+        [SerializeField] Lake lake;
         [SerializeField] string[] types;
         [SerializeField] ParticleSystem[] systems;
 
@@ -30,9 +32,10 @@ namespace CouchDuck.Game.Ducks
         public ParticleSystem[] Systems => systems;
 
         /// <param name="duckTypes">One particle system for each of these.</param>
-        public void Configure(HuntRunner huntRunner, string[] duckTypes, ParticleSystem[] onePerType)
+        public void Configure(HuntRunner huntRunner, Lake ground, string[] duckTypes, ParticleSystem[] onePerType)
         {
             runner = huntRunner;
+            lake = ground;
             types = duckTypes;
             systems = onePerType;
         }
@@ -60,7 +63,7 @@ namespace CouchDuck.Game.Ducks
             for (var i = 0; i < count; i++)
             {
                 var from = duck.transform.position + Random.insideUnitSphere * 0.2f;
-                var fall = new FeatherFall(from, Random.insideUnitSphere * speed + push, Random.Range(0.9f, 1.6f), Random.value, Random.Range(0f, 360f));
+                var fall = FeatherFall.Onto(lake, from, Random.insideUnitSphere * speed + push, Random.Range(0.9f, 1.6f), Random.value, Random.Range(0f, 360f));
                 // Every other one is a small fluffy one.
                 pile.Add(fall, Mix[Random.Range(0, Mix.Length)], i % 2 == 0 ? Random.Range(1.6f, 2.3f) : Random.Range(0.8f, 1.2f));
             }

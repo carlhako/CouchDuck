@@ -1,4 +1,4 @@
-"""The building blocks for art/models: boxes, balls, pillows, tubes, bodies, skins and plates, each in one colour of the palette, and signs with a picture.
+"""The building blocks for art/models: boxes, balls, pillows, tubes, bodies, skins and plates, each in one colour of the palette, ground, and signs with a picture.
 
 Measured like the game: metres, X to the right, Y up, Z forward. Everything is placed from the origin of the whole model,
 also inside a part. Turns are in degrees around X, Y and Z.
@@ -48,6 +48,7 @@ class Part:
         self.at = at
         self.mesh = bmesh.new()
         self.colour_at = self.mesh.loops.layers.uv.new("palette")
+        self.lies = False
 
     def box(self, at, size, colour, turn=(0, 0, 0), bevel=0.0):
         """`bevel` rounds the edges off by that many metres."""
@@ -111,6 +112,18 @@ class Part:
         A `ring` has no ends: the last outline goes on to the first, like a picture frame."""
         self._skin([[self.mesh.verts.new(point) for point in outline] for outline in outlines], colours, ring)
 
+    def ground(self, outlines, colour):
+        """Land or water that you only see from above, so it has no underside. The first outline is the innermost and is filled in,
+        the skin runs outwards from there. `colour(row, middle)` picks one for every face, the filled in middle is row 0.
+        Nothing else can be in the same part."""
+        self.lies = True
+        loops = [[self.mesh.verts.new(point) for point in outline] for outline in outlines]
+        faces = [(0, self.mesh.faces.new(loops[0]))]
+        for row, (here, there) in enumerate(zip(loops, loops[1:]), 1):
+            faces += [(row, self.mesh.faces.new((here[i - 1], here[i], there[i], there[i - 1]))) for i in range(len(here))]
+        for row, face in faces:
+            self._paint([face], colour(row, face.calc_center_median()))
+
     def _skin(self, loops, colours, ring=False):
         sides = len(loops[0])
         around = [(i, (i + 1) % sides) for i in range(sides)]
@@ -167,7 +180,7 @@ class Part:
         for corner in mesh.verts:
             corner.co = to_blender(corner.co - Vector(self.at))
         # Also puts right what mirroring and switching axes turned inside out.
-        face_outwards(mesh)
+        face_outwards(mesh, to_blender((0, 1, 0)) if self.lies else None)
         mesh = _in_order(mesh)
         for face in mesh.faces:
             face.smooth = True
@@ -182,8 +195,15 @@ class Part:
         return made
 
 
-def face_outwards(mesh):
-    """Turns every shape right side out. Blender's own way makes the faces of a shape agree, but on thin shapes it can pick the inside."""
+def face_outwards(mesh, up=None):
+    """Turns every shape right side out. Blender's own way makes the faces of a shape agree, but on thin shapes it can pick the inside.
+    Ground has no inside. All of it faces `up`."""
+    if up:
+        mesh.normal_update()
+        for face in mesh.faces:
+            if face.normal.dot(up) < 0:
+                face.normal_flip()
+        return
     bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
     seen = set()
     for first in mesh.faces:

@@ -1,6 +1,7 @@
 using System.Linq;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Ducks;
+using CouchDuck.Game.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -11,7 +12,7 @@ namespace CouchDuck.Editor
     {
         const int Speakers = 5;
 
-        public static void Add(HuntRunner runner, DuckFlock flock)
+        public static FlyingBits Add(HuntRunner runner, Lake lake, DuckFlock flock)
         {
             var root = BuildParts.Child("Gore", flock.transform);
             var speakers = Enumerable.Range(1, Speakers)
@@ -25,13 +26,15 @@ namespace CouchDuck.Editor
             var shrink = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.7f, 0.9f), new Keyframe(1f, 0f));
             var clouds = BurstParts.Make("Blood clouds", root, 800, (0.25f, 0.55f), (0.4f, 2.6f), 0.1f, (1.8f, 4.5f), puff, BuildParts.Palette(), drop);
             var drops = BurstParts.Make("Blood drops", root, 2000, (0.7f, 1.7f), (1f, Gore.DropSpeed), 1f, (0.5f, 1.4f), shrink, BuildParts.Palette(), drop);
-            gore.SetLooks(clouds, drops, Bits(runner, root));
+            var bits = Bits(runner, lake, root);
+            gore.SetLooks(clouds, drops, bits);
+            return bits;
         }
 
-        static FlyingBits Bits(HuntRunner runner, Transform parent)
+        static FlyingBits Bits(HuntRunner runner, Lake lake, Transform parent)
         {
             var bits = BuildParts.Child("Bits", parent).gameObject.AddComponent<FlyingBits>();
-            bits.Configure(runner, FlyingBits.Names.Select(name => Template(name, bits.transform)).ToArray());
+            bits.Configure(runner, lake, FlyingBits.Names.Select(name => Template(name, bits.transform)).ToArray());
             return bits;
         }
 

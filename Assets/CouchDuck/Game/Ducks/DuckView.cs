@@ -1,3 +1,4 @@
+using CouchDuck.Game.World;
 using UnityEngine;
 
 namespace CouchDuck.Game.Ducks
@@ -58,6 +59,8 @@ namespace CouchDuck.Game.Ducks
         float Pace => InIce ? slowTo : 1f;
         /// <summary>Dropped, and not on the ground yet.</summary>
         public bool Tumbling => fallen < tumble.LandsAfter;
+        /// <summary>Fell in the lake, or will. Only for a dropped duck.</summary>
+        public bool InWater => tumble.InWater;
 
         public void Configure(string duckType, DuckTarget duckTarget, Transform left, Transform right, AudioSource source, AudioClip[] quackClips)
         {
@@ -140,15 +143,15 @@ namespace CouchDuck.Game.Ducks
         }
 
         /// <summary>Shot. Goes limp and falls from where it is, still carried along by its own speed.</summary>
-        public void Drop()
+        public void Drop(Lake lake)
         {
             target.Falling = true;
             var spin = new Vector3(Random.Range(300f, 540f), Random.Range(-90f, 90f), Random.Range(-150f, 150f));
-            tumble = new Tumble(transform.position, transform.rotation, transform.forward * (speed * Pace), spin);
+            tumble = Tumble.Onto(lake, transform.position, transform.rotation, transform.forward * (speed * Pace), spin);
             fallen = 0f;
         }
 
-        /// <returns>True in the one frame it hits the ground.</returns>
+        /// <returns>True in the one frame it hits the ground or the water.</returns>
         public bool Fall(float seconds)
         {
             var wasInAir = fallen < tumble.LandsAfter;
@@ -160,7 +163,7 @@ namespace CouchDuck.Game.Ducks
             var pose = tumble.At(fallen);
             transform.SetPositionAndRotation(pose.position, pose.rotation);
             Move(before, seconds);
-            // Flung up and fluttering on the way down, flopped out flat on the ground.
+            // Flung up and fluttering on the way down, flopped out flat when it lies there.
             Spread(inAir ? 60f + 20f * Mathf.Sin(fallen * 35f) : 8f);
             return wasInAir && !inAir;
         }

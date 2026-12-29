@@ -67,7 +67,7 @@ The owner finds the sniper rifle hard to use on normal levels. So ducks now stay
 - **Prices:** new guns are expensive on purpose, the owner wants a bit of a grind. With two pistols they earned about 1,300 points per
   passed level, so these take roughly 5, 9 and 15 passed levels (proposed). Price upgrades by the same yardstick.
 - **Drop or burst:** `kill` in `weapons.json`, a setting per weapon, because damage alone cannot tell the pistol from a shotgun pellet.
-  - Drop: the duck goes limp, tumbles down with a few loose feathers, lands with a thud and lies on its back until the next level starts, so you can admire the mess you made. The owner asked for that. Pistol and rifle.
+  - Drop: the duck goes limp, tumbles down with a few loose feathers, lands with a thud, or a splash, and lies or floats on its back until the next level starts, so you can admire the mess you made. The owner asked for that. Pistol and rifle.
     Shoot it again before it lands and it blows up like a headshot, with every gun. That pays nothing extra, it already counted (proposed). It never catches a bullet
     meant for a living duck, also not one behind it. On the ground it is left in peace.
   - Burst: explodes into feathers in the air. Shotgun and sniper rifle (proposed).
@@ -76,11 +76,13 @@ The owner finds the sniper rifle hard to use on normal levels. So ducks now stay
   It counts as one hit towards the pass mark, like any other. Aim help for the head is only 4 cm, `headHelpRadius` in `controls.json`, or every hit would be one (proposed).
   One shotgun pellet in the head is enough. A special that spreads to a duck is never a headshot.
 - **Blood:** every hit gives a red puff and some drops, a burst gives more. A headshot is a big splat with a wet sound, and the beak, two eyes, a bone,
-  lumps of meat, both wings and both feet fly off. They fall and stay on the ground until the next level starts, like the dropped ducks. The owner asked for that.
+  lumps of meat, both wings and both feet fly off. They fall and stay on the ground or float until the next level starts, like the dropped ducks. The owner asked for that.
+- **The lake:** it begins about 5 metres in front of the couch, just behind the TV, so nearly every duck you shoot falls in. It makes a crown of drops, spray, white foam and rings
+  that run over the water, goes under, pops up again and floats there, slowly turning. Bits only make a small splash. The water is calm, reflects the sky, and creeps up and down the beach (proposed).
 - **Tracers:** a glowing streak with a white hot middle, from the barrel to where the bullet stopped. The hit is still instant. Yellow for the pistol, orange-red for the rifle,
   a thin pale one for every shotgun pellet, and a white one that hangs in the air longest for the sniper rifle (proposed).
 - **Feathers:** in the colours of the duck. A burst throws out a cloud of them, a dropped duck loses a trail on its way down and a few when it lands.
-  They rock down slowly like leaves and stay on the ground until the next level starts, like the blood bits. The empty shells are cleared then too.
+  They rock down slowly like leaves and stay on the ground or the water until the next level starts, like the blood bits. The empty shells are cleared then too.
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
 - **Empty:** you can see it on every gun. The top of the pistol and the bolt of both rifles stay open, and all but the pistol blink orange on top. A click alone was
   not enough: the owner thought the shotgun had run out.

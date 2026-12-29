@@ -1,6 +1,7 @@
 using System.Linq;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Ducks;
+using CouchDuck.Game.World;
 using UnityEngine;
 
 namespace CouchDuck.Editor
@@ -8,10 +9,10 @@ namespace CouchDuck.Editor
     /// <summary>Builds the feathers, out of a model called {duck}_feathers for every kind of duck.</summary>
     static class FeatherBuilder
     {
-        public static Feathers Build(HuntRunner runner, Transform parent, string[] ducks)
+        public static Feathers Build(HuntRunner runner, Lake lake, Transform parent, string[] ducks)
         {
             var feathers = BuildParts.Child("Feathers", parent).gameObject.AddComponent<Feathers>();
-            feathers.Configure(runner, ducks, ducks.Select(duck => Make(duck, feathers.transform)).ToArray());
+            feathers.Configure(runner, lake, ducks, ducks.Select(duck => Make(duck, feathers.transform)).ToArray());
             return feathers;
         }
 
