@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Weapons
 {
-    /// <summary>Spins the gun once around the trigger finger after a reload. Only the model turns, never the aim, and a shot ends it at once.</summary>
+    /// <summary>Spins the gun once around the trigger finger after a reload, the way the hand flicked. Only the model turns, never the aim, and a shot ends it at once.</summary>
     // After GunFeedback has placed the model, before smoke and shells look where it is.
     [DefaultExecutionOrder(55)]
     public sealed class ReloadSpin : MonoBehaviour
@@ -13,6 +13,7 @@ namespace CouchDuck.Game.Weapons
         [SerializeField] Vector3 finger;
 
         EventBus events;
+        bool forward;
         float sinceReload = float.PositiveInfinity;
 
         /// <param name="fingerAt">The middle of the trigger guard, seen from the grip.</param>
@@ -40,7 +41,9 @@ namespace CouchDuck.Game.Weapons
 
         void OnReload(WeaponReloaded reload)
         {
-            if (reload.Weapon == gun.Weapon.Id) sinceReload = 0f;
+            if (reload.Weapon != gun.Weapon.Id) return;
+            sinceReload = 0f;
+            forward = gun.FlickedDown;
         }
 
         // The fire, the smoke and the shell have to come out of a gun that points where the bullet goes.
@@ -54,7 +57,7 @@ namespace CouchDuck.Game.Weapons
         void LateUpdate()
         {
             if (sinceReload >= SpinMotion.Seconds) return;
-            var pose = SpinMotion.Around(finger, new Pose(model.localPosition, model.localRotation), SpinMotion.Degrees(sinceReload));
+            var pose = SpinMotion.Around(finger, new Pose(model.localPosition, model.localRotation), SpinMotion.Degrees(sinceReload, forward));
             model.SetLocalPositionAndRotation(pose.position, pose.rotation);
             sinceReload += Time.deltaTime;
         }

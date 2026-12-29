@@ -44,6 +44,9 @@ namespace CouchDuck.Game.Weapons
         /// <summary>The second hand, on the foregrip. Null if there is none.</summary>
         public Hand Support { get; private set; }
 
+        /// <summary>Which way the hand flicked for the last reload.</summary>
+        public bool FlickedDown => gesture.FlickedDown;
+
         /// <summary>A bullet or pellet went from the first point to the second.</summary>
         public event Action<Vector3, Vector3> Shot;
 

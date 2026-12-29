@@ -57,6 +57,25 @@ namespace CouchDuck.Tests
             }
         }
 
+        [TestCase(20f, 0.1f, 0.25f, true, TestName = "Slammed down and brought back up is a flick down")]
+        [TestCase(20f, 0.4f, 0.12f, false, TestName = "Lowered and whipped up is a flick up")]
+        [TestCase(-15f, 0.07f, 0.25f, true, TestName = "A flick down may start below the horizon")]
+        public void The_faster_way_counts(float from, float downSeconds, float upSeconds, bool down)
+        {
+            Swing(from, -60f, downSeconds);
+            Assert.That(Swing(-60f, 30f, upSeconds), Is.EqualTo(1));
+            Assert.That(gesture.FlickedDown, Is.EqualTo(down));
+        }
+
+        [Test]
+        public void A_flick_down_long_before_the_reload_does_not_count()
+        {
+            Swing(20f, -60f, 0.08f);
+            Swing(-60f, -60f, 1f);
+            Assert.That(Swing(-60f, 30f, 0.2f), Is.EqualTo(1));
+            Assert.That(gesture.FlickedDown, Is.False);
+        }
+
         [Test]
         public void Changing_hands_forgets_the_dip()
         {

@@ -84,7 +84,7 @@ The owner finds the sniper rifle hard to use on normal levels. So ducks now stay
 - **Feathers:** in the colours of the duck. A burst throws out a cloud of them, a dropped duck loses a trail on its way down and a few when it lands.
   They rock down slowly like leaves and stay on the ground or the water until the next level starts, like the blood bits. The empty shells are cleared then too.
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
-  The pistol then spins once around your trigger finger. It is only for show: you can shoot right away, which ends the spin.
+  The pistol then spins once around your trigger finger, the way you flicked: down and away if the dip was the faster half, otherwise up and towards you. It is only for show: you can shoot right away, which ends the spin.
 - **Empty:** you can see it on every gun. The top of the pistol and the bolt of both rifles stay open, and all but the pistol blink orange on top. A click alone was
   not enough: the owner thought the shotgun had run out.
 - **Ammo counter:** a small screen on the back of every gun shows the shots left in the magazine, big, and the rounds it can still load, small: `6/16`.
