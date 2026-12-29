@@ -67,6 +67,7 @@ and `Armoury` switches the guns on or off to match. Ammo in a gun that is not on
 `CouchBuilder` places the slots, `art/models/couch.py` the stands and holsters you see. Move one and you must move the other, `SceneTests` checks it.
 The foregrip point sits on the gun itself, not on the kicking model.
 `SlideMotion` says how far the top of a gun is open after a shot, `GunFeedback` moves it. `ShellEjector` is on every gun: it throws a shell along a `ShellFlight` when the top is all the way back, or when `PumpAction` says the pump is.
+`SpareShells` is only on the shotgun: it shows one shell in the strap on its side for every spare round, up to the 12 parts called `Spare` in the model.
 `AmmoCounter` is on every gun. Its digits are bars built by `CounterBuilder`, so there is no font. It has two digits per number, and `ContentRules` keeps ammo below 100.
 `WildAim` turns a gun that is fired on and on with one hand, by `wildDegrees` in `weapons.json`. It turns the whole gun, so bullets follow the barrel.
 `HeavyAim` makes a gun drift in one hand, by `swayDegrees`. `piercing` guns use `ShotCaster.CastThrough`, which returns every duck in line.

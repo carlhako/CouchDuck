@@ -74,6 +74,8 @@ The owner finds the sniper rifle hard to use on normal levels. Leave it as it is
   not enough: the owner thought the shotgun had run out.
 - **Ammo counter:** a small screen on the back of every gun shows the shots left in the magazine, big, and the rounds it can still load, small: `6/16`.
   The big number turns orange for the last quarter of the magazine and red at zero.
+- **Spare shells:** the strap on the left of the shotgun holds one red shell for every spare round, up to 12. A reload takes them out, from the front.
+  With an ammo upgrade you carry more than fit, so the strap stays full until 12 are left (proposed).
 - **Pump:** after a shot the second hand pulls the front of the shotgun back and pushes it forward. Until then the bolt
   stands open with the fired red shell in it, and the trigger only clicks. Pulling back throws that shell out to the right, pushing forward closes the bolt. Reloading does not pump it, or nobody would need the second hand (proposed).
 - **Automatic:** the rifle fires for as long as you hold the trigger, and clicks once when it runs dry.

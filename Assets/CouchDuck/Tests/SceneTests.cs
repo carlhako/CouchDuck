@@ -137,6 +137,17 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void The_shotgun_has_a_shell_on_its_side_for_every_spare_round() => WithScene(scene =>
+        {
+            var gun = Find<Armoury>(scene).Guns.Single(g => g.Item == "shotgun");
+            var shells = gun.GetComponent<SpareShells>().Shells;
+            var stats = TestContent.Real().Weapon("shotgun");
+            Assert.That(shells, Has.Length.EqualTo(stats.ammoPerWave - stats.magazine).And.All.Not.Null);
+            // From the player to the front, so they run out at the front first.
+            Assert.That(shells.Select(s => s.transform.localPosition.z), Is.Ordered.And.Unique);
+        });
+
+        [Test]
         public void Every_gun_has_an_ammo_counter() => WithScene(scene =>
         {
             foreach (var gun in Find<Armoury>(scene).Guns)
