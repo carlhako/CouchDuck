@@ -25,6 +25,10 @@ namespace CouchDuck.Tests
             Assert.That(EditorBuildSettings.scenes.Select(s => s.path), Is.EqualTo(new[] { SceneBuilder.ScenePath }));
         }
 
+        // Otherwise the first shockwave is a solid light blue ball that hides the ducks, see ProjectSetup.
+        [Test]
+        public void Effects_wait_for_their_shader() => Assert.That(EditorSettings.asyncShaderCompilation, Is.False);
+
         [Test]
         public void Boot_has_both_rigs_and_both_start_off() => WithBoot(boot =>
         {

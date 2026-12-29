@@ -35,6 +35,8 @@ namespace CouchDuck.Editor
             PlayerSettings.bundleVersion = "0.0.1";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.couchduck.couchduck");
             PlayerSettings.runInBackground = true;
+            // Or an effect you see for the first time is solid light blue until Unity has compiled its shader.
+            EditorSettings.asyncShaderCompilation = false;
             ApplyGraphics();
             KeepOnlyPcQuality();
             ApplyXr();
