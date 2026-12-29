@@ -25,6 +25,7 @@ namespace CouchDuck.Editor
         static void Play(bool mouse)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            ShaderCare.RepairBroken();
             SessionState.SetBool(GameBoot.ForceMouseKey, mouse);
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(SceneBuilder.ScenePath);
             EditorApplication.EnterPlaymode();

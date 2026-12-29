@@ -113,6 +113,9 @@ Each kind is a model with two parts: `Tree` in detail and `Simple` for far away.
 `TreeBuilder` plants them, always in the same places. A few close ones are picked by hand, the rest grow in groves by chance. You never move, so a tree is detailed or simple for good, there is no switching.
 Only close ones throw shadows and stop bullets. No tree stands in front of where ducks fly: `TreeTests` flies every kind of duck and checks. A duck that flies wider than now needs other numbers in `TreeBuilder`.
 
+## Something is bright purple
+Then Unity cannot use its shader. Often the file is fine and only Unity's own copy is broken: `ShaderCare` (Editor) imports such a shader again every time the game starts, and `ShaderTests` finds one too.
+
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
 - Names connect things: id `shotgun` uses `shotgun.fbx`, `shotgun.prefab` and `shotgun_fire.wav`.
