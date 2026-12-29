@@ -19,9 +19,9 @@ live in `controls.json`.
 2. **Shop.** Add an entry to `Assets/CouchDuck/Content/shop.json` with the price and the slot it goes to when bought.
    Then its four tracks in `upgrades.json`, one line each. A finished track costs about half the gun. And its
    special in `specials.json`, one of the kinds in `SpecialDef`. A test fails if one is missing.
-3. **Sounds.** In `art/sounds.py` add `<id>_fire`, `<id>_dry`, `<id>_reload` and `<id>_empty`, plus `<id>_pump_back` and
-   `<id>_pump_forward` for a pump gun. List them in `SOUNDS` with their loudness. The building blocks are in
-   `art/synth.py`. Run `python art/sounds.py`. Existing files must not change.
+3. **Sounds.** In `art/gun_sounds.py` add `<id>_fire`, `<id>_dry`, `<id>_reload` and `<id>_empty`, plus `<id>_pump_back` and
+   `<id>_pump_forward` for a pump gun. List them in `GUN_SOUNDS` with their loudness. The building blocks are in
+   `art/gun_synth.py`. Run `python art/sounds.py`. Existing files must not change.
 4. **Looks.** In `Assets/CouchDuck/Editor/GunBuilder.cs` add `Build<Name>` next to `BuildShotgun` and a `case` in `Build`.
    `Begin` gives you the handle, `Finish` adds everything a gun does. The origin is the grip, barrel along +Z.
    - Two hands: pass `Finish` a `Foregrip`, a child of the root and not of the model, because the model kicks.
