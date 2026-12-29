@@ -143,7 +143,7 @@ namespace CouchDuck.Tests
             var bigger = content.Upgrades.Where(u => u.weapon == "shotgun")
                 .Sum(u => u.prices.Length * u.eachStep.Where(change => change.stat == "magazine").Sum(change => change.add));
             var gun = Find<Armoury>(scene).Guns.Single(g => g.Item == "shotgun");
-            Assert.That(gun.GetComponent<SideShells>().Places, Is.EqualTo(content.Weapon("shotgun").magazine + bigger));
+            Assert.That(gun.GetComponent<SideShells>().Places, Is.EqualTo(content.Weapon("shotgun").magazine + bigger - 1), "all but the one in the chamber");
         });
 
         [Test]

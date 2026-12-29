@@ -1,4 +1,4 @@
-"""The shotgun: a pump action with a walnut grip and pump, a rib along the barrel, and a strap on its left side with a shell for every round in the magazine.
+"""The shotgun: a pump action with a walnut grip and pump, a rib along the barrel, and a strap on its left side for the shells that wait to be pumped in.
 
 The origin is the grip, barrel along Z. It has no stock, so it never bumps into the player or the couch. The glowing front
 sight, the reload light, the ammo counter and the fired shell in the opening are added by GunBuilder.cs.
@@ -15,7 +15,7 @@ HALF = 0.018  # half as wide as the receiver
 TOP, FLOOR, BOTTOM = 0.079, 0.052, 0.021
 BACK, PORT_BACK, PORT_FRONT, FRONT = -0.05, 0.05, 0.125, 0.16
 PUMP = (0, TUBE, 0.34)
-PLACES = 7  # in the strap: the biggest magazine you can buy
+PLACES = 6  # in the strap: the biggest magazine you can buy is 7, and one of those is in the chamber
 STEP = 0.0188  # from one shell to the next
 BOLT = (0.0014, 0.0655, (PORT_BACK + PORT_FRONT) / 2)
 

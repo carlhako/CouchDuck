@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Weapons
 {
-    /// <summary>The shells in the strap on the side of a pump gun: what is in the magazine. Each pump takes one, to load the next shot.</summary>
+    /// <summary>The shells in the strap on the side of a pump gun: the rounds in the gun that still have to be pumped into the chamber.</summary>
     public sealed class SideShells : MonoBehaviour
     {
         [SerializeField] Gun gun;
@@ -24,16 +24,16 @@ namespace CouchDuck.Game.Weapons
             loops = strap;
         }
 
-        /// <summary>A shot does not take a shell yet, the pump after it does. Only the last one goes with its shot:
-        /// a shell that is still there would promise a shot that you do not have.</summary>
+        /// <summary>The one in the chamber is not on the side. After a shot the chamber is empty until the pump takes the next shell from the side.</summary>
+        /// <param name="magazine">All rounds the gun can hold, the one in the chamber included.</param>
         public static int Count(int loaded, bool needsPump, int magazine) =>
-            loaded == 0 ? 0 : Mathf.Min(magazine, loaded + (needsPump ? 1 : 0));
+            Mathf.Clamp(needsPump ? loaded : loaded - 1, 0, magazine - 1);
 
         void LateUpdate()
         {
             var weapon = gun.Weapon;
             Show(shells, Count(weapon.Loaded, weapon.NeedsPump, weapon.Magazine), ref shownShells);
-            Show(loops, weapon.Magazine, ref shownLoops);
+            Show(loops, weapon.Magazine - 1, ref shownLoops);
         }
 
         static void Show(GameObject[] parts, int count, ref int shown)
