@@ -32,6 +32,17 @@
         { "duck": "mallard", "count": 18, "passMark": 11, "groupSize": 3, "secondsBetweenGroups": 3.2, "duckSpeed": 1 },
         { "duck": "mallard", "count": 24, "passMark": 14, "groupSize": 4, "secondsBetweenGroups": 3.4, "duckSpeed": 1.1 }
       ]
+    },
+    {
+      "id": "dawn-4",
+      "name": "Small fry",
+      "look": "dawn",
+      "restSeconds": 4,
+      "waves": [
+        { "duck": "teal", "count": 10, "passMark": 5, "groupSize": 1, "secondsBetweenGroups": 2, "duckSpeed": 0.75 },
+        { "duck": "mallard", "count": 18, "passMark": 11, "groupSize": 2, "secondsBetweenGroups": 2.2, "duckSpeed": 1 },
+        { "duck": "teal", "count": 14, "passMark": 7, "groupSize": 2, "secondsBetweenGroups": 3, "duckSpeed": 0.9 }
+      ]
     }
   ]
 }

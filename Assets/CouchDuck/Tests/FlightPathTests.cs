@@ -42,14 +42,43 @@ namespace CouchDuck.Tests
         [Test]
         public void Speed_is_steady_and_the_duck_faces_where_it_goes()
         {
-            var path = new FlightPath(RealFlights[0], 5);
-            for (var metres = 1f; metres < path.Length - 1f; metres += 1f)
+            foreach (var path in RealFlights.Select(flight => new FlightPath(flight, 5)))
+                for (var metres = 1f; metres < path.Length - 1f; metres += 1f)
+                {
+                    var here = path.At(metres);
+                    var step = path.At(metres + 0.5f).position - path.At(metres - 0.5f).position;
+                    Assert.That(step.magnitude, Is.EqualTo(1f).Within(0.05f));
+                    Assert.That(Vector3.Angle(step, here.rotation * Vector3.forward), Is.LessThan(5f));
+                }
+        }
+
+        [Test]
+        public void A_zigzag_swerves_to_both_sides_of_the_straight_flight_and_leans_into_the_turns()
+        {
+            var flight = TestContent.Flight();
+            var straight = new FlightPath(flight, 5);
+            (flight.zigzagWidth, flight.zigzagHeight, flight.zigzagLength) = (2f, 1f, 15f);
+            var zigzag = new FlightPath(flight, 5);
+            Assert.That(zigzag.Length, Is.GreaterThan(straight.Length * 1.05f));
+
+            var offs = new System.Collections.Generic.List<float>();
+            for (var metres = 0f; metres < zigzag.Length; metres += 0.25f)
             {
-                var here = path.At(metres);
-                var step = path.At(metres + 0.5f).position - path.At(metres - 0.5f).position;
-                Assert.That(step.magnitude, Is.EqualTo(1f).Within(0.05f));
-                Assert.That(Vector3.Angle(step, here.rotation * Vector3.forward), Is.LessThan(5f));
+                var here = zigzag.At(metres);
+                var course = Enumerable.Range(0, 400).Select(i => straight.At(straight.Length * i / 399f))
+                    .OrderBy(pose => Vector3.Distance(pose.position, here.position)).First();
+                var off = here.position - course.position;
+                Assert.That(off.magnitude, Is.LessThan(2.4f));
+                var right = Vector3.Dot(off, course.rotation * Vector3.right);
+                offs.Add(right);
+                // Far out on the right it turns back to the left, so its right wing is up.
+                if (Mathf.Abs(right) > 1.5f) Assert.That((here.rotation * Vector3.right).y * right, Is.GreaterThan(0f));
             }
+
+            Assert.That((offs.Min(), offs.Max()), Is.EqualTo((-2f, 2f)).Using<(float, float)>((a, b) =>
+                Mathf.Abs(a.Item1 - b.Item1) < 0.25f && Mathf.Abs(a.Item2 - b.Item2) < 0.25f ? 0 : 1));
+            var crossings = offs.Zip(offs.Skip(1), (a, b) => a * b < 0f).Count(crossed => crossed);
+            Assert.That(crossings, Is.EqualTo(straight.Length / 7.5f).Within(2f));
         }
 
         [Test]

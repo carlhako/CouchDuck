@@ -131,6 +131,17 @@ namespace CouchDuck.Tests
             Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { "duck plain: shrinkDistance must be above 0" }));
         }
 
+        [Test]
+        public void A_zigzag_without_a_length_or_into_the_ground_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Duck("plain").flight.zigzagHeight = 1f;
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[]
+            {
+                "duck plain: zigzagLength must be above 0 for a duck that zigzags", "duck plain: zigzagHeight takes it below 1 metre",
+            }));
+        }
+
         // With as much help as for the rest of the duck, nearly every hit would be a headshot.
         [Test]
         public void Too_much_help_with_headshots_is_caught()

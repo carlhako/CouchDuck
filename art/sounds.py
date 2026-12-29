@@ -29,6 +29,26 @@ def mallard_quack_4(rng):
     return quack("quack_4")
 
 
+def teal_quack_1(rng):
+    return quack("quack_1", 1.55)
+
+
+def teal_quack_2(rng):
+    return quack("quack_2", 1.6)
+
+
+def teal_quack_3(rng):
+    return quack("quack_3", 1.5)
+
+
+def teal_quack_4(rng):
+    """In too much of a hurry for one quack at a time."""
+    track = silence(0.5)
+    add(track, quack("quack_4", 1.6))
+    add(track, quack("quack_2", 1.7), at=0.16, gain=0.85)
+    return track
+
+
 def duck_pop(rng):
     """Bursts: a thump, feathers and wet bits, and half a quack that never gets finished."""
     track = silence(0.8)
@@ -250,6 +270,7 @@ def thunder(rng):
 SOUNDS = {
     **GUN_SOUNDS,
     mallard_quack_1: 0.5, mallard_quack_2: 0.5, mallard_quack_3: 0.5, mallard_quack_4: 0.5,
+    teal_quack_1: 0.45, teal_quack_2: 0.45, teal_quack_3: 0.45, teal_quack_4: 0.45,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     critter_hit: 0.6,
     wave_start: 0.55, wave_pass: 0.4, wave_fail: 0.55, level_pass: 0.5,

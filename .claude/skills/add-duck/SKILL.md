@@ -20,7 +20,7 @@ To make one wave easier or harder, change `duckSpeed` for that wave in `levels.j
 3. **Looks.** Make the model with the make-model skill, starting from `art/models/mallard.py`. It needs the parts `Body`, `Left wing`
    and `Right wing`, wings lying flat. Give it an outline you can tell from the other ducks at 20 metres.
    Its feathers are a second model, `<id>_feathers`: copy `art/models/mallard_feathers.py` and change the colours.
-   Then add `BuildDuck(root, "<id>", hitRadius, hitLength, head, headRadius)` to the array in `Build` in `Assets/CouchDuck/Editor/DuckBuilder.cs`.
+   Then add `BuildDuck(root, "<id>", hitRadius, hitLength, hitMiddle, head, headRadius)` to the array in `Build` in `Assets/CouchDuck/Editor/DuckBuilder.cs`.
 4. **Put it in a wave.** Use the id as `duck` in `Assets/CouchDuck/Content/levels.json`. Skip this if no level needs it yet.
 5. **Rebuild and check.** `tools/rebuild.ps1`, then `tools/check.ps1`. The tests cover the new duck by themselves:
    spelling, impossible waves, 300 flights staying in the front arc, and that it can be seen, heard, and hit where you see it.
@@ -33,7 +33,8 @@ A duck that only differs in numbers, looks and sound needs no other code. Otherw
 | New behaviour | Where |
 |---|---|
 | Rules: explodes, not counted in the pass mark, carries something | Core, with tests first. Add a field to `DuckDef`, check it in `ContentRules`, announce it with an event |
-| Another way of flying: zigzag, dive | A field in `FlightDef` and the curve in `Game/Ducks/FlightPath.cs`. It must still pass `FlightPathTests` |
+| A zigzag | `zigzagWidth`, `zigzagHeight` and `zigzagLength` in `ducks.json`, no code. See the teal |
+| Another way of flying: a dive, a stop | A field in `FlightDef` and the curve in `Game/Ducks/FlightPath.cs`. It must still pass `FlightPathTests` |
 | Reacts to being hit: clang, wobble | `Game/Ducks/`, listening for `DuckHit` |
 
 Never write `if (type == "teal")`. Give it a field in `ducks.json` that any duck could use.

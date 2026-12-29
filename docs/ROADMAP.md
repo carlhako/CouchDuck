@@ -71,7 +71,11 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 **Try it:** look all around from the couch. It feels like sitting by a lake, and still holds 90 fps with 60 ducks in all three looks.
 
 ## M6 Content
-- [ ] Remaining duck types and three bosses
+- [x] Teal: small, fast and zigzags. It flies in the new level `dawn-4`, "Small fry"
+- [ ] Bucket duck
+- [ ] Balloon duck
+- [ ] Golden duck
+- [ ] Three bosses
 - [ ] 15 levels. `dawn-2` and `dawn-3` go back to the look `dawn` then, they only have the others so you can see them
 - [ ] Balance bot and price tuning
 

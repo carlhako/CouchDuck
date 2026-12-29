@@ -37,7 +37,7 @@ One marsh, on the shore of a lake with trees around it, three looks. Changing li
 | Duck | Health | Points | Behaviour |
 |---|---|---|---|
 | Mallard | 1 | 10 | Steady flight |
-| Teal | 1 | 20 | Small, fast, zigzags |
+| Teal | 1 | 20 | Small, fast, zigzags: it swerves up to one side and down to the other, and leans into the turns |
 | Bucket duck | 3 | 30 | Metal bucket on its head, clangs when hit |
 | Balloon duck | 1 | 25 | Explodes and takes nearby ducks with it |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark |

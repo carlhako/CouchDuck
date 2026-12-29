@@ -18,7 +18,11 @@ namespace CouchDuck.Editor
         {
             var root = new GameObject("Ducks").transform;
             var flock = root.gameObject.AddComponent<DuckFlock>();
-            flock.Configure(runner, lake, new[] { BuildDuck(root, "mallard", 0.28f, 1.1f, new Vector3(0f, 0.16f, 0.45f), 0.14f) });
+            flock.Configure(runner, lake, new[]
+            {
+                BuildDuck(root, "mallard", 0.28f, 1.1f, 0.1f, new Vector3(0f, 0.16f, 0.45f), 0.14f),
+                BuildDuck(root, "teal", 0.24f, 0.9f, 0.045f, new Vector3(0f, 0.13f, 0.3f), 0.13f),
+            });
 
             var speakers = Enumerable.Range(1, EffectSpeakers)
                 .Select(i => Speaker(BuildParts.Child($"Effect speaker {i}", root).gameObject)).ToArray();
@@ -29,8 +33,9 @@ namespace CouchDuck.Editor
         }
 
         /// <summary>Everything a duck needs: a model called {id} with a body and two wings, something to hit, and a voice: {id}_quack_1 to {id}_quack_4.</summary>
+        /// <param name="hitMiddle">How far in front of its origin the middle of the hit shape is.</param>
         /// <param name="head">The middle of its head in the model. A shot this close to it, by headRadius, is a headshot.</param>
-        static DuckView BuildDuck(Transform parent, string id, float hitRadius, float hitLength, Vector3 head, float headRadius)
+        static DuckView BuildDuck(Transform parent, string id, float hitRadius, float hitLength, float hitMiddle, Vector3 head, float headRadius)
         {
             var root = BuildParts.Child(char.ToUpperInvariant(id[0]) + id.Substring(1), parent);
             var model = BuildParts.Model(id, root);
@@ -39,7 +44,7 @@ namespace CouchDuck.Editor
             hit.direction = 2;
             hit.radius = hitRadius;
             hit.height = hitLength;
-            hit.center = new Vector3(0f, 0.04f, 0.1f);
+            hit.center = new Vector3(0f, 0.04f, hitMiddle);
 
             var target = root.gameObject.AddComponent<DuckTarget>();
             target.Configure(head, headRadius);

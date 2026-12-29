@@ -158,6 +158,11 @@ namespace CouchDuck.Core.Content
             Within(f.startHeight, "startHeight", 1, 100);
             Within(f.bendHeight, "bendHeight", 1, 100);
             Within(f.endHeight, "endHeight", 1, 100);
+
+            need(f.zigzagWidth >= 0 && f.zigzagHeight >= 0, $"{name}: zigzagWidth and zigzagHeight must not be negative");
+            need(f.zigzagLength > 0 || (f.zigzagWidth == 0 && f.zigzagHeight == 0), $"{name}: zigzagLength must be above 0 for a duck that zigzags");
+            var lowest = new[] { f.startHeight, f.bendHeight, f.endHeight }.Where(range => range != null).Select(range => range.min).DefaultIfEmpty(1).Min();
+            need(f.zigzagHeight <= 0 || lowest - f.zigzagHeight >= 1, $"{name}: zigzagHeight takes it below 1 metre");
         }
 
         static void CheckWave(GameContent content, WaveDef wave, string name, Check need)
