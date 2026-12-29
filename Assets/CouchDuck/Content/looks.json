@@ -1,0 +1,34 @@
+{
+  "looks": [
+    {
+      "id": "dawn",
+      "sunDegrees": 140, "sunHeight": 26, "sunStrength": 1.2, "sunColour": "#ffdcb4",
+      "shadeSky": "#92a8cc", "shadeSide": "#8c8890", "shadeGround": "#3e3c36", "shine": 1,
+      "skyHigh": "#4a80c0", "skyLow": "#f4d0b4", "skyGlow": "#ffdca0",
+      "clouds": 0.3, "cloudColour": "#ffe8dc",
+      "haze": "#d4c4c0", "hazeMetres": 1500,
+      "water": "#2a4c52", "farShore": "#3a4a34",
+      "wind": 0.7, "rain": 0, "lightningSeconds": 0
+    },
+    {
+      "id": "sunset",
+      "sunDegrees": -30, "sunHeight": 14, "sunStrength": 1.3, "sunColour": "#ff9c50",
+      "shadeSky": "#8078a0", "shadeSide": "#94686c", "shadeGround": "#38303a", "shine": 0.7,
+      "skyHigh": "#3c4484", "skyLow": "#ff9454", "skyGlow": "#ffd484",
+      "clouds": 0.5, "cloudColour": "#f49088",
+      "haze": "#d88c70", "hazeMetres": 1300,
+      "water": "#2c3048", "farShore": "#2e2a30",
+      "wind": 1, "rain": 0, "lightningSeconds": 0
+    },
+    {
+      "id": "storm",
+      "sunDegrees": 28, "sunHeight": 34, "sunStrength": 0.55, "sunColour": "#a8c0f8",
+      "shadeSky": "#4a5876", "shadeSide": "#3a465a", "shadeGround": "#1c2028", "shine": 0.2,
+      "skyHigh": "#1a2232", "skyLow": "#4c5e78", "skyGlow": "#90a8d0",
+      "clouds": 0.9, "cloudColour": "#303c50",
+      "haze": "#3c4a5e", "hazeMetres": 800,
+      "water": "#121e28", "farShore": "#10161a",
+      "wind": 2.2, "rain": 1, "lightningSeconds": 13
+    }
+  ]
+}

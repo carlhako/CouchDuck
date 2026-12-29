@@ -21,6 +21,7 @@ namespace CouchDuck.Core.Content
             CheckIds("ducks", content.Ducks.Select(d => d.id), Need);
             CheckIds("levels", content.Levels.Select(l => l.id), Need);
             CheckIds("shop", content.Shop.Select(i => i.id), Need);
+            CheckIds("looks", content.Looks.Select(l => l.id), Need);
 
             foreach (var weapon in content.Weapons) CheckWeapon(weapon, $"weapon {weapon.id}", GunsLike(content, weapon), Need);
 
@@ -48,6 +49,7 @@ namespace CouchDuck.Core.Content
 
             CheckShop(content, Need);
             UpgradeRules.Check(content, Need);
+            LookRules.Check(content, Need);
             foreach (var special in content.Specials) CheckSpecial(content, special, Need);
             CheckControls(content.Controls, Need);
             return problems;

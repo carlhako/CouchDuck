@@ -210,6 +210,32 @@ def tv_unlock(rng):
     return echo(track, 2.1)
 
 
+def rain(rng):
+    """Rain on water and grass, all around. It goes on and on: the end runs over into the start."""
+    seconds, over = 6.0, 1.0
+    track = noise(rng, seconds + over, 1e6, low=6500, high=900)
+    # Single drops close by.
+    for _ in range(420):
+        start = rng.uniform(1500, 4200)
+        add(track, tone(0.03, 0.006, start, start * 1.25, 0.01), at=rng.uniform(0, seconds + over - 0.05), gain=rng.uniform(0.05, 0.3))
+    count, fade = int(RATE * seconds), int(RATE * over)
+    for i in range(fade):
+        share = i / fade
+        # Of two different noises the squares add up, not the loudness.
+        track[i] = track[i] * math.sqrt(share) + track[count + i] * math.sqrt(1 - share)
+    return track[:count]
+
+
+def thunder(rng):
+    """Far away: a crack that has lost its edge, and a rumble that rolls along the hills."""
+    track = silence(6.0)
+    add(track, cut("blast_far", speed=0.45), gain=0.5)
+    for i, (at, gain) in enumerate(((0.0, 1.0), (0.45, 0.8), (1.1, 0.9), (1.9, 0.6), (2.8, 0.4))):
+        roll = noise(rng, 3.0, 0.75, low=130 - 12 * i, high=28)
+        add(track, [v * min(1, j / 5000) for j, v in enumerate(roll)], at=at, gain=gain * 9)
+    return press(track, 1.8)
+
+
 # Loudest point of each sound, from 0 to 1. This is where to balance them against each other.
 SOUNDS = {
     **GUN_SOUNDS,
@@ -218,12 +244,16 @@ SOUNDS = {
     wave_start: 0.55, wave_pass: 0.4, wave_fail: 0.55, level_pass: 0.5,
     combo_bell: 0.6, tv_select: 0.7, tv_denied: 0.28, tv_buy: 0.7, tv_unlock: 0.5,
     special_bounce: 0.7, special_blast: 0.65, special_fire: 0.8, special_freeze: 0.75,
+    rain: 0.5, thunder: 0.8,
 }
+
+# These go on and on.
+LOOPS = {rain}
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for make, peak in SOUNDS.items():
         # Seeded by name, so running this again gives exactly the same files.
-        save(make.__name__, make(random.Random(make.__name__)), peak)
+        save(make.__name__, make(random.Random(make.__name__)), peak, make in LOOPS)
         print("made", make.__name__)

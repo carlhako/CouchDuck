@@ -61,10 +61,10 @@ namespace CouchDuck.Editor
             return material;
         }
 
-        /// <summary>The colours of the palette for what bends in the wind, see Shaders/Plants.shader. How hard it blows is in there.</summary>
+        /// <summary>The colours of the palette for what bends in the wind, see Shaders/Plants.shader.</summary>
         public static Material Plants()
         {
-            var material = Fresh("Plants", "CouchDuck/Plants");
+            var material = FromShader("Plants", "CouchDuck/Plants");
             material.SetTexture("_BaseMap", Palette().GetTexture("_BaseMap"));
             return material;
         }
@@ -133,10 +133,10 @@ namespace CouchDuck.Editor
         }
 
         /// <summary>The surface of the lake, see Shaders/Water.shader. The numbers for the look are in there.</summary>
-        public static Material Water(string name) => Fresh(name, "CouchDuck/Water");
+        public static Material Water(string name) => FromShader(name, "CouchDuck/Water");
 
-        // One whose numbers are all in the shader.
-        static Material Fresh(string name, string shader)
+        /// <summary>One whose numbers are all in the shader.</summary>
+        public static Material FromShader(string name, string shader)
         {
             var material = Load(name, shader);
             // A material remembers the numbers of the day it was made.
@@ -159,15 +159,6 @@ namespace CouchDuck.Editor
             return child;
         }
 
-        public static Material Sky()
-        {
-            var material = Load("Sky", "Skybox/Procedural");
-            material.SetFloat("_AtmosphereThickness", 0.8f);
-            material.SetColor("_GroundColor", new Color(0.45f, 0.5f, 0.48f));
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
         public static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
@@ -182,7 +173,12 @@ namespace CouchDuck.Editor
             EnsureFolder(MaterialFolder);
             var path = $"{MaterialFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null) return material;
+            if (material != null)
+            {
+                if (material.shader.name != shader) material.shader = Shader.Find(shader);
+                return material;
+            }
+
             material = new Material(Shader.Find(shader));
             AssetDatabase.CreateAsset(material, path);
             return material;

@@ -40,8 +40,9 @@ def tone(seconds, fade, start, end=None, sweep=0.05):
     return out
 
 
-def save(name, track, peak):
-    fade = int(RATE * 0.01)
+def save(name, track, peak, loops=False):
+    """The end fades out, or it clicks. Not for a sound that `loops`, there you would hear the gap."""
+    fade = 0 if loops else int(RATE * 0.01)
     for i in range(fade):
         track[-1 - i] *= i / fade
     scale = 32767 * peak / max(abs(v) for v in track)

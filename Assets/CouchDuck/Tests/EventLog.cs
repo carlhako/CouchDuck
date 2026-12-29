@@ -51,7 +51,7 @@ namespace CouchDuck.Tests
         {
             string Json(string file) => System.IO.File.ReadAllText($"Assets/CouchDuck/Content/{file}.json");
             return Game.Boot.ContentReader.Read(
-                Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"), Json("upgrades"), Json("specials"));
+                Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"), Json("upgrades"), Json("specials"), Json("looks"));
         }
 
         public static Core.Content.GameContent Make() => new Core.Content.GameContent(
@@ -67,9 +67,9 @@ namespace CouchDuck.Tests
             },
             new[]
             {
-                new Core.Waves.LevelDef { id = "one", name = "One", waves = new[] { Wave("plain", 3, 2) } },
-                new Core.Waves.LevelDef { id = "two", name = "Two", waves = new[] { Wave("plain", 3, 2) } },
-                new Core.Waves.LevelDef { id = "three", name = "Three", waves = new[] { Wave("plain", 3, 2) } },
+                new Core.Waves.LevelDef { id = "one", name = "One", look = "day", waves = new[] { Wave("plain", 3, 2) } },
+                new Core.Waves.LevelDef { id = "two", name = "Two", look = "day", waves = new[] { Wave("plain", 3, 2) } },
+                new Core.Waves.LevelDef { id = "three", name = "Three", look = "day", waves = new[] { Wave("plain", 3, 2) } },
             },
             new Core.Economy.ScoringDef { comboSeconds = 2f, comboMax = 3, perfectBonus = 50, headshotBonus = 5 },
             new[]
@@ -90,7 +90,16 @@ namespace CouchDuck.Tests
             new[]
             {
                 new Core.Weapons.SpecialDef { weapon = "gun", name = "Bang", effect = "Goes further", kind = "blast", reach = 5f, seconds = 1f, slowTo = 0.5f },
-            });
+            },
+            new[] { Look("day") });
+
+        public static Core.Content.LookDef Look(string id) => new Core.Content.LookDef
+        {
+            id = id, sunHeight = 40f, sunStrength = 1f, hazeMetres = 1000f, wind = 1f,
+            sunColour = "#ffffff", shadeSky = "#808080", shadeSide = "#808080", shadeGround = "#404040",
+            skyHigh = "#4080c0", skyLow = "#c0e0ff", skyGlow = "#ffffff", cloudColour = "#ffffff",
+            haze = "#c0e0ff", water = "#204040", farShore = "#304030",
+        };
 
         /// <summary>Two steps, for 10 and 20.</summary>
         public static Core.Economy.UpgradeDef Upgrade(string weapon, string track, string stat, float add) => new Core.Economy.UpgradeDef

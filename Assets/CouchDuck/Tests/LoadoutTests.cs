@@ -24,7 +24,7 @@ namespace CouchDuck.Tests
             var shop = AllCannons.Select(id => Item(id, "cannon", Left, 100)).Prepend(Item("gun", "gun", Right, 0)).ToArray();
             hunt = new Hunt(new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), good.Levels.ToArray(),
                 good.Scoring, shop, good.Controls, good.Upgrades.ToArray(),
-                good.Specials.ToArray()), save);
+                good.Specials.ToArray(), good.Looks.ToArray()), save);
             log = new EventLog(hunt.Events);
         }
 

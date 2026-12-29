@@ -41,6 +41,7 @@ namespace CouchDuck.Tests
         [TestCase("upgrades", typeof(UpgradeDef), typeof(StatChange))]
         [TestCase("specials", typeof(SpecialDef))]
         [TestCase("levels", typeof(LevelDef), typeof(WaveDef))]
+        [TestCase("looks", typeof(LookDef))]
         public void Every_name_in_the_json_is_spelled_right(string file, params Type[] types)
         {
             var known = types.SelectMany(t => t.GetFields()).Select(f => f.Name).Append(file);
@@ -138,6 +139,24 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_misspelled_look_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Level("two").look = "dya";
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { "level two: there is no look called 'dya'" }));
+        }
+
+        [Test]
+        public void A_look_with_a_broken_colour_or_too_much_lightning_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Look("day").haze = "#12345";
+            content.Look("day").lightningSeconds = 1f;
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[]
+                { "look day: '#12345' is not a colour like #ff8800", "look day: lightningSeconds must be 0 for none, or at least 6" }));
+        }
+
+        [Test]
         public void Asking_for_something_that_does_not_exist_names_it()
         {
             var error = Assert.Throws<KeyNotFoundException>(() => TestContent.Make().Weapon("banana"));
@@ -147,9 +166,9 @@ namespace CouchDuck.Tests
         static void AssertWaveProblem(WaveDef wave, string expected)
         {
             var good = TestContent.Make();
-            var levels = new[] { new LevelDef { id = "bad", name = "Bad", waves = new[] { wave } } };
+            var levels = new[] { new LevelDef { id = "bad", name = "Bad", look = "day", waves = new[] { wave } } };
             var content = new GameContent(good.Weapons.ToArray(), good.Ducks.ToArray(), levels, good.Scoring, good.Shop.ToArray(), good.Controls,
-                good.Upgrades.ToArray(), good.Specials.ToArray());
+                good.Upgrades.ToArray(), good.Specials.ToArray(), good.Looks.ToArray());
             Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { $"level bad wave 1: {expected}" }));
         }
     }

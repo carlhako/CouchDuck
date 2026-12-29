@@ -1,14 +1,10 @@
 // The lake. The surface is flat, the waves are only in how it reflects the sky. Close by you look into it and see the ground,
-// further away it is a mirror. The colours of the sky are numbers here, so another time of day only needs other numbers.
+// further away it is a mirror. The colours are those of the time of day, see Weather.hlsl.
 Shader "CouchDuck/Water"
 {
     Properties
     {
-        [MainColor] _BaseColor("The water itself", Color) = (0.13, 0.27, 0.28, 1)
-        _Horizon("Sky at the horizon", Color) = (0.62, 0.8, 0.9, 1)
-        _Zenith("Sky above", Color) = (0.27, 0.38, 0.56, 1)
-        _FarShore("Land across the lake", Color) = (0.15, 0.22, 0.13, 1)
-        _FarShoreHigh("How high that is, with the trees", Range(0, 0.2)) = 0.09
+        _FarShoreHigh("How high the land across the lake is, with the trees", Range(0, 0.2)) = 0.09
         _Murk("How murky it is", Range(0, 2)) = 0.4
         _Waves("How rough it is", Range(0, 3)) = 1
         _Lap("How far it goes up and down at the beach, in metres", Range(0, 0.018)) = 0.014
@@ -32,12 +28,9 @@ Shader "CouchDuck/Water"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Weather.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _BaseColor;
-                half4 _Horizon;
-                half4 _Zenith;
-                half4 _FarShore;
                 half _FarShoreHigh;
                 half _Murk;
                 half _Waves;
@@ -106,10 +99,28 @@ Shader "CouchDuck/Water"
                 return share > 0 ? Slope(at * perMetre + wind * _Time.y) * steep * share : 0;
             }
 
-            half3 Sky(half high)
+            half3 Mirrored(float3 way, half high)
             {
-                half3 sky = lerp(_Horizon.rgb, _Zenith.rgb, pow(saturate(high), 0.6));
-                return lerp(_FarShore.rgb, sky, smoothstep(_FarShoreHigh * 0.5, _FarShoreHigh * 1.5, high));
+                half3 sky = ClearSky(normalize(float3(way.x, high, way.z)));
+                return lerp(_FarShore, sky, smoothstep(_FarShoreHigh * 0.5, _FarShoreHigh * 1.5, high));
+            }
+
+            // Every drop makes a small ring. One in every cell of a grid, each at its own moment.
+            float2 Drops(float2 at, float pixel)
+            {
+                float2 slope = 0;
+                for (int i = 0; i < 2; i++)
+                {
+                    float2 grid = at * 3.1 + i * float2(3.7, 8.3), cell = floor(grid);
+                    float clock = _Time.y * 1.4 + WeatherRandom(cell + 40) * 9;
+                    // Somewhere else in its cell every time.
+                    float2 middle = 0.3 + 0.4 * float2(WeatherRandom(cell + floor(clock) * 7), WeatherRandom(cell + floor(clock) * 13 + 5));
+                    float2 way = frac(grid) - middle;
+                    float far = length(way), age = frac(clock);
+                    float along = (far - 0.28 * age) / 0.05;
+                    slope += way / max(far, 0.01) * cos(along * 2) * exp(-along * along) * (1 - age) * 0.2;
+                }
+                return slope * saturate(1.5 - pixel * 14);
             }
 
             half4 Paint(Spot spot) : SV_Target
@@ -124,7 +135,9 @@ Shader "CouchDuck/Water"
                 slope += Wave(at, pixel, 2.1, float2(0.5, -0.36), 0.02, kept);
                 slope += Wave(at.yx, pixel, 5.3, float2(0.7, 0.9), 0.014, kept);
                 float lost = 1 - kept / 0.078;
-                slope *= _Waves;
+                slope *= _Waves * (0.7 + 0.35 * _WindNow);
+
+                if (_RainNow > 0.01) slope += Drops(at, pixel) * _RainNow;
 
                 float foam = 0;
                 for (int i = 0; i < RINGS; i++)
@@ -148,14 +161,14 @@ Shader "CouchDuck/Water"
                 half3 bounced = reflect(-view, normal);
                 // The waves that are too small to draw still turn some of the mirror up to the sky.
                 // And close by none of it shows the land, or a steep ring gets a black edge.
-                half3 sky = Sky(max(abs(bounced.y), view.y * 0.5) + 0.1 * _Waves * lost);
+                half3 sky = Mirrored(bounced, max(abs(bounced.y), view.y * 0.5) + 0.1 * _Waves * lost);
 
                 Light sun = GetMainLight();
                 half3 light = sun.color * saturate(sun.direction.y) * 0.7 + SampleSH(half3(0, 1, 0)) * 0.6;
                 half solid = 1 - exp(-_Murk / max(view.y, 0.05));
                 sky += sun.color * pow(saturate(dot(bounced, sun.direction)), 350) * 4;
 
-                half4 colour = half4(lerp(_BaseColor.rgb * light * solid, sky, mirror), lerp(solid, 1, mirror));
+                half4 colour = half4(lerp(_WaterColour * light * solid, sky, mirror), lerp(solid, 1, mirror));
                 foam = smoothstep(0.3, 0.6, foam * (0.7 * Hill(at * 7) + 0.7 * Hill(at.yx * 17)));
                 return lerp(colour, half4(light * 0.9, 1), foam * 0.75);
             }

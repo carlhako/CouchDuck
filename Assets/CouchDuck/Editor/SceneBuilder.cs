@@ -8,7 +8,6 @@ using CouchDuck.Game.Weapons;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace CouchDuck.Editor
 {
@@ -24,7 +23,6 @@ namespace CouchDuck.Editor
         public static void Build()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            BuildLight();
             var lake = LakeBuilder.Build();
             var trees = TreeBuilder.Build(lake);
             UndergrowthBuilder.Build(lake, trees);
@@ -39,6 +37,7 @@ namespace CouchDuck.Editor
             var mouse = RigBuilder.BuildMouse(eye);
             boot.Configure(vr, mouse);
             var runner = BuildRunner(boot.gameObject);
+            WeatherBuilder.Build(runner);
             BuildWeapons(runner, vr, mouse);
             DuckBuilder.Build(runner, lake);
             TvBuilder.Build(runner);
@@ -54,7 +53,7 @@ namespace CouchDuck.Editor
             TextAsset Json(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/CouchDuck/Content/{file}.json");
             var runner = owner.AddComponent<HuntRunner>();
             runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"),
-                Json("upgrades"), Json("specials"));
+                Json("upgrades"), Json("specials"), Json("looks"));
 
             var speaker = owner.AddComponent<AudioSource>();
             speaker.playOnAwake = false;
@@ -78,23 +77,6 @@ namespace CouchDuck.Editor
                 .Select(item => GunBuilder.Build(runner, item, slots[Array.IndexOf(ItemDef.Slots, item.slot)], shells)).ToArray();
             var hands = rigs.SelectMany(rig => rig.GetComponentsInChildren<Hand>(true)).ToArray();
             armoury.Configure(runner, hands, guns, slots);
-        }
-
-        static void BuildLight()
-        {
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.intensity = 1.2f;
-            sun.color = new Color(1f, 0.96f, 0.88f);
-            sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(40f, -35f, 0f);
-
-            RenderSettings.sun = sun;
-            RenderSettings.skybox = BuildParts.Sky();
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.55f, 0.65f, 0.78f);
-            RenderSettings.ambientEquatorColor = new Color(0.45f, 0.47f, 0.48f);
-            RenderSettings.ambientGroundColor = new Color(0.22f, 0.23f, 0.2f);
         }
     }
 }

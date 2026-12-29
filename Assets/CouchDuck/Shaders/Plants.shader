@@ -6,7 +6,6 @@ Shader "CouchDuck/Plants"
     {
         [MainTexture] _BaseMap("Palette", 2D) = "white" {}
         _Smoothness("Smoothness", Range(0, 1)) = 0.1
-        _Wind("How hard it blows", Range(0, 3)) = 1
         _WindWay("Which way: x and z", Vector) = (0.83, 0, 0.56, 0)
     }
 
@@ -17,11 +16,11 @@ Shader "CouchDuck/Plants"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "Weather.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half _Smoothness;
-            half _Wind;
             float4 _WindWay;
         CBUFFER_END
 
@@ -36,7 +35,7 @@ Shader "CouchDuck/Plants"
             float rock = 0.22 * sin(_Time.y * 2.1 + along * 0.4 + beside * 0.3);
             float2 lean = way * (0.15 + 0.63 * gust + rock * (0.4 + 0.6 * gust));
             float2 flutter = float2(sin(_Time.y * 3.1 + world.x * 2.3 + world.y * 1.7), sin(_Time.y * 2.7 + world.z * 2.6 + world.y * 1.3));
-            world.xz += (lean * sway.x + flutter * (0.35 + 0.65 * gust) * sway.y) * _Wind;
+            world.xz += (lean * sway.x + flutter * (0.35 + 0.65 * gust) * sway.y) * _WindNow;
             return world;
         }
         ENDHLSL

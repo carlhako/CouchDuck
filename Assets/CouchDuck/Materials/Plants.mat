@@ -30,7 +30,6 @@ Material:
     m_Ints: []
     m_Floats:
     - _Smoothness: 0.1
-    - _Wind: 1
     m_Colors:
     - _WindWay: {r: 0.83, g: 0, b: 0.56, a: 0}
   m_BuildTextureStacks: []

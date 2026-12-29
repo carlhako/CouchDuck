@@ -37,7 +37,7 @@ namespace CouchDuck.Tests
             var shop = c.Shop.Append(new ItemDef { id = "twin", name = "Twin", weapon = "gun", slot = "right armrest", price = 50 })
                 .Concat(Cannons.Select(id => new ItemDef { id = id, name = id, weapon = "cannon", slot = "left armrest", price = 50 }));
             return new GameContent(c.Weapons.ToArray(), c.Ducks.ToArray(), c.Levels.ToArray(), c.Scoring, shop.ToArray(), c.Controls,
-                c.Upgrades.ToArray(), c.Specials.ToArray());
+                c.Upgrades.ToArray(), c.Specials.ToArray(), c.Looks.ToArray());
         }
 
         void StartWave() => hunt.StartLevel(TestContent.Level(TestContent.Wave("plain", 50, 1)), 1);

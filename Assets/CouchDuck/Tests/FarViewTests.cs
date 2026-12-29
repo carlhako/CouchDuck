@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Editor;
 using CouchDuck.Game.Ducks;
+using CouchDuck.Game.World;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -76,7 +77,7 @@ namespace CouchDuck.Tests
                 {
                     var path = new FlightPath(duck.flight, seed);
                     for (var i = 0; i <= 40; i++)
-                        Assert.That(Vector3.Distance(path.At(path.Length * i / 40f).position, SceneBuilder.EyePoint), Is.LessThan(FarViewBuilder.HazeFrom), duck.id);
+                        Assert.That(Vector3.Distance(path.At(path.Length * i / 40f).position, SceneBuilder.EyePoint), Is.LessThan(LookPaint.HazeFrom), duck.id);
                 }
         }
     }

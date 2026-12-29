@@ -1,5 +1,5 @@
 // Run by speed.ps1 inside the running game. Not part of the game.
-// Measures an empty sky first and then a sky full of ducks, and writes the result to tools/out/speed.json.
+// Measures an empty sky first, and then the same sky full of ducks in every look. It writes the result to tools/out/speed.json.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,19 +7,22 @@ using System.Linq;
 using CouchDuck.Core.Waves;
 using CouchDuck.Game.Boot;
 using CouchDuck.Game.Ducks;
+using CouchDuck.Game.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 const int Ducks = 60;
 // Both eyes of a Quest 3 next to each other. The game window has far fewer pixels and would look too good.
 const int Width = 2 * 2064, Height = 2208;
-const float Settle = 3f, Measure = 8f;
+// Long enough for one look to change into the next.
+const float Settle = 4f, Measure = 7f;
 
 var output = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "tools/out/speed.json");
 var runner = UnityEngine.Object.FindAnyObjectByType<HuntRunner>();
 var flock = UnityEngine.Object.FindAnyObjectByType<DuckFlock>();
 var view = Camera.main;
-if (runner == null || flock == null || view == null) return "FAIL: the game is not running";
+var weather = UnityEngine.Object.FindAnyObjectByType<Weather>();
+if (runner == null || flock == null || view == null || weather == null) return "FAIL: the game is not running";
 if (runner.Hunt.InLevel) return "FAIL: a level is already going";
 
 var eyes = new RenderTexture(Width, Height, 32) { antiAliasing = 4 };
@@ -38,6 +41,8 @@ var fewestFlying = int.MaxValue;
 double seen = 0;
 var timing = new FrameTiming[1];
 var phase = 0;
+var looks = runner.Content.Looks.Select(l => l.id).ToArray();
+string Look() => looks[Math.Max(0, phase - 1)];
 var phaseStart = Time.realtimeSinceStartup;
 var lastFrame = -1;
 // Every frame that would miss 90 fps: when, how long, and whether C# was cleaning up its memory.
@@ -63,7 +68,8 @@ void SavePicture()
     var picture = new Texture2D(Width, Height, TextureFormat.RGB24, false);
     picture.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
     RenderTexture.active = active;
-    File.WriteAllBytes(Path.ChangeExtension(output, "jpg"), picture.EncodeToJPG(80));
+    File.WriteAllBytes(Path.ChangeExtension(output, null) + "_" + Look() + ".jpg", picture.EncodeToJPG(80));
+    UnityEngine.Object.Destroy(picture);
 }
 
 void Finish()
@@ -104,22 +110,26 @@ onFrame = (_, cameras) =>
             return;
         }
 
-        lines.Add($"{{ \"ducks\": {(phase == 0 ? 0 : Ducks)}, \"fewestFlying\": {fewestFlying}, \"averageInView\": {Number(seen / Math.Max(1, frame.Count))}, \"frames\": {frame.Count}, "
+        lines.Add($"{{ \"look\": \"{Look()}\", \"ducks\": {(phase == 0 ? 0 : Ducks)}, \"fewestFlying\": {fewestFlying}, \"averageInView\": {Number(seen / Math.Max(1, frame.Count))}, \"frames\": {frame.Count}, "
             + string.Join(", ", Stats("frame", frame), Stats("main", main), Stats("render", render), Stats("gpu", gpu)) + ", \"slow\": [" + string.Join(", ", slow) + "] }");
         slow.Clear(); frame.Clear(); main.Clear(); render.Clear(); gpu.Clear();
         fewestFlying = int.MaxValue;
         seen = 0;
-        if (phase++ == 1)
+        if (phase > 0) SavePicture();
+        if (phase == looks.Length)
         {
-            SavePicture();
             Finish();
             return;
         }
 
+        phase++;
+        weather.Switch(Look());
+
         // All at once and slow, so they are all still there at the end. Nobody shoots, so nothing is won or saved.
         // The TV looks the level up, so it borrows the name of a real one.
         phaseStart = Time.realtimeSinceStartup;
-        var wave = new WaveDef { duck = "mallard", count = Ducks, passMark = Ducks, groupSize = Ducks, secondsBetweenGroups = 1f, duckSpeed = 0.6f };
+        if (phase > 1) return;
+        var wave = new WaveDef { duck = "mallard", count = Ducks, passMark = Ducks, groupSize = Ducks, secondsBetweenGroups = 1f, duckSpeed = 0.15f };
         runner.Hunt.StartLevel(new LevelDef { id = runner.Content.Levels[0].id, name = "Speed test", restSeconds = 1f, waves = new[] { wave } }, 1);
     }
     catch (Exception e)

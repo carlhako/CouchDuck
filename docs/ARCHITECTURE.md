@@ -105,7 +105,7 @@ A dropped duck can be shot again until it lands: `ShotCaster` looks for living d
 `art/models/lake.py` has all of the land, also under the water, and the water itself. The couch and the TV stand on flat ground at height 0, `LakeTests` checks that.
 `Lake` (Game/World) says for any place how high the land is and whether there is water, by asking the model. `Tumble.Onto` and `FeatherFall.Onto` use it, so whatever falls
 ends up on what you see. The empty shells do not: they never get further than the flat part. `Lake.WaterHeight` is also in the model, move them together.
-`Shaders/Water.shader` draws the water. It is flat, only its reflection has waves, and the colours of the sky are numbers in there: another time of day needs other numbers.
+`Shaders/Water.shader` draws the water. It is flat, only its reflection has waves. The colours it mirrors come from the look, see below.
 `Splashes` listens for ducks and bits that fall in. `Ripples` tells the shader where the rings are, 16 at most. `LakeBuilder` puts it all in the scene.
 
 ## The trees
@@ -120,14 +120,22 @@ The scene only remembers what stands where. `Undergrowth` (Game/World) melts it 
 In front of the couch nothing is as high as your eyes, and straight ahead there are no reeds, so the ducks stay in view. `UndergrowthTests` checks it. Bullets fly through all of it.
 
 ## The wind
-`Shaders/Plants.shader` draws everything that grows and bends it. Gusts run over the land as long waves. `_Wind` in its material says how hard it blows, for a storm later.
+`Shaders/Plants.shader` draws everything that grows and bends it. Gusts run over the land as long waves. How hard it blows is `wind` in the look.
 `PlantSway` (Editor) has a line for every kind of plant: how far its top and its leaves go. `ModelImport` writes that into the model, so after changing a number there, raise the version in `ModelImport` and rebuild.
 A new model for `Undergrowth` needs a line too, even if it stays still. The bullets do not know about the wind, and the plants that belong to the TV do not move.
 
 ## The far view
 `art/models/hills.py` is a belt of forest where the land of the lake ends, and three rows of hills behind it. It uses the shoreline numbers from `lake.py`: change the lake, then make the hills again too.
-`FarViewBuilder` puts it in the scene and sets the haze, which is Unity's fog. It begins behind the furthest ducks. Our own shaders (water, smoke) do not know about it, and need not: they are all closer than that.
-Another time of day needs another haze colour, the one of the sky just above the hills. `FarViewTests` looks around in every direction for gaps.
+`FarViewBuilder` puts it in the scene. The haze that makes the hills pale is Unity's fog, and part of the look. It begins behind the furthest ducks. Our own shaders (water, smoke) do not know about it, and need not: they are all closer than that.
+`FarViewTests` looks around in every direction for gaps.
+
+## Looks: time of day and weather
+A look is one entry in `Content/looks.json` (`LookDef`, checked by `LookRules`), and a level names one with `look`. Another look needs no code and no rebuild.
+`Weather` (Game/World) listens for `LevelStarted` and changes to that look in a few seconds. It stays until another level begins. `Look` is a look ready to show, or one in between two.
+The sun never moves while it shines: the old one goes out, then the new one comes on. Shadows that race over the ground could make you dizzy.
+`LookPaint` sets the light, the haze, and the numbers in `Shaders/Weather.hlsl`, which the sky, the water, the plants and the rain all read. A new shader that needs the wind or the sky includes that file.
+`haze` should be close to `skyLow`, or the hills stand out from the sky. Rain is one mesh, made by `Rain` and moved by `Shaders/Rain.shader`.
+Lightning is chance. `FlashMotion` keeps it soft and to two flickers, because fast flashing can make people ill: do not make it faster. `StormSounds` lets the thunder come later when it is further away.
 
 ## Something is bright purple
 Then Unity cannot use its shader. Often the file is fine and only Unity's own copy is broken: `ShaderCare` (Editor) imports such a shader again every time the game starts, and `ShaderTests` finds one too.

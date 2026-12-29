@@ -16,6 +16,7 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 |---|---|
 | `id` | `<chapter>-<number>`, for example `dawn-4` |
 | `name` | On the TV. Up to about 10 letters, or it spills out of its button |
+| `look` | Time of day and weather, an id from `looks.json`. One per chapter: `dawn`, `sunset`, `storm` |
 | `restSeconds` | Pause between waves. 4 feels right |
 | `duck` | An id from `ducks.json`. One kind per wave. For a new kind use the add-duck skill first |
 | `count`, `passMark` | Ducks in the wave, and how many to hit |

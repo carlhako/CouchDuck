@@ -3,6 +3,7 @@
     {
       "id": "dawn-1",
       "name": "First light",
+      "look": "dawn",
       "restSeconds": 4,
       "waves": [
         { "duck": "mallard", "count": 10, "passMark": 6, "groupSize": 1, "secondsBetweenGroups": 1.5, "duckSpeed": 0.75 },
@@ -13,6 +14,7 @@
     {
       "id": "dawn-2",
       "name": "Double up",
+      "look": "sunset",
       "restSeconds": 4,
       "waves": [
         { "duck": "mallard", "count": 12, "passMark": 7, "groupSize": 2, "secondsBetweenGroups": 3, "duckSpeed": 0.85 },
@@ -23,6 +25,7 @@
     {
       "id": "dawn-3",
       "name": "Rush hour",
+      "look": "storm",
       "restSeconds": 4,
       "waves": [
         { "duck": "mallard", "count": 15, "passMark": 9, "groupSize": 1, "secondsBetweenGroups": 0.9, "duckSpeed": 1 },

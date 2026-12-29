@@ -65,13 +65,13 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 - [x] Grass, flowers, reeds, bushes, lily pads, rocks and logs, spread out by the scene builder. Nothing tall in front of the couch, so ducks are never hidden for long (proposed)
 - [x] The far view: hills and a tree line all the way around, so no edge of the world shows (proposed)
 - [x] Plants sway a little in the wind, done in a shader like the wings (proposed)
-- [ ] Three lighting and weather looks: dawn, sunset, night storm
+- [x] Three lighting and weather looks: dawn, sunset, night storm
 
 **Try it:** look all around from the couch. It feels like sitting by a lake, and still holds 90 fps with 60 ducks in all three looks.
 
 ## M6 Content
 - [ ] Remaining duck types and three bosses
-- [ ] 15 levels
+- [ ] 15 levels. `dawn-2` and `dawn-3` go back to the look `dawn` then, they only have the others so you can see them
 - [ ] Balance bot and price tuning
 
 **Try it:** play all 15 levels start to finish.

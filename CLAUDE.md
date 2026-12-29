@@ -3,7 +3,7 @@
 Seated PC VR duck shooter. The player never moves: they sit on a couch in a marsh and shoot waves of ducks.
 Unity 6.7 LTS (6000.7), URP, OpenXR, C#. Tested on Quest 3 over Link. Windows. MIT, public repo.
 
-**Status: M0 to M2 done and tried in the headset, difficulty is right. M3 is done and its specials feel right. The owner checked off the freeze shot without trying it and will say so if something is wrong. M4 is built: models come from Blender scripts, and there are headshots, blood, effects for the specials, and sounds from real recordings. The owner likes the gun sounds. Not tried in the headset yet: shooting a falling duck apart, the new sounds for the ducks, waves, TV and specials, the lake, the trees, the grass and other small plants, the far view, and the wind. M5 has begun: the lake, the trees, the small plants, rocks and logs, the hills around it all, and the wind are built. Next: the three looks (dawn, sunset, night storm), see M5 in docs/ROADMAP.md.**
+**Status: M0 to M2 done and tried in the headset, difficulty is right. M3 is done and its specials feel right. The owner checked off the freeze shot without trying it and will say so if something is wrong. M4 is built: models come from Blender scripts, and there are headshots, blood, effects for the specials, and sounds from real recordings. The owner likes the gun sounds. Not tried in the headset yet: shooting a falling duck apart, the new sounds for the ducks, waves, TV and specials, the lake, the trees, the grass and other small plants, the far view, the wind, and the three looks (dawn, sunset, night storm). M5 is built. Until M6 the three levels show one look each. Next: M6, see docs/ROADMAP.md.**
 
 The owner does not use the Unity editor. Do editor work yourself through the Unity CLI. If a click is
 truly unavoidable, give exact steps, one at a time.
@@ -35,7 +35,7 @@ Query the editor or use the scripts below instead.
   To undo a scene change, undo the script and rebuild. Restoring `Main.unity` with git makes Unity stop and wait on a pop-up.
 - `tools/model.ps1 <id>`: builds a model from `art/models/` with Blender and saves a picture of it in `tools/out/`. Then rebuild.
 - `tools/shot.ps1`: runs the game in mouse mode and saves one screenshot.
-- `tools/speed.ps1`: milliseconds per frame with 60 ducks, in mouse mode with the pixels of a headset. An estimate, Quest Link comes on top.
+- `tools/speed.ps1`: milliseconds per frame with 60 ducks in every look, in mouse mode with the pixels of a headset. An estimate, Quest Link comes on top.
 - `play.cmd` (double-click) or `tools/play.ps1`: starts the game in the headset, opening Unity if needed. `-Stop` ends it.
 - `tools/balance.ps1`: bot plays every level and prints one line per level (from M6).
 
