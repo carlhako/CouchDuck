@@ -47,7 +47,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Couch, ducks, guns, TV. The other duck types get their models in M6. The TV has the look of an old tube, with scanlines and a glow
 - [x] Headshots: a hit on the head counts as one, and a killing headshot blows the duck up with any gun, for a few extra points. See DESIGN
 - [x] Blood and gore: a red puff and drops on a normal hit, a big splat with flying bits and a wet sound on a headshot. The bits stay on the ground until the level is over
-- [x] Final gun sounds: shots that echo over the marsh, and metal you can hear moving
+- [x] Final gun sounds: real recordings, and shots that echo over the marsh
 - [ ] Final sounds for the ducks, waves, TV and specials (made here or CC0)
 - [x] Muzzle flash: fire from the barrel, a different shape for each gun
 - [ ] The other effects: tracers, feathers, smoke and the specials

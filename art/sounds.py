@@ -1,5 +1,5 @@
-"""Makes every sound from maths, so they are ours to share. Run: python art/sounds.py
-The guns are in gun_sounds.py. The ones in this file are still placeholders."""
+"""Makes every sound in the game. Run: python art/sounds.py
+The guns are in gun_sounds.py, from real recordings. The ones here are made from maths and still placeholders."""
 import math
 import random
 
