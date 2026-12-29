@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Weapons;
 using CouchDuck.Game.Boot;
@@ -20,7 +21,9 @@ namespace CouchDuck.Game.Weapons
         [SerializeField] Transform muzzle;
         [SerializeField] Transform foregrip;
 
-        readonly List<DuckTarget> ducksHit = new List<DuckTarget>();
+        // By this pellet, and by the whole shot.
+        readonly List<DuckTarget> inTheWay = new List<DuckTarget>();
+        readonly List<(DuckTarget duck, bool head)> hits = new List<(DuckTarget, bool)>();
         ReloadGesture gesture;
         WildAim wild;
         HeavyAim heavy;
@@ -183,23 +186,26 @@ namespace CouchDuck.Game.Weapons
             var controls = runner.Content.Controls;
             var help = controls.aimHelpRadius + Stats.aimHelpExtra;
             var turn = Random.Range(0f, 360f);
-            ducksHit.Clear();
+            hits.Clear();
             for (var i = 0; i < Stats.pellets; i++)
             {
                 var aim = new Ray(muzzle.position, ShotSpread.Direction(transform.rotation, i, Stats.pellets, Stats.spreadDegrees, turn));
                 Vector3 end;
-                if (Stats.piercing) ShotCaster.CastThrough(aim, help, controls.shotRange, ducksHit, out end);
+                inTheWay.Clear();
+                if (Stats.piercing) ShotCaster.CastThrough(aim, help, controls.shotRange, inTheWay, out end);
                 else
                 {
                     var duck = ShotCaster.Cast(aim, help, controls.shotRange, out end);
-                    if (duck != null) ducksHit.Add(duck);
+                    if (duck != null) inTheWay.Add(duck);
                 }
 
+                foreach (var duck in inTheWay) hits.Add((duck, duck.IsHeadshot(aim, controls.headHelpRadius)));
                 Shot?.Invoke(muzzle.position, end);
             }
 
             // Only now, because all pellets fly at once. None may slip through a duck that another one just killed.
-            foreach (var duck in ducksHit) runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck.Duck);
+            // Heads first, so one pellet in the head is enough for a headshot. The order stays the same otherwise.
+            foreach (var (duck, head) in hits.OrderByDescending(hit => hit.head)) runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck.Duck, head);
             wild.Shoot(WildAim.RandomPush());
         }
 

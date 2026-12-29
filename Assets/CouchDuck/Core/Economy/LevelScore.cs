@@ -13,9 +13,10 @@ namespace CouchDuck.Core.Economy
 
         public LevelScore(ScoringDef def) => this.def = def;
 
-        /// <returns>What the duck paid, combo included.</returns>
-        public int Kill(PlayerId player, int duckPoints, double now, out int combo)
+        /// <returns>What the duck paid, headshot bonus and combo included.</returns>
+        public int Kill(PlayerId player, int duckPoints, bool headshot, double now, out int combo)
         {
+            if (headshot) duckPoints += def.headshotBonus;
             combo = lastKills.TryGetValue(player, out var last) && now - last.at <= def.comboSeconds
                 ? Math.Min(last.combo + 1, def.comboMax)
                 : 1;

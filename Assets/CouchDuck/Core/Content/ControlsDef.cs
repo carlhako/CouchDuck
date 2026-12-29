@@ -14,6 +14,8 @@ namespace CouchDuck.Core.Content
         public float returnSeconds;
         /// <summary>Metres. How much wider than a real bullet a shot is.</summary>
         public float aimHelpRadius;
+        /// <summary>The same for the head of a duck. Much smaller, or every hit would be a headshot.</summary>
+        public float headHelpRadius;
         public float shotRange;
         /// <summary>Barrel angle above the horizon that counts as dipped. Negative is down.</summary>
         public float reloadDipDegrees;

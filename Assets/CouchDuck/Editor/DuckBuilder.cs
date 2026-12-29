@@ -15,17 +15,19 @@ namespace CouchDuck.Editor
         {
             var root = new GameObject("Ducks").transform;
             var flock = root.gameObject.AddComponent<DuckFlock>();
-            flock.Configure(runner, new[] { BuildDuck(root, "mallard", 0.28f, 1.1f) });
+            flock.Configure(runner, new[] { BuildDuck(root, "mallard", 0.28f, 1.1f, new Vector3(0f, 0.16f, 0.45f), 0.14f) });
 
             var speakers = Enumerable.Range(1, EffectSpeakers)
                 .Select(i => Speaker(BuildParts.Child($"Effect speaker {i}", root).gameObject)).ToArray();
             root.gameObject.AddComponent<DuckEffects>().Configure(flock, BuildFeathers(root), speakers,
                 BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"));
             SpecialsBuilder.Add(runner, flock);
+            GoreBuilder.Add(runner, flock);
         }
 
         /// <summary>Everything a duck needs: a model called {id} with a body and two wings, something to hit, and a voice called {id}_quack.</summary>
-        static DuckView BuildDuck(Transform parent, string id, float hitRadius, float hitLength)
+        /// <param name="head">The middle of its head in the model. A shot this close to it, by headRadius, is a headshot.</param>
+        static DuckView BuildDuck(Transform parent, string id, float hitRadius, float hitLength, Vector3 head, float headRadius)
         {
             var root = BuildParts.Child(char.ToUpperInvariant(id[0]) + id.Substring(1), parent);
             var model = BuildParts.Model(id, root);
@@ -36,8 +38,10 @@ namespace CouchDuck.Editor
             hit.height = hitLength;
             hit.center = new Vector3(0f, 0.04f, 0.1f);
 
+            var target = root.gameObject.AddComponent<DuckTarget>();
+            target.Configure(head, headRadius);
             var view = root.gameObject.AddComponent<DuckView>();
-            view.Configure(id, root.gameObject.AddComponent<DuckTarget>(), model.Find("Left wing"), model.Find("Right wing"),
+            view.Configure(id, target, model.Find("Left wing"), model.Find("Right wing"),
                 Speaker(root.gameObject), BuildParts.Sound($"{id}_quack"));
             // Switched off: the flock copies it for every duck it needs.
             root.gameObject.SetActive(false);

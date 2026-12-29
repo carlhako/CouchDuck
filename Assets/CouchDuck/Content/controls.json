@@ -3,6 +3,7 @@
   "placeReach": 0.15,
   "returnSeconds": 0.25,
   "aimHelpRadius": 0.2,
+  "headHelpRadius": 0.04,
   "shotRange": 150,
   "reloadDipDegrees": -35,
   "reloadRaiseDegrees": 0,

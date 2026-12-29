@@ -86,6 +86,12 @@ Core knows the rules but not where ducks are. So a hit with an unlocked special 
 in reach and answers with `Hunt.SpecialReached` for each, and Core decides what that does to them. `Fires` (Core) keeps time for burning ducks.
 `SpecialEffects` only shows it. The four kinds are in `SpecialDef`, and any gun can have any kind through `specials.json`.
 
+## Headshots and blood
+`DuckTarget` knows where the head of a duck is, `DuckBuilder` sets it, and `SceneTests` checks that it matches the model. `Gun` passes on whether a hit went through it, Core decides what that means.
+`Gore` listens for `DuckHit` and `DuckKilled` and shows the blood. Nothing else needs it, so switching it off gives a game without blood.
+`FlyingBits` throws the pieces from `art/models/bits.py`. They are objects and not particles, because they stay: each `Bit` falls along a `Tumble`, like a dropped duck, and leaves on `LevelEnded`.
+`BurstParts` (Editor) makes the particle systems of the blood and the specials.
+
 ## Content
 - JSON because Claude can read and edit it cheaply, changes are easy to review, and players can mod it.
 - Names connect things: id `shotgun` uses `shotgun.fbx`, `shotgun.prefab` and `shotgun_fire.wav`.

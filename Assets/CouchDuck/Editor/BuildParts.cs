@@ -42,7 +42,7 @@ namespace CouchDuck.Editor
         }
 
         /// <summary>The one material all models share.</summary>
-        static Material Palette()
+        public static Material Palette()
         {
             var material = Load("Palette", "Universal Render Pipeline/Lit");
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ModelImport.Palette));

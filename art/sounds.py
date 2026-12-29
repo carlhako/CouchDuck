@@ -2,7 +2,7 @@
 import math
 import random
 
-from synth import OUT, add, clack, noise, save, silence, tone, tune, voice
+from synth import OUT, RATE, add, clack, noise, save, silence, tone, tune, voice
 
 
 def pistol_fire(rng):
@@ -193,6 +193,21 @@ def duck_thud(rng):
     return track
 
 
+def duck_splat(rng):
+    """A ripe melon that meets a wall: a wet smack, a squelch, and bits that come down after it."""
+    track = silence(0.95)
+    add(track, tone(0.2, 0.05, 210, 55, 0.03), gain=1.3)
+    add(track, noise(rng, 0.12, 0.02, low=4200, high=350), gain=1.3)
+    # The squelch gurgles, because its loudness wobbles.
+    squelch = noise(rng, 0.45, 0.13, low=1300, high=220)
+    add(track, [v * (0.55 + 0.45 * math.sin(2 * math.pi * (34 - 30 * i / len(squelch)) * i / RATE)) for i, v in enumerate(squelch)], at=0.03, gain=2.6)
+    # Drops: short notes that bend upwards sound wet.
+    for _ in range(8):
+        hertz = rng.uniform(320, 760)
+        add(track, tone(0.07, 0.016, hertz, hertz * 2.1, 0.03), at=rng.uniform(0.16, 0.8), gain=rng.uniform(0.15, 0.4))
+    return [math.tanh(1.3 * v) for v in track]
+
+
 def special_bounce(rng):
     """The whine of a bullet that glances off something."""
     track = silence(0.55)
@@ -286,7 +301,7 @@ SOUNDS = {
     shotgun_pump_back: 0.55, shotgun_pump_forward: 0.65,
     rifle_fire: 0.75, rifle_dry: 0.35, rifle_reload: 0.5, rifle_empty: 0.45,
     sniper_fire: 1.0, sniper_dry: 0.4, sniper_reload: 0.5, sniper_empty: 0.5,
-    mallard_quack: 0.6, duck_pop: 0.85, duck_drop: 0.75, duck_thud: 0.8,
+    mallard_quack: 0.6, duck_pop: 0.85, duck_drop: 0.75, duck_thud: 0.8, duck_splat: 0.95,
     wave_start: 0.35, wave_pass: 0.35, wave_fail: 0.35, level_pass: 0.4,
     combo_bell: 0.3, tv_select: 0.3, tv_denied: 0.3, tv_buy: 0.45, tv_unlock: 0.4,
     special_bounce: 0.55, special_blast: 0.95, special_fire: 0.7, special_freeze: 0.5,

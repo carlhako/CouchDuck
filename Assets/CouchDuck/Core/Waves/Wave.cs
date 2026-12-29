@@ -62,9 +62,9 @@ namespace CouchDuck.Core.Waves
         }
 
         /// <summary>A bullet or pellet. Sets off the special, if the gun has one.</summary>
-        public bool Shoot(PlayerId player, Weapon weapon, int duckId, double now)
+        public bool Shoot(PlayerId player, Weapon weapon, int duckId, bool head, double now)
         {
-            if (!Hit(player, weapon, duckId, now)) return false;
+            if (!Hit(player, weapon, duckId, now, head)) return false;
             if (weapon.Special == null) return true;
             if (weapon.Special.Lasts) Reach(player, weapon, duckId, now);
             GoOff(player, weapon, duckId);
@@ -92,7 +92,7 @@ namespace CouchDuck.Core.Waves
         void GoOff(PlayerId player, Weapon weapon, int duck) =>
             events.Publish(new SpecialWentOff(player, weapon.Id, weapon.Type, duck));
 
-        bool Hit(PlayerId player, Weapon weapon, int duckId, double now)
+        bool Hit(PlayerId player, Weapon weapon, int duckId, double now, bool head = false)
         {
             if (!flying.TryGetValue(duckId, out var duck)) return false;
             duck.Hurt(weapon.Damage);
@@ -104,10 +104,10 @@ namespace CouchDuck.Core.Waves
                 killed++;
             }
 
-            events.Publish(new DuckHit(player, weapon.Id, duckId, duck.Type, duck.Health));
+            events.Publish(new DuckHit(player, weapon.Id, duckId, duck.Type, duck.Health, head));
             if (!duck.Dead) return true;
-            var points = score.Kill(player, duckDef.points, now, out var combo);
-            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, weapon.Bursts));
+            var points = score.Kill(player, duckDef.points, head, now, out var combo);
+            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, weapon.Bursts || head, head));
             return true;
         }
 

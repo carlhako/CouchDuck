@@ -44,6 +44,7 @@ namespace CouchDuck.Core.Content
             Need(scoring.comboSeconds > 0, "scoring: comboSeconds must be above 0");
             Need(scoring.comboMax >= 1, "scoring: comboMax must be at least 1");
             Need(scoring.perfectBonus >= 0, "scoring: perfectBonus must not be negative");
+            Need(scoring.headshotBonus >= 0, "scoring: headshotBonus must not be negative");
 
             CheckShop(content, Need);
             UpgradeRules.Check(content, Need);
@@ -120,6 +121,7 @@ namespace CouchDuck.Core.Content
             need(c.placeReach > 0, "controls: placeReach must be above 0");
             need(c.returnSeconds > 0, "controls: returnSeconds must be above 0");
             need(c.aimHelpRadius > 0, "controls: aimHelpRadius must be above 0");
+            need(c.headHelpRadius >= 0 && c.headHelpRadius <= c.aimHelpRadius, "controls: headHelpRadius must be from 0 to aimHelpRadius");
             need(c.shotRange > 0, "controls: shotRange must be above 0");
             need(c.reloadDipDegrees > -90 && c.reloadDipDegrees < c.reloadRaiseDegrees && c.reloadRaiseDegrees < 90,
                 "controls: reloadDipDegrees must be below reloadRaiseDegrees, both between -90 and 90");

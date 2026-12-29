@@ -36,35 +36,10 @@ namespace CouchDuck.Editor
         static ParticleSystem Cubes(string name, Transform parent, (float min, float max) seconds, (float min, float max) speed,
             float gravity, (float min, float max) sizes, Color from, Color to)
         {
-            var system = BuildParts.Child(name, parent).gameObject.AddComponent<ParticleSystem>();
+            var system = BurstParts.Make(name, parent, 1500, seconds, speed, gravity, sizes, AnimationCurve.Linear(0f, 1f, 1f, 0f),
+                BuildParts.Sparkle("Special sparkle"), Resources.GetBuiltinResource<Mesh>("Cube.fbx"));
             var main = system.main;
-            main.playOnAwake = false;
-            main.loop = false;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 1500;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(seconds.min, seconds.max);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(speed.min, speed.max);
-            main.gravityModifier = gravity;
-            main.startSize = new ParticleSystem.MinMaxCurve(sizes.min, sizes.max);
             main.startColor = new ParticleSystem.MinMaxGradient(from, to);
-            main.startRotation3D = true;
-            main.startRotationX = main.startRotationY = main.startRotationZ = new ParticleSystem.MinMaxCurve(-Mathf.PI, Mathf.PI);
-
-            var emission = system.emission;
-            emission.enabled = false;
-            var shape = system.shape;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.25f;
-            var size = system.sizeOverLifetime;
-            size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
-
-            var look = system.GetComponent<ParticleSystemRenderer>();
-            look.renderMode = ParticleSystemRenderMode.Mesh;
-            look.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            look.alignment = ParticleSystemRenderSpace.World;
-            look.sharedMaterial = BuildParts.Sparkle("Special sparkle");
-            look.shadowCastingMode = ShadowCastingMode.Off;
             return system;
         }
 

@@ -38,6 +38,8 @@ namespace CouchDuck.Game.Ducks
         public AudioClip Quack => quack;
         public Transform[] Wings => new[] { leftWing, rightWing };
         public int Duck => target.Duck;
+        /// <summary>The middle of its head, in the world.</summary>
+        public Vector3 Head => target.Head;
         /// <summary>Only for show, Core decides what the fire does.</summary>
         public bool Burning { get; set; }
         float Pace => frozenFor > 0f ? slowTo : 1f;

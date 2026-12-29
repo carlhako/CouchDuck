@@ -5,7 +5,7 @@ namespace CouchDuck.Game.Ducks
     /// <summary>How a shot duck falls: tumbling, one small bounce, then flat on its back. The ground is at height 0.</summary>
     public readonly struct Tumble
     {
-        /// <summary>How far its middle stays above the ground when it lies there.</summary>
+        /// <summary>For a duck: how far its middle stays above the ground when it lies there.</summary>
         public const float LyingHeight = 0.2f;
         const float Gravity = 9.81f;
         // A little jolt upwards from the shot, so you see the hit before it falls.
@@ -20,20 +20,23 @@ namespace CouchDuck.Game.Ducks
         readonly Vector3 velocity;
         readonly Vector3 spinAxis;
         readonly float spinDegrees;
+        readonly float lyingHeight;
 
         /// <summary>Seconds until it first touches the ground.</summary>
         public float LandsAfter { get; }
 
         /// <param name="spin">Degrees per second around its own axes.</param>
-        public Tumble(Vector3 start, Quaternion facing, Vector3 velocity, Vector3 spin)
+        /// <param name="lyingHeight">How far its middle stays above the ground when it lies there.</param>
+        public Tumble(Vector3 start, Quaternion facing, Vector3 velocity, Vector3 spin, float lyingHeight = LyingHeight)
         {
             this.start = start;
             this.facing = facing;
+            this.lyingHeight = lyingHeight;
             this.velocity = velocity + Vector3.up * Jolt;
             spinAxis = spin.normalized;
             spinDegrees = spin.magnitude;
             var rise = this.velocity.y;
-            var drop = Mathf.Max(0f, start.y - LyingHeight);
+            var drop = Mathf.Max(0f, start.y - lyingHeight);
             LandsAfter = (rise + Mathf.Sqrt(rise * rise + 2f * Gravity * drop)) / Gravity;
         }
 
@@ -46,7 +49,7 @@ namespace CouchDuck.Game.Ducks
             var position = start + new Vector3(velocity.x, 0f, velocity.z) * drift;
             position.y = seconds < LandsAfter
                 ? start.y + velocity.y * inAir - Gravity / 2f * inAir * inAir
-                : LyingHeight + BounceSpeed * onGround - Gravity / 2f * onGround * onGround;
+                : lyingHeight + BounceSpeed * onGround - Gravity / 2f * onGround * onGround;
 
             var tumbling = facing * Quaternion.AngleAxis(spinDegrees * inAir, spinAxis);
             var onItsBack = Quaternion.Euler(0f, facing.eulerAngles.y, 180f);

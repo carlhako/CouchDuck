@@ -69,8 +69,10 @@ namespace CouchDuck.Core
         public readonly int Duck;
         public readonly string DuckType;
         public readonly int HealthLeft;
-        public DuckHit(PlayerId player, int weapon, int duck, string duckType, int healthLeft) =>
-            (Player, Weapon, Duck, DuckType, HealthLeft) = (player, weapon, duck, duckType, healthLeft);
+        /// <summary>A bullet or pellet in the head. Never true for a special that spread to this duck.</summary>
+        public readonly bool Head;
+        public DuckHit(PlayerId player, int weapon, int duck, string duckType, int healthLeft, bool head) =>
+            (Player, Weapon, Duck, DuckType, HealthLeft, Head) = (player, weapon, duck, duckType, healthLeft, head);
     }
 
     /// <summary>Always follows the DuckHit that caused it.</summary>
@@ -80,14 +82,16 @@ namespace CouchDuck.Core
         public readonly int Weapon;
         public readonly int Duck;
         public readonly string DuckType;
-        /// <summary>What this kill paid, combo included.</summary>
+        /// <summary>What this kill paid, headshot bonus and combo included.</summary>
         public readonly int Points;
         /// <summary>What the points were multiplied by. 1 is a kill on its own.</summary>
         public readonly int Combo;
         /// <summary>True: blown up in the air. False: it drops out of the sky in one piece.</summary>
         public readonly bool Burst;
-        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo, bool burst) =>
-            (Player, Weapon, Duck, DuckType, Points, Combo, Burst) = (player, weapon, duck, duckType, points, combo, burst);
+        /// <summary>The hit that killed it was in the head. Always a burst too.</summary>
+        public readonly bool Headshot;
+        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo, bool burst, bool headshot) =>
+            (Player, Weapon, Duck, DuckType, Points, Combo, Burst, Headshot) = (player, weapon, duck, duckType, points, combo, burst, headshot);
     }
 
     /// <summary>

@@ -160,9 +160,10 @@ namespace CouchDuck.Core
         }
 
         /// <summary>One bullet or pellet reached a duck. False if that duck is already dead or gone.</summary>
-        public bool HitDuck(PlayerId player, int weaponId, int duckId)
+        /// <param name="head">It hit the head. If that kills the duck, it bursts whatever the gun, and pays extra.</param>
+        public bool HitDuck(PlayerId player, int weaponId, int duckId, bool head = false)
         {
-            if (wave == null || !wave.Shoot(player, weapons[weaponId], duckId, now)) return false;
+            if (wave == null || !wave.Shoot(player, weapons[weaponId], duckId, head, now)) return false;
             EndWaveIfOver();
             return true;
         }

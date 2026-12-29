@@ -249,6 +249,31 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void You_hit_the_head_of_a_duck_where_you_see_it() => WithScene(scene =>
+        {
+            foreach (var duck in Find<DuckFlock>(scene).Templates)
+            {
+                var (head, radius) = duck.GetComponent<DuckTarget>().HeadShape;
+                Assert.That(radius, Is.GreaterThan(0f), duck.Type);
+                var points = duck.GetComponentsInChildren<Transform>(true).Single(t => t.name == "Body").GetComponent<MeshFilter>().sharedMesh.vertices;
+                // The model has something on every side of the middle, and nothing of it sticks out at the top.
+                var near = points.Where(p => Vector3.Distance(p, head) <= radius).ToArray();
+                foreach (var side in new[] { Vector3.left, Vector3.right, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
+                    Assert.That(near.Any(p => Vector3.Dot(p - head, side) > radius * 0.5f), $"{duck.Type}: no head at {side}");
+                Assert.That(points.Max(p => p.y), Is.LessThan(head.y + radius), duck.Type);
+            }
+        });
+
+        [Test]
+        public void A_headshot_has_its_sound_and_all_its_bits() => WithScene(scene =>
+        {
+            Assert.That(Find<Gore>(scene).SplatSound, Is.Not.Null);
+            var bits = Find<FlyingBits>(scene).Templates;
+            Assert.That(bits.Select(bit => bit.GetComponent<MeshFilter>().sharedMesh.name), Is.EqualTo(FlyingBits.Names));
+            Assert.That(bits.Select(bit => bit.gameObject.activeSelf), Has.All.False);
+        });
+
+        [Test]
         public void Every_hand_can_take_guns() => WithScene(scene =>
         {
             var hands = Find<Armoury>(scene).Hands;
