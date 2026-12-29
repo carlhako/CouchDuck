@@ -14,7 +14,7 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] DuckView[] templates;
 
         readonly List<DuckView> flying = new List<DuckView>();
-        // Shot down. They stay on the ground until the level is over.
+        // Shot down. They stay on the ground until the next level starts.
         readonly List<DuckView> dropped = new List<DuckView>();
         readonly List<DuckView> resting = new List<DuckView>();
         EventBus events;
@@ -52,7 +52,7 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<DucksFled>(OnFled);
             events.Subscribe<DuckIgnited>(OnIgnited);
             events.Subscribe<DuckFrozen>(OnFrozen);
-            events.Subscribe<LevelEnded>(OnLevelEnded);
+            events.Subscribe<LevelStarted>(OnLevelStarted);
         }
 
         void OnDestroy()
@@ -65,7 +65,7 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DucksFled>(OnFled);
             events.Unsubscribe<DuckIgnited>(OnIgnited);
             events.Unsubscribe<DuckFrozen>(OnFrozen);
-            events.Unsubscribe<LevelEnded>(OnLevelEnded);
+            events.Unsubscribe<LevelStarted>(OnLevelStarted);
         }
 
         // Backwards, because a duck that is done leaves its list while we are going through it.
@@ -80,26 +80,19 @@ namespace CouchDuck.Game.Ducks
                 if (gotAway) runner.Hunt.DuckGotAway(view.Duck);
             }
 
-            for (var i = dropped.Count - 1; i >= 0; i--)
+            foreach (var view in dropped)
             {
-                var view = dropped[i];
-                if (view.Fall(Time.deltaTime))
+                if (!view.Fall(Time.deltaTime)) continue;
+                // It is a marsh. Everything is wet.
+                view.Burning = false;
+                if (view.InIce)
                 {
-                    // It is a marsh. Everything is wet.
-                    view.Burning = false;
-                    if (view.InIce)
-                    {
-                        view.Thaw();
-                        IceBroke?.Invoke(view);
-                    }
-
-                    runner.Hunt.DuckLanded(view.Duck);
-                    Landed?.Invoke(view);
+                    view.Thaw();
+                    IceBroke?.Invoke(view);
                 }
 
-                if (!view.Gone) continue;
-                dropped.RemoveAt(i);
-                Rest(view);
+                runner.Hunt.DuckLanded(view.Duck);
+                Landed?.Invoke(view);
             }
         }
 
@@ -168,9 +161,17 @@ namespace CouchDuck.Game.Ducks
             foreach (var view in flying) view.Flee(runner.Content.Duck(view.Type).flight.fleeSpeed);
         }
 
-        void OnLevelEnded(LevelEnded _)
+        // Until now you could admire the mess.
+        void OnLevelStarted(LevelStarted _)
         {
-            foreach (var view in dropped) view.Leave();
+            foreach (var view in dropped)
+            {
+                // The last ones can still be on their way down.
+                if (view.Tumbling) runner.Hunt.DuckLanded(view.Duck);
+                Rest(view);
+            }
+
+            dropped.Clear();
         }
 
         DuckView LeaveSky(int duck)

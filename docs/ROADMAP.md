@@ -46,12 +46,12 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Install Blender, script pipeline, palette. Skill: make-model
 - [x] Couch, ducks, guns, TV. The other duck types get their models in M6. The TV has the look of an old tube, with scanlines and a glow
 - [x] Headshots: a hit on the head counts as one, and a killing headshot blows the duck up with any gun, for a few extra points. See DESIGN
-- [x] Blood and gore: a red puff and drops on a normal hit, a big splat with flying bits and a wet sound on a headshot. The bits stay on the ground until the level is over
+- [x] Blood and gore: a red puff and drops on a normal hit, a big splat with flying bits and a wet sound on a headshot. The bits stay on the ground until the next level starts
 - [x] Final gun sounds: real recordings, and shots that echo over the marsh
 - [x] Final sounds for the ducks, waves, TV and specials: real recordings too. A horn starts a wave, a bugle says you passed, and the ducks laugh when you fail
 - [x] Muzzle flash: fire from the barrel, a different shape for each gun
 - [x] Gun smoke: a puff with every shot, and a wisp out of the hot barrel after the last one
-- [x] Feathers: in the colours of the duck, they rock down like leaves and stay on the ground until the level is over
+- [x] Feathers: in the colours of the duck, they rock down like leaves and stay on the ground until the next level starts
 - [x] Tracers: a glowing streak from the barrel to the target, with its own look for each gun
 - [x] Special effects: a bouncing streak, an explosion with a wave as wide as its reach, burning ducks that turn black, and ducks in blocks of ice
 

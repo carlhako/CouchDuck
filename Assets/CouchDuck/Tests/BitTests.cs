@@ -45,29 +45,12 @@ namespace CouchDuck.Tests
         }
 
         [Test]
-        public void It_stays_there_until_told_to_leave()
+        public void It_stays_there_in_its_full_size()
         {
             Throw("Meat");
             for (var i = 0; i < 6000; i++) bit.Fall(0.1f);
-            Assert.That(bit.Gone, Is.False);
+            Assert.That(made.activeSelf, Is.True);
             Assert.That(made.transform.localScale.x, Is.EqualTo(1.3f).Within(0.001f));
-
-            bit.Leave();
-            bit.Fall(1f);
-            Assert.That(bit.Gone, Is.False);
-            bit.Fall(3f);
-            Assert.That(bit.Gone, Is.True);
-        }
-
-        [Test]
-        public void One_still_in_the_air_lands_before_it_leaves()
-        {
-            Throw("Eye");
-            bit.Fall(0.1f);
-            bit.Leave();
-            bit.Fall(3f);
-            Assert.That(bit.Gone, Is.False);
-            Assert.That(made.transform.position.y, Is.LessThan(0.3f));
         }
     }
 }

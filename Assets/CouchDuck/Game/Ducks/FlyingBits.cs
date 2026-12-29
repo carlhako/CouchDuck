@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Ducks
 {
-    /// <summary>Throws pieces of duck around and leaves them on the ground until the level is over.</summary>
+    /// <summary>Throws pieces of duck around and leaves them on the ground until the next level starts.</summary>
     public sealed class FlyingBits : MonoBehaviour
     {
         /// <summary>The parts of art/models/bits.py that fly around, in the order of the templates.</summary>
@@ -38,10 +38,10 @@ namespace CouchDuck.Game.Ducks
         void Start()
         {
             events = runner.Hunt.Events;
-            events.Subscribe<LevelEnded>(OnLevelEnded);
+            events.Subscribe<LevelStarted>(OnLevelStarted);
         }
 
-        void OnDestroy() => events?.Unsubscribe<LevelEnded>(OnLevelEnded);
+        void OnDestroy() => events?.Unsubscribe<LevelStarted>(OnLevelStarted);
 
         /// <param name="forward">Where the duck was going.</param>
         public void Explode(Vector3 head, Vector3 forward)
@@ -51,24 +51,17 @@ namespace CouchDuck.Game.Ducks
                 var velocity = Random.insideUnitSphere * Speed + Vector3.up * Lift + forward * Carry;
                 var bit = Take(kind);
                 bit.Throw(head, Random.rotation, velocity, Random.insideUnitSphere * SpinDegrees, Random.Range(1f, 1.5f));
-                // The last duck of a level can be shot apart after the level is over. Nobody would tell these to leave.
-                if (!runner.Hunt.InLevel) bit.Leave();
             }
         }
 
-        void OnLevelEnded(LevelEnded _)
+        void OnLevelStarted(LevelStarted _)
         {
-            foreach (var (_, bit) in lying) bit.Leave();
+            for (var i = lying.Count - 1; i >= 0; i--) Rest(i);
         }
 
-        // Backwards, because one that is gone leaves the list while we are going through it.
         void Update()
         {
-            for (var i = lying.Count - 1; i >= 0; i--)
-            {
-                lying[i].bit.Fall(Time.deltaTime);
-                if (lying[i].bit.Gone) Rest(i);
-            }
+            foreach (var (_, bit) in lying) bit.Fall(Time.deltaTime);
         }
 
         Bit Take(int kind)

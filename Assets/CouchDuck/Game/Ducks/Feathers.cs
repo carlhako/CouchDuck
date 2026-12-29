@@ -7,7 +7,7 @@ using Random = UnityEngine.Random;
 
 namespace CouchDuck.Game.Ducks
 {
-    /// <summary>Throws feathers in the colours of the duck that lost them. They float down and stay on the ground until the level is over.</summary>
+    /// <summary>Throws feathers in the colours of the duck that lost them. They float down and stay on the ground until the next level starts.</summary>
     public sealed class Feathers : MonoBehaviour
     {
         /// <summary>The parts of every model called {duck}_feathers.</summary>
@@ -42,14 +42,14 @@ namespace CouchDuck.Game.Ducks
         void Start()
         {
             events = runner.Hunt.Events;
-            events.Subscribe<LevelEnded>(OnLevelEnded);
+            events.Subscribe<LevelStarted>(OnLevelStarted);
         }
 
-        void OnDestroy() => events?.Unsubscribe<LevelEnded>(OnLevelEnded);
+        void OnDestroy() => events?.Unsubscribe<LevelStarted>(OnLevelStarted);
 
-        void OnLevelEnded(LevelEnded _)
+        void OnLevelStarted(LevelStarted _)
         {
-            foreach (var pile in piles) pile.Leave();
+            foreach (var pile in piles) pile.Clear();
         }
 
         /// <param name="speed">Of the fastest one, in metres per second.</param>
@@ -64,9 +64,6 @@ namespace CouchDuck.Game.Ducks
                 // Every other one is a small fluffy one.
                 pile.Add(fall, Mix[Random.Range(0, Mix.Length)], i % 2 == 0 ? Random.Range(1.6f, 2.3f) : Random.Range(0.8f, 1.2f));
             }
-
-            // The last duck of a level can land after the level is over. Nobody would tell these to leave.
-            if (!runner.Hunt.InLevel) pile.Leave();
         }
 
         void Update()

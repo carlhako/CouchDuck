@@ -56,28 +56,12 @@ namespace CouchDuck.Tests
         }
 
         [Test]
-        public void It_lies_there_until_told_to_leave()
+        public void It_lands_once_and_lies_there_in_its_full_size()
         {
             Assert.That(duck.Fall(600f), Is.True);
-            Assert.That(duck.Gone, Is.False);
+            Assert.That(duck.Fall(600f), Is.False);
+            Assert.That(made.activeSelf, Is.True);
             Assert.That(made.transform.localScale.x, Is.EqualTo(1f).Within(0.001f));
-
-            duck.Leave();
-            duck.Fall(1f);
-            Assert.That(duck.Gone, Is.False);
-            duck.Fall(3f);
-            Assert.That(duck.Gone, Is.True);
-        }
-
-        [Test]
-        public void One_still_in_the_air_lands_before_it_leaves()
-        {
-            duck.Fall(0.1f);
-            duck.Leave();
-            var landed = false;
-            for (var i = 0; i < 100 && !duck.Gone; i++) landed |= duck.Fall(0.1f);
-            Assert.That(landed, Is.True);
-            Assert.That(duck.Gone, Is.True);
         }
 
         [Test]

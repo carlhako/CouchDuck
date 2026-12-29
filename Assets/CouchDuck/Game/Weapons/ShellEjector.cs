@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Weapons
 {
-    /// <summary>Throws an empty shell out of the side of the gun, with every shot or when the pump comes back. They stay on the ground until they are needed again.</summary>
+    /// <summary>Throws an empty shell out of the side of the gun, with every shot or when the pump comes back. They stay on the ground until they are needed again or the next level starts.</summary>
     [DefaultExecutionOrder(60)]
     public sealed class ShellEjector : MonoBehaviour
     {
@@ -44,6 +44,7 @@ namespace CouchDuck.Game.Weapons
             thickness = shells[0].GetComponentInChildren<MeshFilter>().sharedMesh.bounds.extents.y;
             events = gun.Runner.Hunt.Events;
             events.Subscribe<ShotFired>(OnShot);
+            events.Subscribe<LevelStarted>(OnLevelStarted);
         }
 
         // The TV can put a gun away right after a shot. Then nothing moves its shells any more, so they land at once.
@@ -60,7 +61,16 @@ namespace CouchDuck.Game.Weapons
             }
         }
 
-        void OnDestroy() => events?.Unsubscribe<ShotFired>(OnShot);
+        void OnDestroy()
+        {
+            events?.Unsubscribe<ShotFired>(OnShot);
+            events?.Unsubscribe<LevelStarted>(OnLevelStarted);
+        }
+
+        void OnLevelStarted(LevelStarted _)
+        {
+            foreach (var shell in shells) shell.gameObject.SetActive(false);
+        }
 
         void OnShot(ShotFired shot)
         {
