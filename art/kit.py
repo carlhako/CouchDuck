@@ -52,14 +52,23 @@ class Part:
 
     def box(self, at, size, colour, turn=(0, 0, 0), bevel=0.0):
         """`bevel` rounds the edges off by that many metres."""
-        made = bmesh.ops.create_cube(self.mesh, matrix=_place(at, turn, size))
-        faces = _faces(made["verts"])
         if bevel:
-            others = set(self.mesh.faces) - set(faces)
-            edges = list(dict.fromkeys(edge for face in faces for edge in face.edges))
-            bmesh.ops.bevel(self.mesh, geom=edges, offset=bevel, segments=1, affect="EDGES", profile=0.5)
-            faces = [face for face in self.mesh.faces if face not in others]
-        self._paint(faces, colour)
+            self._paint(self._bevelled(_place(at, turn, size), bevel), colour)
+            return
+        made = bmesh.ops.create_cube(self.mesh, matrix=_place(at, turn, size))
+        self._paint(_faces(made["verts"]), colour)
+
+    def _bevelled(self, place, bevel):
+        """Made in a mesh of its own. A bevel throws away the old corners in another order every run, and Blender puts the next shapes
+        in the gaps they leave, so their corners would be numbered differently every time."""
+        box = bmesh.new()
+        bmesh.ops.create_cube(box, matrix=place)
+        bmesh.ops.bevel(box, geom=box.edges[:], offset=bevel, segments=1, affect="EDGES", profile=0.5)
+        box.verts.index_update()
+        corners = [self.mesh.verts.new(corner.co) for corner in box.verts]
+        faces = [self.mesh.faces.new([corners[corner.index] for corner in face.verts]) for face in box.faces]
+        box.free()
+        return faces
 
     def ball(self, at, size, colour, turn=(0, 0, 0), sides=8, rings=5):
         """`size` is how wide it is each way, so it can be an egg."""
