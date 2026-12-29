@@ -70,7 +70,7 @@ The owner finds the sniper rifle hard to use on normal levels. Leave it as it is
 - **Headshots:** not in the game yet. A killing hit on the head always bursts the duck, whatever the gun, with the most blood, and pays a small bonus (proposed).
   It counts as one hit towards the pass mark, like any other.
 - **Reload:** dip the gun down and flick it up. The same gesture works for every weapon.
-- **Empty:** you can see it on every gun. The top of the pistol stays open, the other guns blink orange on top. A click alone was
+- **Empty:** you can see it on every gun. The top of the pistol and the bolt of both rifles stay open, and all but the pistol blink orange on top. A click alone was
   not enough: the owner thought the shotgun had run out.
 - **Ammo counter:** a small screen on the back of every gun shows the shots left in the magazine, big, and the rounds it can still load, small: `6/16`.
   The big number turns orange for the last quarter of the magazine and red at zero.
@@ -89,7 +89,7 @@ The owner finds the sniper rifle hard to use on normal levels. Leave it as it is
   there, the two trade places (proposed). It works during a level too. The hand feels a small tick when a gun is close enough to a new slot.
 - **Letting go** anywhere else returns the gun to its last slot, so nothing is ever lost on the floor. Between waves this also refills it (proposed).
 - **Aim help:** shots are instant and slightly wider than a real bullet. Strength is a setting.
-- **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The top of the pistol, or the bolt of the rifle, slams back and an empty shell flies out to the right. The view itself never shakes.
+- **Shooting feedback:** controller vibration, gun kick, muzzle flash, tracer. The top of the pistol, or the bolt of the rifle and the sniper rifle, slams back and an empty shell flies out to the right. The view itself never shakes.
 
 ### Upgrades
 Four tracks per weapon, three steps each: damage, magazine, ammo, handling. Bought on the TV under Upgrades, for guns you own.

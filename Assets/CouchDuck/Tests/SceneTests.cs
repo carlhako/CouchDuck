@@ -126,10 +126,9 @@ namespace CouchDuck.Tests
         });
 
         [Test]
-        public void Every_pistol_shotgun_and_rifle_throws_out_empty_shells() => WithScene(scene =>
+        public void Every_gun_throws_out_empty_shells() => WithScene(scene =>
         {
-            var weapons = TestContent.Real().Shop.ToDictionary(i => i.id, i => i.weapon);
-            foreach (var gun in Find<Armoury>(scene).Guns.Where(g => weapons[g.Item] is "pistol" or "shotgun" or "rifle"))
+            foreach (var gun in Find<Armoury>(scene).Guns)
             {
                 var shells = gun.GetComponent<ShellEjector>().Shells;
                 Assert.That(shells, Is.Not.Empty.And.All.Not.Null, gun.Item);

@@ -44,7 +44,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 
 ## M4 Looks and sound
 - [x] Install Blender, script pipeline, palette. Skill: make-model
-- [ ] Couch, ducks, guns, TV. Done so far: the mallard, the couch, the pistol, the shotgun, the rifle
+- [ ] Couch, ducks, guns, TV. Done so far: the mallard, the couch, the pistol, the shotgun, the rifle, the sniper rifle
 - [ ] Headshots: a hit on the head counts as one, and a killing headshot blows the duck up with any gun, for a few extra points. See DESIGN
 - [ ] Blood and gore: a red puff and drops on a normal hit, a big splat with flying bits and a wet sound on a headshot
 - [ ] Effects and final sounds (made here or CC0)

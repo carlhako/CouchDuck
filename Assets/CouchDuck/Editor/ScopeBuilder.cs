@@ -6,26 +6,19 @@ using UnityEngine.Rendering.Universal;
 
 namespace CouchDuck.Editor
 {
-    /// <summary>Builds a scope: the tube, the glass with its crosshair, and the small camera that makes the picture.</summary>
+    /// <summary>Makes the scope of a model work: the glass with its crosshair, and the small camera that makes the picture.</summary>
     static class ScopeBuilder
     {
         const float GlassRadius = 0.031f;
         const int GlassCorners = 48;
         const int Pixels = 1024;
-        const float EyepieceLength = 0.05f;
         // Built-in layer. Tracers are on it, or your own bullet would light up the whole picture.
         public const int TracerLayer = 1;
 
-        /// <param name="at">The middle of the glass, seen from the grip. The tube runs forward from there.</param>
+        /// <param name="at">The middle of the glass, seen from the grip. The model has a hollow eyepiece there.</param>
         /// <param name="muzzle">Where the picture is taken from.</param>
-        public static void Add(Gun gun, Transform model, Vector3 at, Transform muzzle, Material tube)
+        public static void Add(Gun gun, Transform model, Vector3 at, Transform muzzle)
         {
-            Tube("Eyepiece", model, at + Vector3.forward * (EyepieceLength / 2f + 0.001f), GlassRadius + 0.005f, EyepieceLength, tube);
-            Tube("Scope tube", model, at + Vector3.forward * 0.13f, 0.019f, 0.18f, tube);
-            Tube("Scope front", model, at + Vector3.forward * 0.235f, 0.029f, 0.07f, tube);
-            foreach (var z in new[] { 0.085f, 0.17f })
-                BuildParts.Box("Scope mount", model, at + new Vector3(0f, -0.028f, z), new Vector3(0.016f, 0.03f, 0.02f), tube);
-
             // Not on the kicking model, so the picture shows what the bullet will do.
             var camera = MakeCamera(muzzle);
             var picture = BuildParts.Glow("Scope picture", Color.white);
@@ -41,19 +34,6 @@ namespace CouchDuck.Editor
             crosshair.SetActive(false);
 
             gun.gameObject.AddComponent<Scope>().Configure(gun, camera, look, crosshair, picture, dark, GlassRadius);
-        }
-
-        static void Tube(string name, Transform parent, Vector3 middle, float radius, float length, Material material)
-        {
-            var tube = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            tube.name = name;
-            Object.DestroyImmediate(tube.GetComponent<Collider>());
-            tube.transform.SetParent(parent, false);
-            tube.transform.localPosition = middle;
-            tube.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            // Unity's cylinder is one metre wide and two metres long.
-            tube.transform.localScale = new Vector3(2f * radius, length / 2f, 2f * radius);
-            tube.GetComponent<Renderer>().sharedMaterial = material;
         }
 
         static GameObject Crosshair(Transform glass)

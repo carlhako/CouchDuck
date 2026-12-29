@@ -32,6 +32,8 @@ COLOURS = {
     # The rifle, and the blood on it
     "blood": "f01a1e", "blood shine": "ff8a80", "gun blue": "41464c",
     "ak wood": "a3481d", "ak grain": "7d3214", "ak grip": "5a251e",
+    # The sniper rifle
+    "desert": "a48d62", "desert dark": "7d6b49",
 }
 
 
