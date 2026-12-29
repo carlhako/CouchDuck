@@ -13,8 +13,9 @@
         "bendDegrees": { "min": -25, "max": 25 },
         "bendDistance": { "min": 9, "max": 16 },
         "bendHeight": { "min": 3, "max": 11 },
-        "endDistance": { "min": 40, "max": 50 },
-        "endHeight": { "min": 8, "max": 18 }
+        "endDistance": { "min": 60, "max": 70 },
+        "endHeight": { "min": 8, "max": 18 },
+        "shrinkDistance": 15
       }
     }
   ]

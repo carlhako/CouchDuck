@@ -53,6 +53,20 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void Ducks_have_their_real_size_until_the_last_stretch_and_then_shrink_away_slowly()
+        {
+            foreach (var flight in RealFlights)
+            {
+                var path = new FlightPath(flight, 5);
+                Assert.That(path.SizeAt(0f), Is.LessThan(0.02f));
+                Assert.That(path.SizeAt(path.Length / 2f), Is.EqualTo(1f));
+                Assert.That(path.SizeAt(path.Length - flight.shrinkDistance - 0.1f), Is.EqualTo(1f));
+                Assert.That(path.SizeAt(path.Length - flight.shrinkDistance / 2f), Is.EqualTo(0.5f).Within(0.01f));
+                Assert.That(path.SizeAt(path.Length), Is.InRange(0.001f, 0.02f));
+            }
+        }
+
+        [Test]
         public void The_seed_decides_the_flight()
         {
             Vector3 Middle(int seed) => new FlightPath(RealFlights[0], seed).At(20f).position;

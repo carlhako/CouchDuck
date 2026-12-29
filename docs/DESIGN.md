@@ -42,6 +42,9 @@ One marsh, on the shore of a lake with trees around it, three looks. Changing li
 | Balloon duck | 1 | 25 | Explodes and takes nearby ducks with it |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark |
 
+Leaving: a duck that got past you flies on to 60 to 70 metres and shrinks away over the last 15. That keeps it in view for about 7 seconds after it passed,
+so there is time to find it in the scope of the sniper rifle. The owner asked for this. It was 45 metres and 5 seconds, and they shrank away in half a second.
+
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 
 ## Weapons
@@ -59,7 +62,7 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
 | Rifle | 12,000 | 1 | 30 | 90 | Automatic. Second hand steadies it, wild with one hand |
 | Sniper rifle | 20,000 | 5 | 5 | 15 | Two hands, working scope, passes through ducks in a line |
 
-The owner finds the sniper rifle hard to use on normal levels. Leave it as it is: it is kept for long-range duck shooting modes later.
+The owner finds the sniper rifle hard to use on normal levels. So ducks now stay in view longer (see Leaving, under Ducks). Leave the gun itself as it is: long-range duck shooting modes come later.
 
 - **Prices:** new guns are expensive on purpose, the owner wants a bit of a grind. With two pistols they earned about 1,300 points per
   passed level, so these take roughly 5, 9 and 15 passed levels (proposed). Price upgrades by the same yardstick.

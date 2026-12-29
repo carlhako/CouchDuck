@@ -7,10 +7,13 @@ namespace CouchDuck.Game.Ducks
     public sealed class FlightPath
     {
         const int Steps = 48;
+        // Grows in over this distance and shrinks out at the end, so ducks never blink in or out of the far sky.
+        const float GrowMetres = 5f;
 
         readonly Vector3 start;
         readonly Vector3 bend;
         readonly Vector3 end;
+        readonly float shrinkMetres;
         // How far along the curve each step is, so the duck does not speed up and slow down.
         readonly float[] flown = new float[Steps + 1];
 
@@ -18,6 +21,7 @@ namespace CouchDuck.Game.Ducks
 
         public FlightPath(FlightDef def, int seed)
         {
+            shrinkMetres = def.shrinkDistance;
             var random = new System.Random(seed);
             float Pick(RangeDef range) => Mathf.Lerp(range.min, range.max, (float)random.NextDouble());
 
@@ -39,6 +43,9 @@ namespace CouchDuck.Game.Ducks
             var heading = Vector3.Lerp(bend - start, end - bend, t);
             return new Pose(Curve(t), Quaternion.LookRotation(heading));
         }
+
+        /// <summary>How big the duck is after flying this many metres. 1 is its real size, and it never quite reaches 0.</summary>
+        public float SizeAt(float metres) => Mathf.Clamp(Mathf.Min(metres / GrowMetres, (Length - metres) / shrinkMetres), 0.01f, 1f);
 
         Vector3 Curve(float t) => Vector3.Lerp(Vector3.Lerp(start, bend, t), Vector3.Lerp(bend, end, t), t);
 

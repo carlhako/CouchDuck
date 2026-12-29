@@ -91,5 +91,5 @@ One gruff, cocky action hero voice, made with AI, comments on how you shoot. See
 - [ ] **Two players on one couch:** pick the networking package at this point
 
 ## Ideas, not promised
-**Long-range duck shooting modes,** made for the sniper rifle. It is hard to use on normal levels, and stays that way until then.
+**Long-range duck shooting modes,** made for the sniper rifle. It is hard to use on normal levels, although ducks now stay in view longer to give it a chance.
 New places, endless mode, passthrough, more weapons, leaderboards.

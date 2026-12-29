@@ -103,7 +103,7 @@ namespace CouchDuck.Tests
             speed = 10f, fleeSpeed = 20f,
             sideDegrees = Range(50f, 80f), startDistance = Range(20f, 40f), startHeight = Range(1f, 10f),
             bendDegrees = Range(-30f, 30f), bendDistance = Range(10f, 20f), bendHeight = Range(1f, 12f),
-            endDistance = Range(20f, 60f), endHeight = Range(1f, 20f),
+            endDistance = Range(20f, 60f), endHeight = Range(1f, 20f), shrinkDistance = 5f,
         };
 
         public static Core.Waves.LevelDef Level(params Core.Waves.WaveDef[] waves) =>

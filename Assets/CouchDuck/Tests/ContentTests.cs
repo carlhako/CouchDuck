@@ -121,6 +121,14 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_duck_that_forgets_to_shrink_away_is_caught()
+        {
+            var content = TestContent.Make();
+            content.Duck("plain").flight.shrinkDistance = 0f;
+            Assert.That(ContentRules.Problems(content), Is.EqualTo(new[] { "duck plain: shrinkDistance must be above 0" }));
+        }
+
+        [Test]
         public void Asking_for_something_that_does_not_exist_names_it()
         {
             var error = Assert.Throws<KeyNotFoundException>(() => TestContent.Make().Weapon("banana"));

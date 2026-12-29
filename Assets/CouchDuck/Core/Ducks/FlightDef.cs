@@ -23,6 +23,8 @@ namespace CouchDuck.Core.Ducks
         public RangeDef bendHeight;
         public RangeDef endDistance;
         public RangeDef endHeight;
+        /// <summary>Over how many metres it shrinks away at the end. A longer stretch gives more time for a last shot.</summary>
+        public float shrinkDistance;
     }
 
     [Serializable]

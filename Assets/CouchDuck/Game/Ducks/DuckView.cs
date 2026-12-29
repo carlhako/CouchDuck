@@ -7,8 +7,6 @@ namespace CouchDuck.Game.Ducks
     {
         const float FlapsPerSecond = 4f;
         const float FlapDegrees = 38f;
-        // Grows in and shrinks out over this distance, so ducks never blink in or out of the far sky.
-        const float FadeMetres = 5f;
         // How long a dropped duck still lies there once it may leave, and how much of that it spends shrinking away.
         const float LeaveSeconds = 3f;
         const float ShrinkSeconds = 0.4f;
@@ -152,8 +150,7 @@ namespace CouchDuck.Game.Ducks
         {
             var pose = path.At(flown);
             transform.SetPositionAndRotation(pose.position, pose.rotation);
-            var nearestEnd = Mathf.Min(flown, path.Length - flown);
-            transform.localScale = Vector3.one * Mathf.Clamp(nearestEnd / FadeMetres, 0.01f, 1f);
+            transform.localScale = Vector3.one * path.SizeAt(flown);
 
             Spread(Mathf.Sin(flap * 2f * Mathf.PI) * FlapDegrees);
         }
