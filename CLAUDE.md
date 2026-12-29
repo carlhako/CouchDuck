@@ -3,7 +3,7 @@
 Seated PC VR duck shooter. The player never moves: they sit on a couch in a marsh and shoot waves of ducks.
 Unity 6.7 LTS (6000.7), URP, OpenXR, C#. Tested on Quest 3 over Link. Windows. MIT, public repo.
 
-**Status: M0 to M2 done and tried in the headset, difficulty is right. M3 is built and its specials feel right, only the freeze shot is not tried yet. M4 is built: models come from Blender scripts, and there are headshots, blood, effects for the specials, and sounds from real recordings. The owner likes the gun sounds. Not tried in the headset yet: shooting a falling duck apart, and the new sounds for the ducks, waves, TV and specials. Next, once those are tried: M5 in docs/ROADMAP.md.**
+**Status: M0 to M2 done and tried in the headset, difficulty is right. M3 is done and its specials feel right. The owner checked off the freeze shot without trying it and will say so if something is wrong. M4 is built: models come from Blender scripts, and there are headshots, blood, effects for the specials, and sounds from real recordings. The owner likes the gun sounds. Not tried in the headset yet: shooting a falling duck apart, and the new sounds for the ducks, waves, TV and specials. Next, once those are tried: M5 in docs/ROADMAP.md.**
 
 The owner does not use the Unity editor. Do editor work yourself through the Unity CLI. If a click is
 truly unavoidable, give exact steps, one at a time.
@@ -35,6 +35,7 @@ Query the editor or use the scripts below instead.
   To undo a scene change, undo the script and rebuild. Restoring `Main.unity` with git makes Unity stop and wait on a pop-up.
 - `tools/model.ps1 <id>`: builds a model from `art/models/` with Blender and saves a picture of it in `tools/out/`. Then rebuild.
 - `tools/shot.ps1`: runs the game in mouse mode and saves one screenshot.
+- `tools/speed.ps1`: milliseconds per frame with 60 ducks, in mouse mode with the pixels of a headset. An estimate, Quest Link comes on top.
 - `play.cmd` (double-click) or `tools/play.ps1`: starts the game in the headset, opening Unity if needed. `-Stop` ends it.
 - `tools/balance.ps1`: bot plays every level and prints one line per level (from M6).
 

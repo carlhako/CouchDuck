@@ -56,6 +56,7 @@ One item per chat. Each milestone ends with something to try in the headset. Do 
 - [x] Special effects: a bouncing streak, an explosion with a wave as wide as its reach, burning ducks that turn black, and ducks in blocks of ice
 
 **Try it:** it looks like a real game and holds 90 fps with 60 ducks.
+Measured with `tools/speed.ps1` on the RTX 4060, in the editor with the pixels of a headset: 60 ducks take about 3 ms of the 11 ms a frame may take. Not measured in the headset yet.
 
 ## M5 Scenery
 The marsh becomes a real place: a lake in front of the couch, with everything around it modeled in Blender.
