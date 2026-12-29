@@ -93,7 +93,8 @@ One gruff, cocky action hero voice, made with AI, comments on how you shoot. See
 ## M8 Release 1.0
 - [ ] Settings: handedness, seat height, aim help, volume, blood on or off, voice on, clean or off
 - [ ] Short tutorial in level 1
-- [ ] Windows build script, GitHub Release, README with video
+- [x] Windows build script: `tools/release.ps1`. Made early, for a beta test by a friend
+- [ ] GitHub Release for 1.0, README with video. 0.1.0 is out as a test version
 
 **Try it:** a friend downloads and plays it without help.
 

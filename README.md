@@ -2,7 +2,9 @@
 
 You are on a comfy couch in the middle of a marsh. The sky fills with ridiculous ducks.
 
-A seated PC VR duck shooter. Early development: nothing to play yet.
+A seated PC VR duck shooter. Early development: the first test version is out, with 4 levels.
+
+**[Download it for Windows](https://github.com/carlhako/CouchDuck/releases)**, unzip it and open `READ ME FIRST.txt`.
 
 - **Plan:** [docs/ROADMAP.md](docs/ROADMAP.md)
 - **Game design:** [docs/DESIGN.md](docs/DESIGN.md)
@@ -15,6 +17,9 @@ A seated PC VR duck shooter. Early development: nothing to play yet.
 The models are in the repo. To change one, install [Blender](https://www.blender.org) 5.3 and run `tools/model.ps1`.
 
 Needs Windows and an OpenXR headset. Tested on Quest 3 over Link.
+
+## Making a copy for someone without Unity
+With the project open in Unity, run `tools/release.ps1`. It puts a zip with the game and its [instructions](docs/BETA.txt) in `Builds/`.
 
 ## Playing it
 Start Quest Link, then double-click `play.cmd`. It opens Unity if needed and starts the game in the headset.

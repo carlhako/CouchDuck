@@ -1,0 +1,102 @@
+COUCHDUCK {version}
+You sit on a couch in a marsh and shoot ridiculous ducks. In VR.
+
+This is an early test version. There are 4 levels, and things will be
+rough. Thank you for trying it!
+
+
+WHAT YOU NEED
+- A Windows PC that can run VR games.
+- A PC VR headset with two controllers.
+  The game was only tested on a Quest 3 with a Link cable. Other
+  headsets may work, but nobody has tried them yet.
+- A chair or a couch. You stay seated the whole time.
+
+Good to know: there is a lot of cartoon blood, and level 3 is a
+thunderstorm with soft lightning flashes.
+
+
+START THE GAME
+1. Right-click the zip and choose "Extract All". Do not start the game
+   from inside the zip, that does not work.
+2. Connect your headset to the PC first:
+   - Quest: start Quest Link (cable or Air Link) and wait until you see
+     the Link home in the headset.
+   - Other headsets: start SteamVR.
+3. Open the CouchDuck folder and double-click CouchDuck.exe.
+4. Windows may say "Windows protected your PC", because this small game
+   is not signed. Click "More info", then "Run anyway". If you would
+   rather not, that is fine too: just do not run it.
+5. Put on the headset, sit down and look straight ahead. Click a
+   thumbstick to put yourself in the middle of the couch.
+
+To stop, take off the headset and close the CouchDuck window on the PC.
+Your progress is saved by itself.
+
+
+HOW TO PLAY
+- Take a gun      Reach for it on the couch, then squeeze the grip
+                  button and keep holding it. Let go and the gun flies
+                  back to its place.
+- Shoot           Trigger.
+- Reload          Dip the gun down, then flick it up.
+- Use the TV      Shoot a button on the screen. Or point an empty hand
+                  at it and pull the trigger.
+- Sit straight    Click a thumbstick at any time.
+
+Pick a level on the TV. Each wave says how many ducks you must hit. Miss
+that number and the level starts over. Pass a level and you keep the
+points, and the next level opens.
+
+Spend points on the TV on new guns and upgrades. Each gun works a little
+differently:
+- Shotgun         After each shot, pull the front back with your other
+                  hand and push it forward again.
+- Rifle           Hold the trigger to keep firing. Hold the front with
+                  your other hand or it goes wild.
+- Sniper rifle    Use both hands and bring the scope to your eye.
+
+You can put guns in other places on the couch: let go of one close to a
+free spot.
+
+
+IF SOMETHING GOES WRONG
+- The game is on the PC screen but not in the headset: the headset was
+  not ready. Close the game, wait until you see the Link home (or
+  SteamVR), and start it again.
+- Still not in the headset: Windows may be using the wrong VR software.
+  Quest: in the Meta Quest Link app on the PC, look in Settings, General
+  for "OpenXR Runtime" and make Meta Quest Link the active one.
+  Others: in SteamVR, look in Settings, OpenXR and do the same.
+- You sit too high, too low or crooked: sit how you want to play, look
+  straight ahead and click a thumbstick.
+- It stutters: close other programs, and tell us which graphics card you
+  have.
+
+
+NO HEADSET AT HAND?
+Start the game without one and it runs on the screen with the mouse. It
+is only meant for a quick look.
+  Left click shoots, R reloads, right click pumps the shotgun and
+  steadies a gun, E drops or takes the gun, F aims.
+
+
+WHAT WE WOULD LOVE TO KNOW
+- Did it start in the headset right away? Which headset do you have?
+- Was anything unclear, or did you get stuck?
+- Which levels did you pass? Too easy or too hard?
+- Did it stutter, or make you feel dizzy or uncomfortable?
+- What was the most fun, and what was annoying?
+
+If the game crashes or acts strange, please send this file along. It is
+a log of what the game did, made fresh each time you start, so copy it
+before you play again:
+  Press Windows + R, paste this and press Enter:
+    %USERPROFILE%\AppData\LocalLow\CouchDuck\CouchDuck
+  The file is called Player.log. It can contain your Windows user name
+  and details of your PC.
+
+
+REMOVE THE GAME
+Delete the folder you extracted, and the folder from the lines above if
+you also want your progress gone.

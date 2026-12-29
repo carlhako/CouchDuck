@@ -32,9 +32,14 @@ namespace CouchDuck.Editor
         {
             PlayerSettings.companyName = "CouchDuck";
             PlayerSettings.productName = "CouchDuck";
-            PlayerSettings.bundleVersion = "0.0.1";
+            PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.couchduck.couchduck");
             PlayerSettings.runInBackground = true;
+            // A normal window on the PC, so you can close it after taking off the headset.
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.defaultScreenWidth = 1280;
+            PlayerSettings.defaultScreenHeight = 720;
+            PlayerSettings.resizableWindow = true;
             // Or an effect you see for the first time is solid light blue until Unity has compiled its shader.
             EditorSettings.asyncShaderCompilation = false;
             ApplyGraphics();

@@ -37,6 +37,8 @@ Query the editor or use the scripts below instead.
 - `tools/shot.ps1`: runs the game in mouse mode and saves one screenshot.
 - `tools/speed.ps1`: milliseconds per frame with 60 ducks in every look, in mouse mode with the pixels of a headset. An estimate, Quest Link comes on top.
 - `play.cmd` (double-click) or `tools/play.ps1`: starts the game in the headset, opening Unity if needed. `-Stop` ends it.
+- `tools/release.ps1`: builds the game for people without Unity and zips it into `Builds/` with the instructions in `docs/BETA.txt`. The version is in `ProjectSetup`,
+  raise it for every build you hand out, then run `CouchDuck/Apply project settings`. Keep `BETA.txt` true when controls or levels change.
 - `tools/balance.ps1`: bot plays every level and prints one line per level (from M6).
 
 A task is done when `check` passes, the change is committed, and ROADMAP is ticked.

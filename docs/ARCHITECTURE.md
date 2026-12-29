@@ -24,7 +24,7 @@ Rig             VR rig (headset) or Mouse rig (testing without a headset)
 CLAUDE.md                 short rules, loaded in every chat
 docs/                     design, architecture, roadmap
 .claude/skills/           step-by-step recipes, loaded only when used
-tools/                    check, rebuild, model, shot, play, balance scripts
+tools/                    check, rebuild, model, shot, play, release, balance scripts
 art/                      models/ (one script per model, kit.py has the building blocks), palette.py (all colours), make_model.py (runs in Blender),
                           and sounds.py for the sounds (the guns are in gun_sounds.py). They are mixed from the real sounds in
                           recordings/. recorded.py, synth.py and gun_synth.py have the building blocks
