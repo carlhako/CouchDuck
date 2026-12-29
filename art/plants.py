@@ -95,6 +95,14 @@ def tuft(part, at, blades, reach, high, wide, colours, seed=0, bend=0.25):
               colours[i % len(colours)], bend)
 
 
+def spire(part, at, reach, high, colour, sides=5, turn=0.0):
+    """A pine from so far away that it is only a cone, without a bottom. `at` is the middle of its foot."""
+    x, y, z = at
+    turns = [turn + 2 * math.pi * i / sides for i in range(sides)]
+    foot, tip = [part.mesh.verts.new((x + math.cos(t) * reach, y, z + math.sin(t) * reach)) for t in turns], part.mesh.verts.new((x, y + high, z))
+    part._paint([part.mesh.faces.new((foot[i - 1], foot[i], tip)) for i in range(sides)], colour)
+
+
 def _dent(way, seed):
     """Something between -1 and 1 that changes smoothly over the ball."""
     a, b, c = seed * 1.31 + 0.4, seed * 2.17 + 1.9, seed * 0.73 + 3.1

@@ -112,13 +112,13 @@ class Part:
         A `ring` has no ends: the last outline goes on to the first, like a picture frame."""
         self._skin([[self.mesh.verts.new(point) for point in outline] for outline in outlines], colours, ring)
 
-    def ground(self, outlines, colour):
+    def ground(self, outlines, colour, hole=False):
         """Land or water that you only see from above, so it has no underside. The first outline is the innermost and is filled in,
         the skin runs outwards from there. `colour(row, middle)` picks one for every face, the filled in middle is row 0.
-        Nothing else can be in the same part."""
+        With a `hole` the middle stays open. Nothing else can be in the same part."""
         self.lies = True
         loops = [[self.mesh.verts.new(point) for point in outline] for outline in outlines]
-        faces = [(0, self.mesh.faces.new(loops[0]))]
+        faces = [] if hole else [(0, self.mesh.faces.new(loops[0]))]
         for row, (here, there) in enumerate(zip(loops, loops[1:]), 1):
             faces += [(row, self.mesh.faces.new((here[i - 1], here[i], there[i], there[i - 1]))) for i in range(len(here))]
         for row, face in faces:

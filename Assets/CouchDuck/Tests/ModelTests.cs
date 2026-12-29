@@ -33,7 +33,7 @@ namespace CouchDuck.Tests
         [TestCaseSource(nameof(Names))]
         public void Every_model_stays_small(string name)
         {
-            var kind = Regex.Match(File.ReadAllText($"art/models/{name}.py"), "KIND = \"(\\w+)\"").Groups[1].Value;
+            var kind = Regex.Match(File.ReadAllText($"art/models/{name}.py"), "KIND = \"([\\w ]+)\"").Groups[1].Value;
             var limit = Regex.Match(File.ReadAllText("art/make_model.py"), $"\"{kind}\": (\\d+)").Groups[1].Value;
             Assert.That(Meshes(name).Sum(m => m.triangles.Length / 3), Is.InRange(1, int.Parse(limit)));
         }

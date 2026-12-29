@@ -66,7 +66,7 @@ namespace CouchDuck.Editor
             camera.depth = -10f;
             // Past the end of the barrel, also while it kicks.
             camera.nearClipPlane = 0.2f;
-            camera.farClipPlane = 400f;
+            camera.farClipPlane = FarViewBuilder.Sight;
             camera.cullingMask = ~(1 << TracerLayer);
             camera.targetTexture = Picture();
             camera.stereoTargetEye = StereoTargetEyeMask.None;

@@ -119,6 +119,11 @@ Only close ones throw shadows and stop bullets. No tree stands in front of where
 The scene only remembers what stands where. `Undergrowth` (Game/World) melts it all into a few big shapes when the game starts, so 6,000 plants cost next to nothing. That is why models must stay readable in `ModelImport`.
 In front of the couch nothing is as high as your eyes, and straight ahead there are no reeds, so the ducks stay in view. `UndergrowthTests` checks it. Bullets fly through all of it.
 
+## The far view
+`art/models/hills.py` is a belt of forest where the land of the lake ends, and three rows of hills behind it. It uses the shoreline numbers from `lake.py`: change the lake, then make the hills again too.
+`FarViewBuilder` puts it in the scene and sets the haze, which is Unity's fog. It begins behind the furthest ducks. Our own shaders (water, smoke) do not know about it, and need not: they are all closer than that.
+Another time of day needs another haze colour, the one of the sky just above the hills. `FarViewTests` looks around in every direction for gaps.
+
 ## Something is bright purple
 Then Unity cannot use its shader. Often the file is fine and only Unity's own copy is broken: `ShaderCare` (Editor) imports such a shader again every time the game starts, and `ShaderTests` finds one too.
 
@@ -148,7 +153,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 - Parts that move, like wings, are separate objects in the model, with their origin at the hinge.
 - Scripts are repeatable, diff well, and changing "longer barrel" is a one-line edit.
 - The official Blender connector is optional, for looking at and nudging a model live. It needs Blender 5.1 or newer.
-- All models share one small colour palette texture, `Models/palette.png`, made by `art/palette.py`. Limits per kind are in `art/make_model.py`: duck 800 triangles, gun 4,000, couch 5,000, land 6,000.
+- All models share one small colour palette texture, `Models/palette.png`, made by `art/palette.py`. Limits per kind are in `art/make_model.py`: duck 800 triangles, gun 4,000, couch 5,000, land 6,000, far view 12,000.
 
 ## Save file
 `save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.

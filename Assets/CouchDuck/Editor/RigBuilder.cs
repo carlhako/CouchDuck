@@ -67,7 +67,7 @@ namespace CouchDuck.Editor
             target.AddComponent<AudioListener>();
             var camera = target.AddComponent<Camera>();
             camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = 400f;
+            camera.farClipPlane = FarViewBuilder.Sight;
             return camera;
         }
 

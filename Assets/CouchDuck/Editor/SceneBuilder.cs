@@ -28,6 +28,7 @@ namespace CouchDuck.Editor
             var lake = LakeBuilder.Build();
             var trees = TreeBuilder.Build(lake);
             UndergrowthBuilder.Build(lake, trees);
+            FarViewBuilder.Build();
             CouchBuilder.Build();
 
             var eye = new GameObject("Eye point").transform;
