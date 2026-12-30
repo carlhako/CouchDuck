@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Content;
 
@@ -37,7 +38,9 @@ namespace CouchDuck.Game.Tv
             var total = $"{points:N0} points";
             if (resting)
             {
-                page.Headline = $"Wave {wave.Wave} passed";
+                // Nothing comes after the last wave, and the TV asks for this page once before it shows the result.
+                var boss = content.Level(level).waves.ElementAtOrDefault(wave.Wave)?.boss;
+                page.Headline = string.IsNullOrEmpty(boss) ? $"Wave {wave.Wave} passed" : boss == LastWave.Boss ? "Boss again!" : "Boss!";
                 page.Detail = (LastWave.Boss != null ? "It got away, and it is angry now" : LastWave.PerfectBonus > 0 ? $"Perfect! +{LastWave.PerfectBonus:N0}" : $"{LastWave.Killed} of {LastWave.DuckCount} ducks")
                     + $"\n{total}, get ready for wave {wave.Wave + 1}";
                 return page;

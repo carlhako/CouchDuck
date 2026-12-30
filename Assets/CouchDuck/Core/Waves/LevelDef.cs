@@ -21,6 +21,7 @@ namespace CouchDuck.Core.Waves
         public float bonusChance;
         public WaveDef[] waves;
 
+        public bool HasBoss => waves.Any(w => w.HasBoss);
         public bool HasBonus => !string.IsNullOrEmpty(bonusDuck);
         /// <summary>Every kind of duck you can meet in this level.</summary>
         public IEnumerable<string> Kinds => waves.SelectMany(w => w.Kinds).Concat(HasBonus ? new[] { bonusDuck } : new string[0]).Distinct();

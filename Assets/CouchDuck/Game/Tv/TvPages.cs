@@ -35,6 +35,7 @@ namespace CouchDuck.Game.Tv
                 var level = content.Levels[i];
                 var open = hunt.IsOpen(level.id);
                 var note = !open ? "Locked" : hunt.Progress.HasPassed(level.id) ? "Passed" : "New";
+                if (level.HasBoss) note = $"Boss, {note.ToLowerInvariant()}";
                 page.Choices.Add(new TvChoice($"{i + 1}. {level.name}", note, open ? () => Play(level.id) : (Action)null));
             }
 

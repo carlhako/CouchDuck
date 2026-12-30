@@ -58,6 +58,7 @@ A duck that survives a hit wobbles and quacks at once, so you know that you got 
 ## Bosses
 A boss wave has no pass mark: the boss goes down, or the level fails. Other ducks come out of it while it is up. They pay and count for the combo, but not for passing,
 so they are a temptation that costs bullets. When the boss is beaten no more ducks come, but you can still shoot the ones in the air. No "Perfect" bonus and no golden duck in a boss level (proposed).
+The TV marks boss levels with "Boss" in the list, and says "Boss!" in the rest before the wave with the boss. Without that the owner could not find it.
 
 **Duck Blimp** (`dawn-5`), all of it proposed: an airship in the shape of a rubber duck, with a captain in a very bad mood. It crosses the marsh once per wave, in about 25 seconds.
 - Somebody painted three targets on each side. Only a shot on a target hurts, everything else bounces off with a boing. So a shotgun does not finish it in one go, and a careful pistol can win.

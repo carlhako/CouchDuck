@@ -26,6 +26,8 @@ namespace CouchDuck.Tests
             log = new EventLog(hunt.Events);
             pages = new TvPages(hunt, content) { Play = level => played = level };
             board = new TvScoreboard(hunt.Events, content);
+            // As the TV does, so a page that cannot be written at some moment fails here.
+            board.Changed += () => board.Page();
         }
 
         /// <summary>Plays the only wave of the level: 3 ducks, 2 needed.</summary>
@@ -48,6 +50,14 @@ namespace CouchDuck.Tests
             Assert.That(levels.Select(c => c.Chosen != null), Is.EqualTo(new[] { true, true, false }));
             levels[1].Chosen();
             Assert.That(played, Is.EqualTo("two"));
+        }
+
+        [Test]
+        public void A_level_with_a_boss_says_so()
+        {
+            Load(0, "one");
+            foreach (var level in content.Levels) level.waves[0].boss = "zeppelin";
+            Assert.That(pages.Levels().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Boss, passed", "Boss, new", "Boss, locked" }));
         }
 
         [Test]
@@ -196,6 +206,7 @@ namespace CouchDuck.Tests
             hunt.HitDuck(Me, 0, ship, head: true);
             Assert.That((board.Page().Headline, board.Page().Detail), Is.EqualTo(("1 / 3", "Hit the targets on it!\n10 points")));
             for (var i = 0; i < 2; i++) hunt.HitDuck(Me, 0, ship, head: true);
+            Assert.That(board.Page().Headline, Is.EqualTo("Boss again!"));
             Assert.That(board.Page().Detail, Is.EqualTo("It got away, and it is angry now\n110 points, get ready for wave 2"));
 
             hunt.Tick(2);
@@ -203,6 +214,28 @@ namespace CouchDuck.Tests
             Assert.That(board.Page().Headline, Is.EqualTo("0 / 3"));
             hunt.DuckGotAway(log.Of<DuckSpawned>().Last().Duck);
             Assert.That(pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber).Detail, Is.EqualTo("Wave 2: it got away\n110 points lost"));
+        }
+
+        [Test]
+        public void The_rest_before_a_boss_announces_it()
+        {
+            Load();
+            var level = content.Level("one");
+            var (plain, boss) = (TestContent.Wave("plain", 1, 1), TestContent.Wave("plain", 1, 0));
+            boss.boss = "zeppelin";
+            level.waves = new[] { plain, plain, boss };
+            hunt.StartLevel(level, 1);
+            hunt.Tick(0);
+            hunt.HitDuck(Me, 0, log.Of<DuckSpawned>().Last().Duck);
+            Assert.That(board.Page().Headline, Is.EqualTo("Wave 1 passed"));
+
+            hunt.Tick(2);
+            hunt.Tick(0);
+            hunt.HitDuck(Me, 0, log.Of<DuckSpawned>().Last().Duck);
+            Assert.That(board.Page().Headline, Is.EqualTo("Boss!"));
+            hunt.Tick(2);
+            hunt.Tick(0);
+            Assert.That(board.Page().Headline, Is.EqualTo("0 / 3"));
         }
 
         [Test]
