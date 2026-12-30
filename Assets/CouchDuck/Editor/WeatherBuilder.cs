@@ -9,7 +9,7 @@ namespace CouchDuck.Editor
     /// <summary>The sun, the sky, the rain and the thunder. What they look like is in Content/looks.json.</summary>
     static class WeatherBuilder
     {
-        public static void Build(HuntRunner runner)
+        public static Weather Build(HuntRunner runner)
         {
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -38,6 +38,7 @@ namespace CouchDuck.Editor
             // The first level's, until the game starts and Weather takes over.
             var content = runner.ReadContent();
             LookPaint.Show(new Look(content.Look(content.Levels[0].look)), sun);
+            return weather;
         }
 
         static AudioSource Speaker(string name, Transform parent, string sound)

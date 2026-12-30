@@ -5,7 +5,7 @@ using CouchDuck.Core.Weapons;
 namespace CouchDuck.Core.Ducks
 {
     /// <summary>The state of a boss that is a swarm: which shape it has, who leads it, and whether it is apart right now.</summary>
-    sealed class Swarm
+    sealed class Swarm : IBossRules
     {
         readonly SwarmDef def;
         readonly int duck;
@@ -33,6 +33,9 @@ namespace CouchDuck.Core.Ducks
         }
 
         public bool IsLeader(int other) => leaders.Contains(other);
+
+        // Only a real shot gets the swarm or one of its leaders. Otherwise a finished gun would never have to aim at a leader.
+        public bool Shelters(int other, bool fromBlast) => other == duck || IsLeader(other);
 
         public void Tick(double now)
         {
@@ -64,13 +67,13 @@ namespace CouchDuck.Core.Ducks
         public void Forget(int other) => leaders.Remove(other);
 
         /// <summary>A bullet or pellet flies into it.</summary>
-        /// <param name="newShot">False for the other pellets of the same shot.</param>
+        /// <param name="special">False for the other pellets of the same shot, or eight explosions go off in the same crowd.</param>
         /// <returns>How many birds that costs. While it is together all pellets of one shot take one bird, the rest get out of the way.</returns>
-        public int Shoot(Weapon weapon, double now, out bool newShot)
+        public int Shoot(PlayerId player, Weapon weapon, bool head, double now, out bool special)
         {
-            newShot = lastShot != (weapon.Id, now);
+            special = lastShot != (weapon.Id, now);
             lastShot = (weapon.Id, now);
-            if (!apart) return newShot ? 1 : 0;
+            if (!apart) return special ? 1 : 0;
             var loss = Math.Min(weapon.Stats.pellets > 1 ? def.pelletLoss : def.bulletLoss, def.breakLoss - lost);
             lost += loss;
             // That was enough. It closes up on the next tick, so whoever listens hears about these birds first.

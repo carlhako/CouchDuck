@@ -78,7 +78,7 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 - [x] First boss: the Duck Blimp. Only hits on its targets count, it flees once and comes back with plasters. It is the new level `dawn-5`, "Duck Blimp"
 - [x] Second boss: The Flock, 300 birds moving as one shape. Shoot a glowing leader to break it apart. It is the new level `sunset-5`, "The Flock". Measured like the 60 ducks in M4, the birds take about 0.3 ms per frame
 - [ ] Find out why the TV sometimes stays empty for a whole run. Seen in two pictures made in mouse mode, once in the editor and once in the built game, with no error in the log. 16 more starts of the built game were all fine
-- [ ] Third boss: Mother Goose, at the end of the night storm levels
+- [x] Third boss: Mother Goose. Only shots into her open beak while she honks count, or an egg that explodes next to her. She flees once and comes back with a black eye. It is the new level `storm-5`, "The Goose". Her fight takes about 4 ms per frame, measured like the 60 ducks in M4
 - [ ] 15 levels. `dawn-2` and `dawn-3` go back to the look `dawn` then, they only have the others so you can see them
 - [ ] Balance bot and price tuning
 

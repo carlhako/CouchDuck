@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
 using CouchDuck.Core.Weapons;
@@ -29,8 +30,8 @@ namespace CouchDuck.Core.Waves
         readonly bool bossReturns;
         // Nobody until the first tick, and in a wave without one.
         int boss = Nobody;
-        // Null if the boss is not one, or not up yet.
-        Swarm swarm;
+        // Null if the boss has no rules of its own, or is not up yet.
+        IBossRules bossRules;
         double elapsed;
         int spawned;
         int killed;
@@ -69,41 +70,55 @@ namespace CouchDuck.Core.Waves
             blasts.Tick(now, (player, weapon, duck, damage) => Hit(player, weapon, duck, damage, now, blownUp: true));
             elapsed += seconds;
             if (def.HasBoss && boss == Nobody && !fled) SendUpBoss(now);
-            // One that flees has no time for shapes.
-            if (SwarmIsUp && !fled) swarm.Tick(now);
+            // One that flees has no time for shapes or songs.
+            if (RulesApply && !fled) bossRules.Tick(now);
+            if (!NoMoreToCome) HatchEggs();
             // Before the others, so the wave cannot be over while it is still on its way.
             if (bonus != null && !fled && bonusAt <= elapsed)
             {
                 var kind = bonus;
                 bonus = null;
-                SendUp(kind, isBonus: true);
+                SendUp(kind, Nobody, counts: false, isBonus: true);
             }
 
             while (!NoMoreToCome && spawned < def.count && StartOf(spawned) <= elapsed)
             {
                 spawned++;
-                SendUp(def.KindOf(spawned), isBonus: false);
+                SendUp(def.KindOf(spawned), boss, counts: boss == Nobody);
             }
         }
 
         // How many seconds into the wave this duck goes up. The first is 0, or one gap later if a boss has to bring it.
         double StartOf(int duck) => (duck / def.groupSize + (def.HasBoss ? 1 : 0)) * (double)def.secondsBetweenGroups;
 
-        bool SwarmIsUp => swarm != null && flying.ContainsKey(boss);
+        bool RulesApply => bossRules != null && flying.ContainsKey(boss);
+        Swarm Swarm => RulesApply ? bossRules as Swarm : null;
 
         void SendUpBoss(double now)
         {
-            boss = SendUp(def.boss, isBonus: false);
+            boss = SendUp(def.boss, Nobody, counts: true);
             var kind = flying[boss].Def;
-            if (kind.IsSwarm) swarm = new Swarm(kind.swarm, boss, random.Next(kind.swarm.shapes.Length), events, () => SendUp(kind.swarm.leader, isBonus: false, leads: true), now);
+            if (kind.IsSwarm) bossRules = new Swarm(kind.swarm, boss, random.Next(kind.swarm.shapes.Length), events, () => SendUp(kind.swarm.leader, boss, counts: false, leads: true), now);
+            if (kind.Honks) bossRules = new Honker(kind.honk, boss, kind.id, events, now);
         }
 
-        /// <returns>Its number.</returns>
-        int SendUp(string kind, bool isBonus, bool leads = false)
+        void HatchEggs()
         {
-            // The boss itself goes up while there is nobody yet. Whatever follows comes out of it.
-            var from = isBonus ? Nobody : boss;
-            var duck = new Duck(nextDuckId(), kinds(kind), isBonus, counts: !isBonus && boss == Nobody);
+            foreach (var egg in flying.Values.Where(duck => duck.Def.IsEgg && elapsed >= duck.UpSince + duck.Def.hatch.seconds).ToList())
+            {
+                Remove(egg.Id);
+                events.Publish(new EggHatched(egg.Id, egg.Type));
+                // The egg is the one you should have shot, so these never count.
+                for (var i = 0; i < egg.Def.hatch.ducks; i++) SendUp(egg.Def.hatch.duck, egg.Id, counts: false);
+            }
+        }
+
+        /// <param name="from">The boss or the egg it comes out of.</param>
+        /// <param name="counts">For the pass mark.</param>
+        /// <returns>Its number.</returns>
+        int SendUp(string kind, int from, bool counts, bool isBonus = false, bool leads = false)
+        {
+            var duck = new Duck(nextDuckId(), kinds(kind), isBonus, counts, elapsed);
             flying.Add(duck.Id, duck);
             events.Publish(new DuckSpawned(duck.Id, duck.Type, random.Next(), duck.Def.flight.speed * def.duckSpeed, from, leads));
             return duck.Id;
@@ -119,16 +134,17 @@ namespace CouchDuck.Core.Waves
         /// <summary>A bullet or pellet. Sets off the special, if the gun has one.</summary>
         public bool Shoot(PlayerId player, Weapon weapon, int duckId, bool head, double now)
         {
-            if (SwarmIsUp && duckId == boss)
+            if (RulesApply && duckId == boss)
             {
-                var loss = swarm.Shoot(weapon, now, out var newShot);
+                var loss = bossRules.Shoot(player, weapon, head, now, out var special);
                 if (loss > 0) Hit(player, weapon, duckId, loss, now);
-                // Once for all pellets, or eight explosions go off in the same crowd.
-                if (newShot && weapon.Special != null) GoOff(player, weapon, duckId);
+                if (special && weapon.Special != null) GoOff(player, weapon, duckId);
                 return true;
             }
 
-            if (flying.TryGetValue(duckId, out var duck) && duck.Def.airship)
+            // An egg is all head, or has none.
+            if (flying.TryGetValue(duckId, out var duck) && duck.Def.IsEgg) head = false;
+            if (duck != null && duck.Def.airship)
             {
                 if (!head)
                 {
@@ -149,7 +165,7 @@ namespace CouchDuck.Core.Waves
         /// <summary>The special of this gun got to a duck.</summary>
         public bool Reach(PlayerId player, Weapon weapon, int duckId, double now)
         {
-            if (weapon.Special == null || Sheltered(duckId) || !flying.TryGetValue(duckId, out var duck)) return false;
+            if (weapon.Special == null || Sheltered(duckId, fromBlast: false) || !flying.TryGetValue(duckId, out var duck)) return false;
             switch (weapon.Special.kind)
             {
                 case SpecialDef.Fire:
@@ -167,14 +183,13 @@ namespace CouchDuck.Core.Waves
         /// <summary>The explosion of a duck is on its way to another duck.</summary>
         public bool BlastReached(DuckExploded blast, Weapon weapon, int duckId, double now)
         {
-            if (Sheltered(duckId) || !flying.ContainsKey(duckId)) return false;
+            if (Sheltered(duckId, fromBlast: true) || !flying.ContainsKey(duckId)) return false;
             var from = kinds(blast.DuckType);
             blasts.Add(blast.Player, weapon, duckId, from.blastDamage, now + from.blastSeconds);
             return true;
         }
 
-        // Only a real shot gets a swarm or one of its leaders. Otherwise a finished gun would never have to aim at a leader.
-        bool Sheltered(int duck) => SwarmIsUp && (duck == boss || swarm.IsLeader(duck));
+        bool Sheltered(int duck, bool fromBlast) => RulesApply && bossRules.Shelters(duck, fromBlast);
 
         void GoOff(PlayerId player, Weapon weapon, int duck) =>
             events.Publish(new SpecialWentOff(player, weapon.Id, weapon.Type, duck));
@@ -188,8 +203,7 @@ namespace CouchDuck.Core.Waves
             // Leave the air before anyone is told, so a listener cannot hit the same duck again.
             if (duck.Dead)
             {
-                flying.Remove(duckId);
-                fires.PutOut(duckId);
+                Remove(duckId);
                 if (duck.Counts) killed++;
             }
 
@@ -202,21 +216,26 @@ namespace CouchDuck.Core.Waves
                 return true;
             }
 
-            var burst = !duck.Def.airship && (weapon.Bursts || head || blownUp || duck.Def.Explodes || duck.Def.IsSwarm);
+            var burst = !duck.Def.StaysWhole && (weapon.Bursts || head || blownUp || duck.Def.Explodes || duck.Def.IsSwarm);
             events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, burst, head, duck.Bonus, duck.Counts));
             if (duck.Def.Explodes) events.Publish(new DuckExploded(player, weapon.Id, duckId, duck.Type, duck.Def.blastReach));
-            if (SwarmIsUp && swarm.IsLeader(duckId)) swarm.LoseLeader(player, duckId, now);
+            if (Swarm?.IsLeader(duckId) == true) Swarm.LoseLeader(player, duckId, now);
             return true;
         }
 
         public bool Escape(int duckId)
         {
             if (!flying.TryGetValue(duckId, out var duck)) return false;
-            flying.Remove(duckId);
-            fires.PutOut(duckId);
-            swarm?.Forget(duckId);
+            Remove(duckId);
+            Swarm?.Forget(duckId);
             events.Publish(new DuckEscaped(duckId, duck.Type));
             return true;
+        }
+
+        void Remove(int duck)
+        {
+            flying.Remove(duck);
+            fires.PutOut(duck);
         }
 
         /// <summary>Call once, when it is over.</summary>

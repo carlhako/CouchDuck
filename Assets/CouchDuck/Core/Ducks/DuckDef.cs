@@ -26,8 +26,17 @@ namespace CouchDuck.Core.Ducks
         public FlightDef flight;
         /// <summary>Leave it out for a duck that is a single bird.</summary>
         public SwarmDef swarm;
+        /// <summary>Only for a boss that has to be shot while it honks.</summary>
+        public HonkDef honk;
+        /// <summary>Only for an egg.</summary>
+        public HatchDef hatch;
 
         public bool Explodes => blastReach > 0;
         public bool IsSwarm => swarm != null && swarm.birds > 0;
+        public bool Honks => honk != null && honk.honkSeconds > 0;
+        public bool IsEgg => hatch != null && hatch.ducks > 0;
+        /// <summary>No gun can tear it apart, so it always falls down in one piece.</summary>
+        public bool StaysWhole => airship || Honks;
+        public bool Bleeds => !airship && !IsEgg;
     }
 }

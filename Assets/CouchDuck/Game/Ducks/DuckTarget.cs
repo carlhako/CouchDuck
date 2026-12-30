@@ -12,6 +12,10 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] float headRadius;
         [SerializeField] Vector3[] targets = new Vector3[0];
         [SerializeField] float targetRadius;
+        [SerializeField] bool thick;
+
+        // In its own measures, so it flies along. The one in a crowd stays where it was.
+        Vector3 hit, hitInCrowd;
 
         public int Duck { get; set; }
         /// <summary>The middle of its head, in the world.</summary>
@@ -33,8 +37,10 @@ namespace CouchDuck.Game.Ducks
 
         /// <summary>The targets on an airship as the builder set them. Empty for every other duck.</summary>
         public (Vector3[] middles, float radius) Targets => (targets, targetRadius);
-        /// <summary>Where the last bullet hit it, in the world. Only for an airship or a crowd, on any other duck you would not see the difference.</summary>
-        public Vector3 HitAt { get; private set; }
+        /// <summary>Feathers that bullets and specials do not get through, on a boss that honks. The builder sets it.</summary>
+        public bool Thick { get => thick; set => thick = value; }
+        /// <summary>Where the last bullet hit it, in the world. Only for a boss, on any other duck you would not see the difference.</summary>
+        public Vector3 HitAt => Crowd != null ? hitInCrowd : transform.TransformPoint(hit);
 
         public void Configure(Vector3 headMiddle, float radius) => (head, headRadius) = (headMiddle, radius);
         public void SetTargets(Vector3[] middles, float radius) => (targets, targetRadius) = (middles, radius);
@@ -60,17 +66,19 @@ namespace CouchDuck.Game.Ducks
         /// <summary>Call before telling Core about a hit.</summary>
         public void NoteHit(Ray aim)
         {
-            if (Crowd != null) HitAt = aim.GetPoint(Crowd.Meets(aim, CrowdHelp, 1000f, out var distance) ? distance : Vector3.Distance(aim.origin, transform.position));
-            if (targets.Length == 0) return;
+            if (Crowd != null) hitInCrowd = aim.GetPoint(Crowd.Meets(aim, CrowdHelp, 1000f, out var distance) ? distance : Vector3.Distance(aim.origin, transform.position));
+            if (targets.Length == 0 && !thick) return;
             var nearest = float.MaxValue;
             // A shot that only got it thanks to the aim help has no real place, so it takes the nearest one.
             var hull = GetComponent<Collider>();
-            HitAt = hull.ClosestPoint(aim.GetPoint(Vector3.Distance(aim.origin, transform.position)));
+            var at = hull.ClosestPoint(aim.GetPoint(Vector3.Distance(aim.origin, transform.position)));
             foreach (var part in GetComponentsInChildren<Collider>())
             {
-                if (!part.Raycast(aim, out var hit, 1000f) || hit.distance >= nearest) continue;
-                (nearest, HitAt) = (hit.distance, hit.point);
+                if (!part.Raycast(aim, out var found, 1000f) || found.distance >= nearest) continue;
+                (nearest, at) = (found.distance, found.point);
             }
+
+            hit = transform.InverseTransformPoint(at);
         }
     }
 }

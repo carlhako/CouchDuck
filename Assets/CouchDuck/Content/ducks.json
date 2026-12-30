@@ -124,6 +124,51 @@
       }
     },
     {
+      "id": "goose",
+      "health": 12,
+      "points": 600,
+      "honk": { "restSeconds": 3.6, "breathSeconds": 1.2, "honkSeconds": 2.4, "mostHits": 4 },
+      "flight": {
+        "speed": 1.6,
+        "fleeSpeed": 21,
+        "sideDegrees": { "min": 54, "max": 60 },
+        "startDistance": { "min": 38, "max": 42 },
+        "startHeight": { "min": 9, "max": 11 },
+        "bendDegrees": { "min": -8, "max": 8 },
+        "bendDistance": { "min": 18, "max": 21 },
+        "bendHeight": { "min": 8, "max": 10 },
+        "endDistance": { "min": 52, "max": 58 },
+        "endHeight": { "min": 13, "max": 17 },
+        "growDistance": 8,
+        "shrinkDistance": 10
+      }
+    },
+    {
+      "id": "egg",
+      "health": 1,
+      "points": 20,
+      "blastReach": 8,
+      "blastDamage": 2,
+      "blastSeconds": 0.15,
+      "hatch": { "duck": "teal", "ducks": 3, "seconds": 4 },
+      "flight": {
+        "speed": 5,
+        "fleeSpeed": 28,
+        "sideDegrees": { "min": 54, "max": 66 },
+        "startDistance": { "min": 28, "max": 36 },
+        "startHeight": { "min": 4, "max": 8 },
+        "bendDegrees": { "min": -20, "max": 20 },
+        "bendDistance": { "min": 12, "max": 17 },
+        "bendHeight": { "min": 4, "max": 9 },
+        "endDistance": { "min": 60, "max": 70 },
+        "endHeight": { "min": 8, "max": 16 },
+        "shrinkDistance": 15,
+        "zigzagWidth": 0.4,
+        "zigzagHeight": 0.8,
+        "zigzagLength": 9
+      }
+    },
+    {
       "id": "leader",
       "health": 1,
       "points": 40,

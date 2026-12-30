@@ -61,6 +61,7 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<DuckBlownUp>(OnBlownUp);
             events.Subscribe<BossDrivenOff>(OnDrivenOff);
             events.Subscribe<DuckEscaped>(OnEscaped);
+            events.Subscribe<EggHatched>(OnHatched);
             events.Subscribe<DucksFled>(OnFled);
             events.Subscribe<DuckIgnited>(OnIgnited);
             events.Subscribe<DuckFrozen>(OnFrozen);
@@ -76,6 +77,7 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DuckBlownUp>(OnBlownUp);
             events.Unsubscribe<BossDrivenOff>(OnDrivenOff);
             events.Unsubscribe<DuckEscaped>(OnEscaped);
+            events.Unsubscribe<EggHatched>(OnHatched);
             events.Unsubscribe<DucksFled>(OnFled);
             events.Unsubscribe<DuckIgnited>(OnIgnited);
             events.Unsubscribe<DuckFrozen>(OnFrozen);
@@ -188,9 +190,12 @@ namespace CouchDuck.Game.Ducks
             retreating.Add(view);
         }
 
-        void OnEscaped(DuckEscaped escaped)
+        void OnEscaped(DuckEscaped escaped) => Leave(escaped.Duck);
+        void OnHatched(EggHatched hatched) => Leave(hatched.Duck);
+
+        void Leave(int duck)
         {
-            var view = LeaveSky(escaped.Duck);
+            var view = LeaveSky(duck);
             if (view != null) Rest(view);
         }
 

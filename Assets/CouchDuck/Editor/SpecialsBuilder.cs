@@ -51,7 +51,9 @@ namespace CouchDuck.Editor
         {
             var root = BuildParts.Child("Explosions", flock.transform);
             var speakers = Enumerable.Range(1, BangSpeakers).Select(i => DuckBuilder.Speaker(BuildParts.Child($"Bang speaker {i}", root).gameObject)).ToArray();
-            root.gameObject.AddComponent<Explosions>().Configure(runner, flock, blast, Scraps(root), speakers, BuildParts.Sound("duck_bang"));
+            var explosions = root.gameObject.AddComponent<Explosions>();
+            explosions.Configure(runner, flock, blast, Scraps(root), speakers, BuildParts.Sound("duck_bang"));
+            explosions.SetEgg(Clouds("Yolk", root, (0.4f, 0.8f), (0.35f, 0.8f), 0.7f, new Color(1f, 0.72f, 0.1f), 0.95f), BuildParts.Sound("egg_bang"));
         }
 
         /// <summary>The ice around a frozen duck. It was made for the mallard and gets stretched to fit the others.</summary>

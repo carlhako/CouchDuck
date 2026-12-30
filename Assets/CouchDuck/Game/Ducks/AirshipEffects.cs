@@ -99,6 +99,7 @@ namespace CouchDuck.Game.Ducks
 
         void OnBounced(ShotBounced shot)
         {
+            if (!runner.Content.Duck(shot.DuckType).airship) return;
             var duck = flock.Find(shot.Duck);
             if (duck == null) return;
             air.Throw(2, duck.HitAt, 0.1f, 0.5f, 2f, duck.Speed);
@@ -160,7 +161,8 @@ namespace CouchDuck.Game.Ducks
 
             if (puffs > 0)
             {
-                foreach (var duck in flock.Retreating) Smoke(duck, puffs, -0.3f);
+                foreach (var duck in flock.Retreating)
+                    if (duck.TryGetComponent<Airship>(out _)) Smoke(duck, puffs, -0.3f);
                 foreach (var duck in flock.Tumbling)
                     if (duck.TryGetComponent<Airship>(out _)) Smoke(duck, puffs, Random.Range(-0.3f, 0.3f));
             }

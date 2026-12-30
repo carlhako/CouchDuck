@@ -78,11 +78,24 @@ namespace CouchDuck.Game.World
         void Strike()
         {
             untilLightning = goal.lightningSeconds * Random.Range(0.7f, 1.5f);
-            flashAge = 0f;
             // Over the hills in front of you, but not always.
             var degrees = Random.Range(-70f, 70f);
-            Shader.SetGlobalVector(Bolt, new Vector4(degrees * Mathf.Deg2Rad, Random.Range(0f, 90f), Random.value < 0.7f ? 1f : 0f));
-            Struck?.Invoke(degrees, Random.Range(300f, 1100f));
+            Flash(degrees, Random.Range(300f, 1100f), Random.value < 0.7f);
+        }
+
+        /// <summary>Lightning right here, in any weather. It only lights up the world, a Bolt shows where it came down.</summary>
+        public void StrikeAt(Vector3 place)
+        {
+            // Not another one straight after it.
+            untilLightning = Mathf.Max(untilLightning, FlashMotion.Seconds * 4f);
+            Flash(Mathf.Atan2(place.x, place.z) * Mathf.Rad2Deg, new Vector2(place.x, place.z).magnitude, false);
+        }
+
+        void Flash(float degrees, float metres, bool showInSky)
+        {
+            flashAge = 0f;
+            Shader.SetGlobalVector(Bolt, new Vector4(degrees * Mathf.Deg2Rad, Random.Range(0f, 90f), showInSky ? 1f : 0f));
+            Struck?.Invoke(degrees, metres);
         }
     }
 }

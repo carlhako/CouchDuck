@@ -360,6 +360,160 @@ def blimp_crash(rng):
     return press(track, 2.2)
 
 
+def granny(name, speed, creak):
+    """A goose of six metres, and not a young one: a low honk that breaks in the middle, and shakes."""
+    voice = thin(cut(name, speed=speed), 90)
+    track = list(voice) + silence(0.4)
+    add(track, bend(thin(cut("bike_horn", 0.01, 0.4), 150), creak, creak * 1.35), at=0.05, gain=0.5)
+    shaky = [v * (0.75 + 0.25 * math.sin(2 * math.pi * 11 * i / RATE)) for i, v in enumerate(track)]
+    return echo(press(shaky, 1.8), len(track) / RATE + 0.7, 0.22)
+
+
+def goose_quack_1(rng):
+    return granny("quack_1", 0.56, 0.55)
+
+
+def goose_quack_2(rng):
+    return granny("quack_2", 0.5, 0.5)
+
+
+def goose_quack_3(rng):
+    return granny("quack_3", 0.58, 0.6)
+
+
+def goose_quack_4(rng):
+    return granny("quack_startled", 0.62, 0.52)
+
+
+def goose_breath(rng):
+    """She breathes in, and goes on breathing in. This is the warning, so it climbs all the way and then stops."""
+    seconds = 1.2
+    air = noise(rng, seconds, 1e6, low=2600, high=350)
+    size = len(air)
+    # Old lungs rattle a bit.
+    track = [v * (i / size) ** 1.3 * (0.8 + 0.2 * math.sin(2 * math.pi * 23 * i / RATE)) * min(1, (size - i) / 900) * 2.4 for i, v in enumerate(air)]
+    phase = 0.0
+    for i in range(size):
+        phase += (170 + 420 * (i / size) ** 1.6) / RATE
+        track[i] += 0.4 * math.sin(2 * math.pi * phase) * (i / size) ** 2 * min(1, (size - i) / 900)
+    return track
+
+
+def goose_honk(rng):
+    """The honk. Two horns and a duck that nearly agree about the note, held for as long as her beak is open."""
+    seconds = 2.4
+    track, count = silence(seconds + 0.1), int(RATE * seconds)
+    phases = [0.0] * 4
+    for i in range(count):
+        t = i / RATE
+        # Up into the note, a wobble while it lasts, and down again when the air runs out.
+        note = 196 * (0.82 + 0.18 * min(1, t / 0.09)) * (1 + 0.018 * math.sin(2 * math.pi * 6.2 * t)) * (1 - 0.16 * max(0.0, (t - 1.9) / 0.5))
+        value = 0.0
+        for k, (step, gain) in enumerate(((1, 0.55), (1.012, 0.55), (1.5, 0.35), (2.02, 0.25))):
+            phases[k] += note * step / RATE
+            # A reed: open for a moment, shut for the rest.
+            value += gain * (math.tanh(5 * math.sin(2 * math.pi * phases[k]) - 2.2) + 0.6)
+        track[i] += value * min(1, t / 0.03) * min(1, (seconds - t) / 0.12) * (0.8 + 0.2 * math.sin(2 * math.pi * 27 * t))
+    track = thin(track, 120)
+    # The start of it is a real one.
+    add(track, thin(cut("quack_startled", 0.02, 0.4, 0.55), 100), gain=0.9)
+    add(track, bend(thin(cut("bike_horn", 0.01, 0.42), 150), 0.62, 0.5), at=0.02, gain=0.7)
+    return echo(press(track, 1.6), seconds + 0.9, 0.3)
+
+
+def goose_pomf(rng):
+    """A bullet that ends up in a pillow."""
+    track = silence(0.35)
+    add(track, tone(0.2, 0.045, 170, 70, 0.03), gain=0.9)
+    puff = noise(rng, 0.3, 0.06, low=1100, high=120)
+    add(track, [v * min(1, i / 250) for i, v in enumerate(puff)], gain=2.0)
+    return track
+
+
+def goose_ouch(rng):
+    """Right in the open beak: a wet smack, and the honk turns into a squawk."""
+    track = silence(0.8)
+    add(track, cut("splat_wet", 0.1, 0.3, 0.9), gain=0.8)
+    add(track, tone(0.15, 0.04, 220, 60, 0.03), gain=0.9)
+    add(track, bend(thin(cut("quack_startled", 0.02, 0.42), 200), 0.75, 1.15), at=0.02, gain=0.9)
+    return press(track, 2)
+
+
+def goose_flee(rng):
+    """She has never been treated like this. It goes on until she is over the hills."""
+    track = silence(3.0)
+    for i, (at, speed) in enumerate(((0.0, 0.8), (0.4, 0.72), (0.75, 0.86), (1.2, 0.7), (1.55, 0.8), (2.0, 0.66), (2.35, 0.74))):
+        add(track, bend(thin(cut(("quack_startled", "quack_1", "quack_4")[i % 3], 0.0, 0.42), 150), speed, speed * 0.8), at=at, gain=1 - 0.1 * i)
+    gust = noise(rng, 2.6, 0.9, low=1600, high=150)
+    add(track, [v * min(1, i / 2500) * (0.5 + 0.5 * max(0, math.sin(2 * math.pi * 4.5 * i / RATE))) for i, v in enumerate(gust)], gain=1.6)
+    return press(track, 1.7)
+
+
+def goose_strike(rng):
+    """Lightning right in front of you: a crack like a whip, a blow, and then something sizzles in the pan."""
+    track = silence(4.5)
+    for i in range(7):
+        add(track, noise(rng, 0.09, 0.012, high=1500), at=0.018 * i + rng.uniform(0, 0.012), gain=1.0 - 0.1 * i)
+    add(track, tone(1.0, 0.22, 95, 30, 0.08), at=0.06, gain=1.0)
+    add(track, cut("blast_near", speed=0.6), at=0.05, gain=0.9)
+    add(track, cut("shotgun_far", speed=0.5), at=0.06, gain=0.8)
+    for at, gain in ((0.1, 1.0), (0.8, 0.7), (1.6, 0.45)):
+        roll = noise(rng, 2.6, 0.7, low=150, high=28)
+        add(track, [v * min(1, j / 3000) for j, v in enumerate(roll)], at=at, gain=gain * 6)
+    add(track, thin(cut("petrol", 0.3, 1.9, 1.2), 1500), at=0.9, gain=0.35)
+    return press(track, 2.5)
+
+
+def in_egg(name, speed):
+    """Somebody who is not born yet, and has a lot to say about it."""
+    voice = thin(cut(name, speed=speed), 700)
+    out, length = list(voice) + silence(0.08), 61
+    for i in range(length, len(out)):
+        out[i] += 0.5 * out[i - length]
+    return out
+
+
+def egg_quack_1(rng):
+    return in_egg("quack_1", 2.3)
+
+
+def egg_quack_2(rng):
+    return in_egg("quack_2", 2.5)
+
+
+def egg_quack_3(rng):
+    return in_egg("quack_3", 2.2)
+
+
+def egg_quack_4(rng):
+    track = silence(0.4)
+    add(track, in_egg("quack_4", 2.4))
+    add(track, in_egg("quack_1", 2.6), at=0.12, gain=0.9)
+    return track
+
+
+def egg_hatch(rng):
+    """The shell gives way: a few cracks, faster and faster, and three small voices at once."""
+    track = silence(0.9)
+    for i, at in enumerate((0.0, 0.09, 0.15, 0.19, 0.22)):
+        add(track, noise(rng, 0.03, 0.005, high=1800), at=at, gain=0.6 + 0.1 * i)
+        add(track, thin(cut("ice", 0.1 + 0.12 * i, 0.09, 1.5), 700), at=at, gain=0.6)
+    for at, speed in ((0.24, 1.9), (0.31, 2.2), (0.37, 2.0)):
+        add(track, quack("quack_startled", speed)[: int(RATE * 0.3)], at=at, gain=0.6)
+    return track
+
+
+def egg_bang(rng):
+    """An egg that was in the microwave for too long."""
+    track = silence(1.3)
+    add(track, noise(rng, 0.05, 0.008, high=1500), gain=0.9)
+    add(track, tone(0.4, 0.08, 230, 48, 0.04), gain=0.9)
+    add(track, cut("blast_near", speed=0.85), gain=0.8)
+    add(track, cut("blast_far", 0.05, 1.1, 1.2), at=0.04, gain=0.5)
+    add(track, cut("splat_long", 0.05, 0.9, 1.1), at=0.03, gain=0.9)
+    return press(track, 5)
+
+
 def duck_pop(rng):
     """Bursts: a thump, feathers and wet bits, and half a quack that never gets finished."""
     track = silence(0.8)
@@ -590,6 +744,9 @@ SOUNDS = {
     flock_quack_1: 0.5, flock_quack_2: 0.5, flock_quack_3: 0.5, flock_quack_4: 0.5,
     flock_wings: 0.4, flock_form: 0.55, flock_break: 0.7, flock_hit: 0.6, flock_beaten: 0.6,
     leader_quack_1: 0.58, leader_quack_2: 0.58, leader_quack_3: 0.58, leader_quack_4: 0.58,
+    goose_quack_1: 0.5, goose_quack_2: 0.5, goose_quack_3: 0.5, goose_quack_4: 0.5,
+    goose_breath: 0.6, goose_honk: 0.7, goose_pomf: 0.5, goose_ouch: 0.65, goose_flee: 0.62, goose_strike: 0.8,
+    egg_quack_1: 0.42, egg_quack_2: 0.42, egg_quack_3: 0.42, egg_quack_4: 0.42, egg_hatch: 0.55, egg_bang: 0.62,
     duck_clang: 0.6, duck_bang: 0.65, bonus_hit: 0.55,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     critter_hit: 0.6,

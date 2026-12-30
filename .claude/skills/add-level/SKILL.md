@@ -37,7 +37,7 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 ## Steps
 1. Write the entry. Put it in the right place in the list, because the order is what unlocks.
 2. `tools/check.ps1`. It catches misspelled fields and ducks, pass marks above the duck count and too little ammo.
-3. The TV fits 9 levels (3 rows of 3). For the tenth, first give the levels page smaller buttons in `Game/Tv/Tv.tss` or a second page.
+3. The TV fits 9 levels (3 rows of 3), and it is full now. For the tenth, first give the levels page smaller buttons in `Game/Tv/Tv.tss` or a second page.
 4. `tools/shot.ps1` and look at the levels page: the name must fit its button.
 5. Commit.
 

@@ -28,6 +28,8 @@ namespace CouchDuck.Tests
             Record<DuckExploded>();
             Record<DuckBlownUp>();
             Record<ShotBounced>();
+            Record<BossHonk>();
+            Record<EggHatched>();
             Record<SwarmFormed>();
             Record<SwarmBroke>();
             Record<BossDrivenOff>();
@@ -82,6 +84,16 @@ namespace CouchDuck.Tests
                         birds = 14, leader = "guide", leaders = 2, breakSeconds = 3f, breakLoss = 5, bulletLoss = 3, pelletLoss = 2, shapeSeconds = 6f, width = 10f,
                         shapes = new[] { Shape("box", "####", "@##@"), Shape("line", "@######@") },
                     },
+                },
+                new Core.Ducks.DuckDef
+                {
+                    id = "granny", health = 5, points = 300, flight = Flight(),
+                    honk = new Core.Ducks.HonkDef { restSeconds = 4f, breathSeconds = 1f, honkSeconds = 2f, mostHits = 2 },
+                },
+                new Core.Ducks.DuckDef
+                {
+                    id = "egg", health = 1, points = 20, blastReach = 5f, blastDamage = 2, blastSeconds = 0.2f, flight = Flight(),
+                    hatch = new Core.Ducks.HatchDef { duck = "plain", ducks = 3, seconds = 3f },
                 },
                 new Core.Ducks.DuckDef { id = "guide", health = 1, points = 20, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "prize", health = 1, points = 100, flight = Flight() },

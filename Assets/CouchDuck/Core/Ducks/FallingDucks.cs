@@ -5,7 +5,7 @@ namespace CouchDuck.Core.Ducks
 {
     /// <summary>
     /// The ducks that were dropped and have not landed yet. Also when the wave or the level is already over.
-    /// An airship is not one of them, no bullet can tear that apart.
+    /// A boss that stays whole is not one of them, no bullet can tear that apart.
     /// </summary>
     sealed class FallingDucks
     {
@@ -17,7 +17,7 @@ namespace CouchDuck.Core.Ducks
             this.events = events;
             events.Subscribe<DuckKilled>(killed =>
             {
-                if (!killed.Burst && !kinds(killed.DuckType).airship) types.Add(killed.Duck, killed.DuckType);
+                if (!killed.Burst && !kinds(killed.DuckType).StaysWhole) types.Add(killed.Duck, killed.DuckType);
             });
         }
 

@@ -38,6 +38,11 @@ namespace CouchDuck.Game.Boot
                 if (leaders.Remove(gone.Duck)) Write("a leader flew away");
             });
             events.Subscribe<SwarmBroke>(_ => Write("the flock broke apart"));
+            events.Subscribe<BossHonk>(honk =>
+            {
+                if (honk.Phase == HonkPhase.Honk) Write($"{boss} honks{(left > 0 ? $", {left} health left" : "")}");
+            });
+            events.Subscribe<EggHatched>(_ => Write("an egg hatched"));
             events.Subscribe<WaveEnded>(wave => Write($"wave {(wave.Passed ? "passed" : "failed")}, {wave.Killed} of {wave.PassMark}"));
             events.Subscribe<LevelEnded>(level => Write($"level {level.Level} {(level.Passed ? "passed" : "failed")}, {level.Points} points"));
         }

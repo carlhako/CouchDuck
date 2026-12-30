@@ -43,6 +43,8 @@ One marsh, on the shore of a lake with trees around it, three looks. Changing li
 | Duck Blimp | 10 | 250 each time | The first boss, an airship nine metres long. See Bosses |
 | The Flock | 240 | 400 each time | The second boss, 300 small dark birds that fly as one. See Bosses |
 | Leader | 1 | 40 | Holds The Flock together. Dressed as the head of a marching band, with a light around it. Only comes with that boss |
+| Mother Goose | 12 | 600 each time | The third boss, a goose of six metres in a bonnet. See Bosses |
+| Egg | 1 | 20 | Has wings and glows. Explodes when it dies, or three teals hatch from it after 4 seconds. Only comes with Mother Goose |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark. Slim, with a crown and long tail feathers. Little bells ring in its quack |
 
 Leaving: a duck that got past you flies on to 60 to 70 metres and shrinks away over the last 15. That keeps it in view for about 7 seconds after it passed,
@@ -80,6 +82,15 @@ The TV marks boss levels with "Boss" in the list, and says in which wave the bos
 - An ordinary duck in front of or behind the crowd gets the bullet first, and so do the leaders, so you never lose a good shot to the crowd.
 - Dead birds rain down and lie in the marsh until the next level starts.
 - The first time what is left of it flees. In the next wave all 300 are back, a bit faster and with more ducks around them. The second time the rest fly home.
+
+**Mother Goose** (`storm-5`, "The Goose" on the TV, because her full name does not fit on the button), all of it proposed: a granny the size of a truck, with a bonnet, tiny glasses, a shawl and a basket full of eggs. She flies slowly against the storm, about 50 seconds across the marsh.
+- Her feathers are so thick that bullets get stuck in them. They only knock feathers out.
+- About every 7 seconds she takes a deep breath, turns her head to you and honks for 2.4 seconds. Her throat glows then, and only a shot into the open beak hurts. So this one is about timing: reload while she is quiet.
+- Every shot counts as one hit, whatever gun it is. After 4 hits in one honk she snaps her beak shut. 12 hits beat her, so that takes three honks at least, and she has four to six. It fits in the 24 rounds of one pistol.
+- Everything that comes out of her basket is an egg. Shoot it at once, within 8 m of her, and the explosion does 2 hits to her, also while she is quiet. Leave it alone and three teals hatch.
+- Specials do nothing to her, like with The Flock. They do work on the eggs.
+- The first time she flees, squawking. In the next wave she is back with a black eye and plasters, a bit faster, and the eggs come in pairs.
+- The second time lightning strikes her. She falls in the lake, black and smoking, and floats there until the next level starts.
 
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 

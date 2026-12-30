@@ -67,15 +67,15 @@ namespace CouchDuck.Game.Ducks
 
         void OnHit(DuckHit hit)
         {
-            // Metal does not bleed, and neither does rubber.
-            var duck = isActiveAndEnabled && !hit.Clang && !runner.Content.Duck(hit.DuckType).airship ? flock.Find(hit.Duck) : null;
+            // Metal does not bleed, and neither do rubber and eggs.
+            var duck = isActiveAndEnabled && !hit.Clang && runner.Content.Duck(hit.DuckType).Bleeds ? flock.Find(hit.Duck) : null;
             if (duck != null) Bleed(hit.Head ? duck.Head : duck.HitPlace, Hit);
         }
 
         // Comes on top of the hit.
         void OnKilled(DuckKilled killed)
         {
-            var duck = isActiveAndEnabled && killed.Burst ? flock.Find(killed.Duck) : null;
+            var duck = isActiveAndEnabled && killed.Burst && runner.Content.Duck(killed.DuckType).Bleeds ? flock.Find(killed.Duck) : null;
             if (duck == null) return;
             if (killed.Headshot) TearApart(duck);
             else Bleed(duck.HitPlace, Burst);

@@ -49,6 +49,7 @@ function Build-Game($Name) {
     Get-ChildItem $folder -Directory | Where-Object { $_.Name -match 'DoNotShip|BackUpThisFolder' } | Remove-Item -Recurse -Force
     Test-Build "$folder\CouchDuck.exe" 'dawn-5' 2 'blimp'
     Test-Build "$folder\CouchDuck.exe" 'sunset-5' 2 'flock'
+    Test-Build "$folder\CouchDuck.exe" 'storm-5' 2 'goose'
 }
 
 # Only for Build-Game: plays the built game with the mouse for a few seconds, starting at a boss. Some mistakes only show outside the editor.

@@ -85,7 +85,28 @@ namespace CouchDuck.Core
         public SwarmBroke(PlayerId player, int duck, float seconds) => (Player, Duck, Seconds) = (player, duck, seconds);
     }
 
-    /// <summary>A shot on an airship that missed its targets. It does nothing at all.</summary>
+    /// <summary>What the beak of a boss that honks is doing. Only during the honk itself can a shot hurt it.</summary>
+    public enum HonkPhase { Quiet, Breath, Honk }
+
+    /// <summary>A boss that honks begins its next phase. It is quiet when it comes up, there is no event for that.</summary>
+    public readonly struct BossHonk
+    {
+        public readonly int Duck;
+        public readonly HonkPhase Phase;
+        /// <summary>How long this phase lasts, unless enough shots end a honk early.</summary>
+        public readonly float Seconds;
+        public BossHonk(int duck, HonkPhase phase, float seconds) => (Duck, Phase, Seconds) = (duck, phase, seconds);
+    }
+
+    /// <summary>Nobody shot this egg in time, so it is gone. A DuckSpawned follows for every duck that was in it, and says it comes from this egg.</summary>
+    public readonly struct EggHatched
+    {
+        public readonly int Duck;
+        public readonly string DuckType;
+        public EggHatched(int duck, string duckType) => (Duck, DuckType) = (duck, duckType);
+    }
+
+    /// <summary>A shot on a boss that did nothing at all: next to the targets of an airship, or into the feathers of one that honks.</summary>
     public readonly struct ShotBounced
     {
         public readonly PlayerId Player;

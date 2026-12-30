@@ -38,6 +38,8 @@ A duck that only differs in numbers, looks and sound needs no other code. Otherw
 | A boss: has to go down, ducks come out of it | `boss` in a wave of `levels.json`, no code. See `dawn-5` |
 | A big machine that is only hurt on its targets | `airship` in `ducks.json`, targets and extra hit shapes in `Editor/AirshipBuilder.cs`. See the blimp |
 | Hundreds of birds that fly as one | `swarm` in `ducks.json` with its pictures, looks and sounds in `Editor/CrowdBuilder.cs`. The model is one bird, `KIND = "swarm bird"`. See The Flock |
+| Can only be hurt at the right moment | `honk` in `ducks.json`, looks and sounds in `Editor/GooseBuilder.cs`. See Mother Goose |
+| Turns into other ducks if nobody shoots it | `hatch` in `ducks.json`, no code. See the egg |
 | Much bigger than a duck | `SetBulk` in the builder, and `growDistance` in its flight, or it pops up out of nowhere |
 | A zigzag | `zigzagWidth`, `zigzagHeight` and `zigzagLength` in `ducks.json`, no code. See the teal |
 | Something hard on its head, so no headshots | `hardHead` in `ducks.json`, no code. See the bucket duck |

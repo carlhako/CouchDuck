@@ -37,9 +37,9 @@ namespace CouchDuck.Editor
             var mouse = RigBuilder.BuildMouse(eye);
             boot.Configure(vr, mouse);
             var runner = BuildRunner(boot.gameObject);
-            WeatherBuilder.Build(runner);
+            var weather = WeatherBuilder.Build(runner);
             BuildWeapons(runner, vr, mouse);
-            DuckBuilder.Build(runner, lake, CritterBuilder.Build(runner, lake, solid));
+            DuckBuilder.Build(runner, lake, CritterBuilder.Build(runner, lake, solid), weather);
             TvBuilder.Build(runner);
 
             BuildParts.EnsureFolder("Assets/CouchDuck/Scenes");

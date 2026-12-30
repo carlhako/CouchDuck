@@ -277,7 +277,7 @@ namespace CouchDuck.Tests
 
             Assert.That(Find<DuckEffects>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<Clangs>(scene).Sound, Is.Not.Null);
-            Assert.That(Find<Explosions>(scene).Sound, Is.Not.Null);
+            Assert.That(Find<Explosions>(scene).Sounds, Has.All.Not.Null);
             Assert.That(Find<SpecialSounds>(scene).Clips, Has.Length.EqualTo(SpecialDef.Kinds.Length).And.All.Not.Null);
             Assert.That(Find<WaveSounds>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<ComboSounds>(scene).Bell, Is.Not.Null);
@@ -337,16 +337,17 @@ namespace CouchDuck.Tests
             {
                 var (head, radius) = duck.GetComponent<DuckTarget>().HeadShape;
                 Assert.That(radius, Is.GreaterThan(0f), duck.Type);
-                // The head of an airship is a part of its own. That is not on the hinge of the body, but all of them are at the origin.
-                var ship = duck.GetComponent<Airship>() != null;
-                var points = duck.GetComponentsInChildren<Transform>(true).Single(t => t.name == (ship ? "Head" : "Body")).GetComponent<MeshFilter>().sharedMesh.vertices;
+                // The head of a big boss is a part of its own.
+                var big = duck.GetComponent<Airship>() != null || duck.GetComponent<Goose>() != null;
+                var part = duck.GetComponentsInChildren<Transform>(true).Single(t => t.name == (big ? "Head" : "Body"));
+                var points = part.GetComponent<MeshFilter>().sharedMesh.vertices.Select(p => duck.transform.InverseTransformPoint(part.TransformPoint(p))).ToArray();
                 // The model has something on every side of the middle, and nothing of it sticks out at the top.
                 var near = points.Where(p => Vector3.Distance(p, head) <= radius).ToArray();
                 foreach (var side in new[] { Vector3.left, Vector3.right, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
                     Assert.That(near.Any(p => Vector3.Dot(p - head, side) > radius * 0.5f), $"{duck.Type}: no head at {side}");
                 // A hat is not a head.
                 var hat = duck.GetComponent<LeaderGlow>() != null;
-                if (!ship && !hat) Assert.That(points.Max(p => p.y), Is.LessThan(head.y + radius), duck.Type);
+                if (!big && !hat) Assert.That(points.Max(p => p.y), Is.LessThan(head.y + radius), duck.Type);
             }
         });
 

@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace CouchDuck.Game.Ducks
 {
-    /// <summary>When a duck explodes, tells Core which ducks are close enough, and shows the bang: a blast, scraps of balloon, and the noise.</summary>
+    /// <summary>When a duck explodes, tells Core which ducks are close enough, and shows the bang: a blast, scraps of balloon or yolk, and the noise.</summary>
     public sealed class Explosions : MonoBehaviour
     {
-        const int Scraps = 26;
+        const int Scraps = 26, Yolk = 12;
 
         [SerializeField] HuntRunner runner;
         [SerializeField] DuckFlock flock;
@@ -16,11 +16,13 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] ParticleSystem scraps;
         [SerializeField] AudioSource[] speakers;
         [SerializeField] AudioClip bang;
+        [SerializeField] ParticleSystem yolk;
+        [SerializeField] AudioClip eggBang;
 
         EventBus events;
         int next;
 
-        public AudioClip Sound => bang;
+        public AudioClip[] Sounds => new[] { bang, eggBang };
 
         public void Configure(HuntRunner huntRunner, DuckFlock duckFlock, BlastEffect blastEffect, ParticleSystem flyingScraps, AudioSource[] sources, AudioClip clip)
         {
@@ -31,6 +33,9 @@ namespace CouchDuck.Game.Ducks
             speakers = sources;
             bang = clip;
         }
+
+        /// <summary>What an egg has instead of rubber.</summary>
+        public void SetEgg(ParticleSystem splash, AudioClip clip) => (yolk, eggBang) = (splash, clip);
 
         void Start()
         {
@@ -49,13 +54,15 @@ namespace CouchDuck.Game.Ducks
                 runner.Hunt.BlastReached(exploded, duck);
 
             blast.Boom(from, exploded.Reach);
-            scraps.Throw(Scraps, from, 0.3f, 4f, 14f);
+            var egg = runner.Content.Duck(exploded.DuckType).IsEgg;
+            if (egg) yolk.Throw(Yolk, from, 0.3f, 1f, 9f);
+            else scraps.Throw(Scraps, from, 0.3f, 4f, 14f);
             // Takes turns, so a row of them does not drag each other's sound across the sky.
             var speaker = speakers[next];
             next = (next + 1) % speakers.Length;
             speaker.transform.position = from;
             speaker.pitch = Random.Range(0.9f, 1.15f);
-            speaker.PlayOneShot(bang);
+            speaker.PlayOneShot(egg ? eggBang : bang);
         }
     }
 }

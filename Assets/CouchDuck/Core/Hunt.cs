@@ -170,7 +170,7 @@ namespace CouchDuck.Core
         /// <summary>One bullet or pellet reached a duck. False if that duck is already dead or gone.</summary>
         /// <param name="head">
         /// It hit the head. If that kills the duck, it bursts whatever the gun, and pays extra. Not for a duck with a hard head.
-        /// For an airship: it hit one of its targets. Anywhere else the shot bounces off.
+        /// For an airship: it hit one of its targets. Anywhere else the shot bounces off. For a boss that honks: it only hurts during the honk.
         /// </param>
         public bool HitDuck(PlayerId player, int weaponId, int duckId, bool head = false)
         {

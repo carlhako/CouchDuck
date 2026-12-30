@@ -49,12 +49,14 @@ namespace CouchDuck.Game.Ducks
         public int Duck => target.Duck;
         /// <summary>The middle of its head, in the world.</summary>
         public Vector3 Head => target.Head;
-        /// <summary>Where the last bullet hit it. Only for an airship.</summary>
+        /// <summary>Where the last bullet hit it. Only for a boss.</summary>
         public Vector3 HitAt => target.HitAt;
         /// <summary>The birds around a boss that is a swarm. Null for every other duck.</summary>
         public Crowd Crowd { get => target.Crowd; set => target.Crowd = value; }
+        /// <summary>Specials do nothing to it.</summary>
+        public bool Thick => target.Thick;
         /// <summary>Where a hit shows: in its middle, or for a crowd at the bird that got it.</summary>
-        public Vector3 HitPlace => Crowd != null ? HitAt : transform.position;
+        public Vector3 HitPlace => Crowd != null || Thick ? HitAt : transform.position;
         /// <summary>It came to lead a swarm.</summary>
         public bool Leads { get; set; }
         /// <summary>It flies along with a swarm and not its own way.</summary>
@@ -86,6 +88,8 @@ namespace CouchDuck.Game.Ducks
         float Pace => InIce ? slowTo : 1f;
         /// <summary>Dropped, and not on the ground yet.</summary>
         public bool Tumbling => fallen < tumble.LandsAfter;
+        /// <summary>Shot down, whether it still falls or lies there already.</summary>
+        public bool Dropped { get; private set; }
         /// <summary>Fell in the lake, or will. Only for a dropped duck.</summary>
         public bool InWater => tumble.InWater;
 
@@ -110,7 +114,7 @@ namespace CouchDuck.Game.Ducks
         {
             target.Duck = duck;
             target.Solid = true;
-            target.Falling = false;
+            target.Falling = Dropped = false;
             path = flightPath;
             place = null;
             speed = metresPerSecond;
@@ -162,6 +166,9 @@ namespace CouchDuck.Game.Ducks
             nextQuack = 0f;
         }
 
+        /// <summary>No quacks for this long, because it has something else to say.</summary>
+        public void Hush(float seconds) => nextQuack = Mathf.Max(nextQuack, seconds);
+
         /// <summary>Turns to ice and hardly moves for a while.</summary>
         public void Freeze(float seconds, float shareOfSpeed)
         {
@@ -210,7 +217,7 @@ namespace CouchDuck.Game.Ducks
         /// <summary>Shot. Goes limp and falls from where it is, still carried along by its own speed.</summary>
         public void Drop(Lake lake)
         {
-            target.Falling = true;
+            target.Falling = Dropped = true;
             place = null;
             // Huge: the nose goes down first.
             var spin = Huge ? new Vector3(Random.Range(14f, 20f), 0f, Random.Range(-12f, 12f))

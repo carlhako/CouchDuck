@@ -42,9 +42,9 @@ namespace CouchDuck.Game.Ducks
             // Written down first, because a duck that gets hit leaves the sky at once.
             // One that burns already cannot catch fire again.
             var fire = special.kind == SpecialDef.Fire;
-            var reached = Closest(flock.InReach.Where(d => d.Duck != off.Duck && !(fire && d.Burning)).Select(d => (d.Duck, d.transform.position)), from, special.reach, special.ducks);
+            var reached = Closest(flock.InReach.Where(d => d.Duck != off.Duck && !d.Thick && !(fire && d.Burning)).Select(d => (d.Duck, d.transform.position)), from, special.reach, special.ducks);
             // It is already falling, so Core no longer cares, but it should look the part.
-            if (fire && origin.Crowd == null) origin.Burning = true;
+            if (fire && origin.Crowd == null && !origin.Thick) origin.Burning = true;
 
             WentOff?.Invoke(special, from, reached.Select(d => d.at).ToList());
             foreach (var (duck, _) in reached) runner.Hunt.SpecialReached(off.Player, off.Weapon, duck);

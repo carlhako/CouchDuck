@@ -49,7 +49,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke CritterSpawned CritterKilled`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -113,6 +113,10 @@ A duck with `swarm` in `ducks.json` is hundreds of birds. To Core it is one duck
 The pictures are made of letters in `ducks.json`: `#` is where birds are, `@` is where a leader is, and a letter is twice as high as wide.
 `CrowdShape` turns one into places in the air, in such an order that fewer birds still show all of it. `Crowd` moves the birds, `CrowdBodies` lets the dead ones fall, `CrowdDrawer` draws all of them with instancing, so none of them is a GameObject.
 `CrowdBoss` connects that to the events, `CrowdBuilder` builds it. `LeaderPlaces` knows which leader has which place, by the number of the duck because a `DuckView` is used again, `DuckView.Follow` lets it fly there, and `HitPlace` is where a hit shows. `ShotCaster` asks `Crowd.Meets` which bird a bullet gets to, after all other living ducks.
+A boss that is more than a duck with a lot of health has its own `IBossRules` (Core): `Swarm` for one with `swarm`, `Honker` for one with `honk` in `ducks.json`. `Wave` asks them what a shot costs and which specials get through.
+`Honker` goes round: quiet, a breath, a honk. Only a hit on the head during the honk counts. `Goose` turns the head to you and opens the beak, `GooseEffects` shows and plays everything else, `GooseBuilder` builds both.
+When she goes down, `Weather.StrikeAt` lights up the world and `Bolt` draws the lightning. Both follow `FlashMotion`, so it stays soft.
+A duck with `hatch` in `ducks.json` is an egg: when its time is up, `Wave` takes it away, publishes `EggHatched` and sends up what was in it, with the egg as `DuckSpawned.From`. Those ducks never count for the pass mark.
 
 ## The bonus duck
 `bonusDuck` and `bonusChance` in `levels.json` add a rare duck on top of a level. `LevelRun` (Core) decides whether it comes and in which wave, `Wave` decides when, never after the last group.

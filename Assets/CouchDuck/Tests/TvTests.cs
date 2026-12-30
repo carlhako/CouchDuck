@@ -236,6 +236,28 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_boss_that_honks_says_when_to_shoot()
+        {
+            Load();
+            var level = content.Level("one");
+            var boss = TestContent.Wave("plain", 1, 0);
+            (boss.boss, boss.secondsBetweenGroups) = ("granny", 1000f);
+            level.waves = new[] { boss };
+            hunt.StartLevel(level, 1);
+            hunt.Tick(0);
+            string Hint() => board.Page().Detail.Split('\n')[0];
+            Assert.That((board.Page().Headline, Hint()), Is.EqualTo(("0 / 5", "Wait for the honk")));
+            hunt.Tick(4);
+            Assert.That(Hint(), Is.EqualTo("Get ready..."));
+            hunt.Tick(1);
+            Assert.That(Hint(), Is.EqualTo("Now! Into the beak!"));
+            hunt.HitDuck(Me, 0, log.Of<DuckSpawned>().First().Duck, head: true);
+            Assert.That(board.Page().Headline, Is.EqualTo("1 / 5"));
+            hunt.Tick(2);
+            Assert.That(Hint(), Is.EqualTo("Wait for the honk"));
+        }
+
+        [Test]
         public void The_rest_before_a_boss_announces_it()
         {
             Load();

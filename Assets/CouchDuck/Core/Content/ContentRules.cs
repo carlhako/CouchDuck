@@ -34,6 +34,8 @@ namespace CouchDuck.Core.Content
                 Need(d.blastSeconds >= 0 && d.blastSeconds <= 1, $"duck {d.id}: blastSeconds must be from 0 to 1");
                 CheckFlight(d.flight, $"duck {d.id}", Need);
                 if (d.IsSwarm) SwarmRules.Check(content, d, Need);
+                if (d.Honks) HonkRules.CheckHonk(d, Need);
+                if (d.IsEgg) HonkRules.CheckEgg(content, d, Need);
             }
 
             foreach (var level in content.Levels)
@@ -195,9 +197,11 @@ namespace CouchDuck.Core.Content
                 return;
             }
 
+            // One that honks loses the same to every gun.
+            var everyShotIsOne = wave.HasBoss && content.Duck(wave.boss).Honks;
             // With the best guns in the shop on the couch. Whether a cheaper loadout is enough is a balance question.
             var killable = content.Shop.SelectMany(i => content.Weapons.Where(w => w.id == i.weapon && w.damage > 0))
-                .Select(w => (w.ammoPerWave, perShot: w.damage * Math.Max(1, w.pellets)))
+                .Select(w => (w.ammoPerWave, perShot: everyShotIsOne ? 1 : w.damage * Math.Max(1, w.pellets)))
                 .Select(w => w.ammoPerWave / ((health + w.perShot - 1) / w.perShot))
                 .OrderByDescending(kills => kills).Take(ItemDef.Slots.Length).Sum();
             need(killable >= Math.Max(1, wave.passMark), $"{name}: too little ammo to reach the pass mark");

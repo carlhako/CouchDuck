@@ -14,7 +14,7 @@ namespace CouchDuck.Editor
         // Every duck has this many different quacks.
         const int Quacks = 4;
 
-        public static void Build(HuntRunner runner, Lake lake, CritterPack critters)
+        public static void Build(HuntRunner runner, Lake lake, CritterPack critters, Weather weather)
         {
             var root = new GameObject("Ducks").transform;
             var flock = root.gameObject.AddComponent<DuckFlock>();
@@ -26,6 +26,8 @@ namespace CouchDuck.Editor
                 BuildDuck(root, "balloon", 0.37f, 1.1f, 0.03f, new Vector3(0f, 0.32f, 0.36f), 0.14f),
                 BuildDuck(root, "golden", 0.27f, 1.35f, -0.02f, new Vector3(0f, 0.2f, 0.43f), 0.17f),
                 AirshipBuilder.Build(root),
+                GooseBuilder.Build(root),
+                GooseBuilder.BuildEgg(root),
                 CrowdBuilder.BuildLeader(root),
                 CrowdBuilder.BuildBoss(root),
             });
@@ -38,6 +40,7 @@ namespace CouchDuck.Editor
             AddClangs(runner, flock);
             SpecialsBuilder.Add(runner, flock);
             AirshipBuilder.AddEffects(runner, flock);
+            GooseBuilder.AddEffects(runner, flock, feathers, weather);
             var crowd = CrowdBuilder.Add(runner, flock, lake, feathers);
             LakeBuilder.AddSplashes(lake, flock, critters, GoreBuilder.Add(runner, lake, flock, critters), crowd);
         }

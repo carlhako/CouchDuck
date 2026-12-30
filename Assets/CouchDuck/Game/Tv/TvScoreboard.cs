@@ -16,6 +16,8 @@ namespace CouchDuck.Game.Tv
         int bossHealthLeft;
         // A boss that is a swarm has just lost a leader.
         bool apart;
+        // What the beak of a boss that honks is doing.
+        HonkPhase honk;
         int points;
         bool resting;
 
@@ -31,6 +33,7 @@ namespace CouchDuck.Game.Tv
             events.Subscribe<DuckHit>(OnHit);
             events.Subscribe<SwarmBroke>(_ => SwarmIs(true));
             events.Subscribe<SwarmFormed>(_ => SwarmIs(false));
+            events.Subscribe<BossHonk>(OnHonk);
             events.Subscribe<DuckKilled>(OnKill);
             events.Subscribe<BossDrivenOff>(OnDrivenOff);
             events.Subscribe<WaveEnded>(OnWaveEnded);
@@ -68,7 +71,18 @@ namespace CouchDuck.Game.Tv
             return page;
         }
 
-        string WhatToHit() => !content.Duck(wave.Boss).IsSwarm ? "Hit the targets on it!" : "birds left\n" + (apart ? "Now shoot into the flock!" : "Shoot a glowing leader!");
+        string WhatToHit()
+        {
+            var boss = content.Duck(wave.Boss);
+            if (boss.Honks) return honk == HonkPhase.Honk ? "Now! Into the beak!" : honk == HonkPhase.Breath ? "Get ready..." : "Wait for the honk";
+            return !boss.IsSwarm ? "Hit the targets on it!" : "birds left\n" + (apart ? "Now shoot into the flock!" : "Shoot a glowing leader!");
+        }
+
+        void OnHonk(BossHonk now)
+        {
+            honk = now.Phase;
+            Changed?.Invoke();
+        }
 
         void SwarmIs(bool brokenApart)
         {
@@ -80,7 +94,7 @@ namespace CouchDuck.Game.Tv
 
         void OnWave(WaveStarted started)
         {
-            (wave, killed, resting) = (started, 0, false);
+            (wave, killed, resting, honk) = (started, 0, false, HonkPhase.Quiet);
             if (started.Boss != null) bossHealthLeft = content.Duck(started.Boss).health;
             Changed?.Invoke();
         }
