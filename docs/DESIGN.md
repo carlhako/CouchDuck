@@ -45,8 +45,7 @@ One idea per level. The six that came last, all of it proposed:
 | 13. Iron rain | Mostly bucket ducks. In the third wave balloon ducks can blow them up for you |
 | 14. Egg hunt | The eggs of Mother Goose, before you meet her. Shoot them in 4 seconds, or three teals hatch that do not count for the pass mark |
 
-A rough calculation says that two plain pistols get through up to level 10 with some luck, and hardly through the storm. With every upgrade but damage it is all doable.
-Only aim and speed are in it, so the balance bot has to do that better.
+`tools/balance.ps1` shows how hard each level is for one pistol, for a new player who gets there, and with everything.
 
 ## Ducks (proposed)
 

@@ -59,6 +59,12 @@ Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `PlayLog` writes every level, wave and boss to the log of the game, `AppData/LocalLow/CouchDuck/CouchDuck/Player.log`. Look there first when the owner saw something odd: search for `CouchDuck:`.
 `CouchDuck.exe -mouse -level dawn-5 -wave 2` starts the built game right in that wave (`TestStart`). `tools/headset.ps1` does that for every boss after every build, to see that they come up outside the editor too.
 
+## The balance bot
+`tools/balance.ps1` runs `Editor/Balance` in the editor, without playing the scene. `BotGame` plays one level with a real `Hunt`, the real `FlightPath` and `Crowd`, and the hit
+shapes out of the scene. `BotSky` and `BotGun` do again what `DuckFlock`, `DuckSpecials`, `Explosions`, `CrowdBoss`, `Gun` and `ShotCaster` do in the scene, so change them together.
+`BotPlayer` decides what to shoot at, and has to learn every boss with rules of its own. `BotSkill` says how good it is, set by the logged games of the owner.
+`BotCareer` plays from the first level to the last and buys guns on the way, for the prices.
+
 ## The TV
 `Tv` picks the page and starts levels. `TvPages` (levels, shop, guns, upgrades, results) and `TvScoreboard` (during a level) write a `TvPage`,
 which is only text and buttons, so tests can read it. `TvScreen` puts it on a texture with UI Toolkit, at most once per frame, and `TvLayout` changes only the words if the rest stays the same. The looks are in `Tv.tss`.

@@ -80,7 +80,10 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 - [ ] Find out why the TV sometimes stays empty for a whole run. Seen in two pictures made in mouse mode, once in the editor and once in the built game, with no error in the log. 16 more starts of the built game were all fine
 - [x] Third boss: Mother Goose. Only shots into her open beak while she honks count, or an egg that explodes next to her. She flees once and comes back with a black eye. It is the new level `storm-5`, "The Goose". Her fight takes about 4 ms per frame, measured like the 60 ducks in M4
 - [x] 15 levels, on the TV one chapter at a time. New are `sunset-3`, `sunset-4` and `storm-1` to `storm-4`, see the list in DESIGN. `dawn-2` and `dawn-3` have the look `dawn` again
-- [ ] Balance bot and price tuning
+- [x] Balance bot: `tools/balance.ps1` plays every level by the real rules in under a minute. It aims about like the owner
+- [ ] Tune the levels and prices with it. What it found first, not changed yet: "Rush hour" and "Migration" take a new player about 10 tries, "Egg hunt" fails half the time
+  even with everything, "The Goose" can be beaten with one pistol, and the rifle and the sniper rifle only come near or after the end of the game.
+  The bot earns only about half of what the owner got in The Flock, so guns come sooner for a real player
 
 **Try it:** play all 15 levels start to finish.
 

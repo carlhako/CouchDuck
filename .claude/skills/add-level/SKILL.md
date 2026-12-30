@@ -37,6 +37,7 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 ## Steps
 1. Write the entry. Put it in the right place in the list, because the order is what unlocks.
 2. `tools/check.ps1`. It catches misspelled fields and ducks, pass marks above the duck count and too little ammo.
+   Then `tools/balance.ps1 -Level <id>`, and once without `-Level` to compare it with the levels around it.
 3. The TV fits 6 levels per chapter (2 rows of 3). Every chapter has 5, with the boss at the end. Putting a new one in the middle locks the levels after it
    for people who have not passed it yet, unless they passed the one right before.
 4. `tools/shot.ps1` and look at the levels page: the name must fit its button.
