@@ -217,6 +217,25 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_swarm_says_what_to_shoot_at()
+        {
+            Load();
+            var level = content.Level("one");
+            var boss = TestContent.Wave("plain", 1, 0);
+            boss.boss = "cloud";
+            level.waves = new[] { boss };
+            var leader = -1;
+            hunt.Events.Subscribe<DuckSpawned>(duck => leader = duck.Leads ? duck.Duck : leader);
+            hunt.StartLevel(level, 1);
+            hunt.Tick(0);
+            Assert.That(board.Page().Detail, Does.StartWith("birds left\nShoot a glowing leader!"));
+            hunt.HitDuck(Me, 0, leader);
+            Assert.That(board.Page().Detail, Does.StartWith("birds left\nNow shoot into the flock!"));
+            hunt.Tick(4);
+            Assert.That((board.Page().Headline, board.Page().Detail.Split('\n')[1]), Is.EqualTo(("10", "Shoot a glowing leader!")));
+        }
+
+        [Test]
         public void The_rest_before_a_boss_announces_it()
         {
             Load();

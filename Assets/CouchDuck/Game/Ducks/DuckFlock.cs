@@ -25,6 +25,8 @@ namespace CouchDuck.Game.Ducks
 
         public DuckView[] Templates => templates;
         public IReadOnlyList<DuckView> Flying => flying;
+        /// <summary>The ones that a special or an explosion can get to. Core has the last word.</summary>
+        public IEnumerable<DuckView> InReach => flying.Where(view => !view.Follows && view.Crowd == null);
         public IReadOnlyList<DuckView> Retreating => retreating;
         /// <summary>Shot, and not on the ground yet.</summary>
         public IEnumerable<DuckView> Tumbling => dropped.Where(view => view.Tumbling);
@@ -136,6 +138,7 @@ namespace CouchDuck.Game.Ducks
             var boss = spawned.From >= 0 ? Find(spawned.From) : null;
             var view = Rested(spawned.DuckType);
             flying.Add(view);
+            view.Leads = spawned.Leads;
             view.Launch(spawned.Duck, new FlightPath(flight, spawned.PathSeed, boss != null ? boss.Hatch : (Vector3?)null), spawned.Speed);
             Launched?.Invoke(view);
         }

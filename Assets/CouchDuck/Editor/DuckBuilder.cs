@@ -26,16 +26,20 @@ namespace CouchDuck.Editor
                 BuildDuck(root, "balloon", 0.37f, 1.1f, 0.03f, new Vector3(0f, 0.32f, 0.36f), 0.14f),
                 BuildDuck(root, "golden", 0.27f, 1.35f, -0.02f, new Vector3(0f, 0.2f, 0.43f), 0.17f),
                 AirshipBuilder.Build(root),
+                CrowdBuilder.BuildLeader(root),
+                CrowdBuilder.BuildBoss(root),
             });
 
             var speakers = Enumerable.Range(1, EffectSpeakers)
                 .Select(i => Speaker(BuildParts.Child($"Effect speaker {i}", root).gameObject)).ToArray();
-            root.gameObject.AddComponent<DuckEffects>().Configure(flock, FeatherBuilder.Build(runner, lake, root, flock.Templates.Select(duck => duck.Type).ToArray()), speakers,
+            var feathers = FeatherBuilder.Build(runner, lake, root, flock.Templates.Select(duck => duck.Type).ToArray());
+            root.gameObject.AddComponent<DuckEffects>().Configure(flock, feathers, speakers,
                 BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"), BuildParts.Sound("duck_splash"));
             AddClangs(runner, flock);
             SpecialsBuilder.Add(runner, flock);
             AirshipBuilder.AddEffects(runner, flock);
-            LakeBuilder.AddSplashes(lake, flock, critters, GoreBuilder.Add(runner, lake, flock, critters));
+            var crowd = CrowdBuilder.Add(runner, flock, lake, feathers);
+            LakeBuilder.AddSplashes(lake, flock, critters, GoreBuilder.Add(runner, lake, flock, critters), crowd);
         }
 
         static void AddClangs(HuntRunner runner, DuckFlock flock)

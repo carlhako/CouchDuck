@@ -99,6 +99,44 @@ namespace CouchDuck.Tests
             Assert.That(end.z, Is.EqualTo(9.5f).Within(0.01f));
         }
 
+        /// <summary>Two birds right behind each other, in the middle of a big ball that has to be hit first.</summary>
+        DuckTarget CrowdOfTwo(float z)
+        {
+            var def = new Core.Ducks.SwarmShapeDef { name = "dot", rows = new[] { "#" } };
+            var crowd = new Crowd(new[] { new CrowdShape(def, 2, 0.01f) }, 2, 0);
+            crowd.Arrive(new Crowd.Course { Middle = Here + Vector3.forward * z, Size = 1f });
+            var duck = Duck(0f, z);
+            duck.GetComponent<SphereCollider>().radius = 5f;
+            duck.Crowd = crowd;
+            return duck;
+        }
+
+        [Test]
+        public void In_a_crowd_a_bullet_hits_a_bird_and_not_the_air_between_them()
+        {
+            var crowd = CrowdOfTwo(20f);
+            Assert.That(Shoot(out var end), Is.EqualTo(crowd));
+            Assert.That(end.z, Is.EqualTo(20f).Within(0.1f));
+            Assert.That(ShotCaster.Cast(new Ray(Here, new Vector3(0.1f, 0f, 1f)), Help, Range, out _), Is.Null, "inside the ball, but past the birds");
+        }
+
+        [TestCase(10f)]
+        [TestCase(40f)]
+        public void Any_other_duck_goes_before_a_crowd(float z)
+        {
+            CrowdOfTwo(20f);
+            var duck = Duck(0f, z);
+            Assert.That(Shoot(out _), Is.EqualTo(duck));
+        }
+
+        [Test]
+        public void A_piercing_bullet_gets_the_ducks_and_the_crowd()
+        {
+            var crowd = CrowdOfTwo(20f);
+            var duck = Duck(0f, 30f);
+            Assert.That(ShootThrough(out _), Is.EqualTo(new[] { duck, crowd }));
+        }
+
         static List<DuckTarget> ShootThrough(out Vector3 end)
         {
             var ducks = new List<DuckTarget>();

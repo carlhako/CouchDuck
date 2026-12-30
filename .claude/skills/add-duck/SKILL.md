@@ -37,6 +37,7 @@ A duck that only differs in numbers, looks and sound needs no other code. Otherw
 | Rules: carries something | Core, with tests first. Add a field to `DuckDef`, check it in `ContentRules`, announce it with an event |
 | A boss: has to go down, ducks come out of it | `boss` in a wave of `levels.json`, no code. See `dawn-5` |
 | A big machine that is only hurt on its targets | `airship` in `ducks.json`, targets and extra hit shapes in `Editor/AirshipBuilder.cs`. See the blimp |
+| Hundreds of birds that fly as one | `swarm` in `ducks.json` with its pictures, looks and sounds in `Editor/CrowdBuilder.cs`. The model is one bird, `KIND = "swarm bird"`. See The Flock |
 | Much bigger than a duck | `SetBulk` in the builder, and `growDistance` in its flight, or it pops up out of nowhere |
 | A zigzag | `zigzagWidth`, `zigzagHeight` and `zigzagLength` in `ducks.json`, no code. See the teal |
 | Something hard on its head, so no headshots | `hardHead` in `ducks.json`, no code. See the bucket duck |

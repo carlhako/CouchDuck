@@ -41,6 +41,8 @@ One marsh, on the shore of a lake with trees around it, three looks. Changing li
 | Bucket duck | 3 | 30 | Slow, with a metal bucket on its head. A shot on the bucket clangs and is an ordinary hit, never a headshot |
 | Balloon duck | 1 | 25 | Slow and round, it swallowed a balloon. Explodes when it dies and takes the ducks near it along |
 | Duck Blimp | 10 | 250 each time | The first boss, an airship nine metres long. See Bosses |
+| The Flock | 240 | 400 each time | The second boss, 300 small dark birds that fly as one. See Bosses |
+| Leader | 1 | 40 | Holds The Flock together. Dressed as the head of a marching band, with a light around it. Only comes with that boss |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark. Slim, with a crown and long tail feathers. Little bells ring in its quack |
 
 Leaving: a duck that got past you flies on to 60 to 70 metres and shrinks away over the last 15. That keeps it in view for about 7 seconds after it passed,
@@ -68,6 +70,16 @@ The TV marks boss levels with "Boss" in the list, and says in which wave the bos
 - The second time it burns, blows up bit by bit, sinks nose first into the lake and floats there upside down until the next level starts. The explosion takes ducks within 12 m along.
 - It never bleeds.
 - Ducks come out in threes every 4 seconds, and in fours every 3.5 seconds the second time. The owner beat it easily with fully upgraded guns and asked for more ducks than the first version had (8 and then 15 in all).
+
+**The Flock** (`sunset-5`), all of it proposed: 300 small dark birds that make one big picture in the sky, a duck, a fist or a skull, and change to another one every 9 seconds. It takes about 45 seconds to cross the marsh.
+- While they are together every shot takes one bird, whatever gun it is. It leaves a hole, and then they close up, so the picture gets smaller and smaller.
+- Three leaders with a bright light around them hold it together. They fly in small circles in front of it. Shoot one and the flock flies apart for 5 seconds. Then a bullet takes 15 birds, and a shotgun 4 for every pellet.
+- One break costs them 60 birds at most, and then they pull together again, however good your gun is. New leaders come up for the ones you shot.
+- With 240 birds gone it is beaten. That is 4 leaders and 16 good shots, which fits in the 24 rounds of one pistol. The TV counts down how many are left.
+- Specials and explosions reach neither the flock nor its leaders, or finished guns would win by themselves. The Duck Blimp was too easy that way.
+- An ordinary duck in front of or behind the crowd gets the bullet first, and so do the leaders, so you never lose a good shot to the crowd.
+- Dead birds rain down and lie in the marsh until the next level starts.
+- The first time what is left of it flees. In the next wave all 300 are back, a bit faster and with more ducks around them. The second time the rest fly home.
 
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 

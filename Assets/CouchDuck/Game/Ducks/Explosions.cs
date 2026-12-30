@@ -45,7 +45,7 @@ namespace CouchDuck.Game.Ducks
             var origin = flock.Find(exploded.Duck);
             if (origin == null) return;
             var from = origin.transform.position;
-            foreach (var (duck, _) in DuckSpecials.Closest(flock.Flying.Select(d => (d.Duck, d.transform.position)), from, exploded.Reach, 0))
+            foreach (var (duck, _) in DuckSpecials.Closest(flock.InReach.Select(d => (d.Duck, d.transform.position)), from, exploded.Reach, 0))
                 runner.Hunt.BlastReached(exploded, duck);
 
             blast.Boom(from, exploded.Reach);

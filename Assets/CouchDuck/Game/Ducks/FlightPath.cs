@@ -30,9 +30,10 @@ namespace CouchDuck.Game.Ducks
         public float Length => flown[Steps];
 
         /// <param name="from">Where it starts, for a duck that comes out of a boss. Otherwise it flies in from the side.</param>
-        public FlightPath(FlightDef def, int seed, Vector3? from = null)
+        /// <param name="grown">It has been around for a while, so it does not have to grow first.</param>
+        public FlightPath(FlightDef def, int seed, Vector3? from = null, bool grown = false)
         {
-            growMetres = def.growDistance > 0f ? def.growDistance : UsualGrowMetres;
+            growMetres = grown ? 0.001f : def.growDistance > 0f ? def.growDistance : UsualGrowMetres;
             shrinkMetres = def.shrinkDistance;
             var random = new System.Random(seed);
             float Pick(RangeDef range) => Mathf.Lerp(range.min, range.max, (float)random.NextDouble());

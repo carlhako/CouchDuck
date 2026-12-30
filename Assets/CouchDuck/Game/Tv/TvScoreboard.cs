@@ -14,6 +14,8 @@ namespace CouchDuck.Game.Tv
         int killed;
         // Of the boss, if there is one in this wave.
         int bossHealthLeft;
+        // A boss that is a swarm has just lost a leader.
+        bool apart;
         int points;
         bool resting;
 
@@ -27,6 +29,8 @@ namespace CouchDuck.Game.Tv
             events.Subscribe<LevelStarted>(OnLevel);
             events.Subscribe<WaveStarted>(OnWave);
             events.Subscribe<DuckHit>(OnHit);
+            events.Subscribe<SwarmBroke>(_ => SwarmIs(true));
+            events.Subscribe<SwarmFormed>(_ => SwarmIs(false));
             events.Subscribe<DuckKilled>(OnKill);
             events.Subscribe<BossDrivenOff>(OnDrivenOff);
             events.Subscribe<WaveEnded>(OnWaveEnded);
@@ -49,9 +53,10 @@ namespace CouchDuck.Game.Tv
             if (wave.Boss != null)
             {
                 var health = content.Duck(wave.Boss).health;
-                page.Headline = $"{health - bossHealthLeft} / {health}";
+                // Hundreds of birds twice do not fit on the screen.
+                page.Headline = content.Duck(wave.Boss).IsSwarm ? $"{bossHealthLeft}" : $"{health - bossHealthLeft} / {health}";
                 page.HugeHeadline = true;
-                page.Detail = (bossHealthLeft > 0 ? "Hit the targets on it!" : "You got it!") + $"\n{total}";
+                page.Detail = (bossHealthLeft > 0 ? WhatToHit() : "You got it!") + $"\n{total}";
                 return page;
             }
 
@@ -61,6 +66,14 @@ namespace CouchDuck.Game.Tv
             var bossWave = Array.FindIndex(content.Level(level).waves, wave.Wave, w => w.HasBoss) + 1;
             page.Detail = (missing > 0 ? $"{missing} more to pass" : "Passed! Keep going") + $"\n{total}" + (bossWave > 0 ? $", boss in wave {bossWave}" : "");
             return page;
+        }
+
+        string WhatToHit() => !content.Duck(wave.Boss).IsSwarm ? "Hit the targets on it!" : "birds left\n" + (apart ? "Now shoot into the flock!" : "Shoot a glowing leader!");
+
+        void SwarmIs(bool brokenApart)
+        {
+            apart = brokenApart;
+            Changed?.Invoke();
         }
 
         void OnLevel(LevelStarted started) => (level, points) = (started.Level, 0);

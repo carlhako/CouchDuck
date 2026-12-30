@@ -60,8 +60,29 @@ namespace CouchDuck.Core
         public readonly float Speed;
         /// <summary>The boss it comes out of, or -1 if it flies in by itself.</summary>
         public readonly int From;
-        public DuckSpawned(int duck, string duckType, int pathSeed, float speed, int from) =>
-            (Duck, DuckType, PathSeed, Speed, From) = (duck, duckType, pathSeed, speed, from);
+        /// <summary>It does not fly its own way, but leads the swarm it comes out of.</summary>
+        public readonly bool Leads;
+        public DuckSpawned(int duck, string duckType, int pathSeed, float speed, int from, bool leads) =>
+            (Duck, DuckType, PathSeed, Speed, From, Leads) = (duck, duckType, pathSeed, speed, from, leads);
+    }
+
+    /// <summary>A swarm turns into this shape, also when it first comes up. Its new leaders follow.</summary>
+    public readonly struct SwarmFormed
+    {
+        public readonly int Duck;
+        public readonly string Shape;
+        public SwarmFormed(int duck, string shape) => (Duck, Shape) = (duck, shape);
+    }
+
+    /// <summary>A swarm lost a leader and flies apart. Now is the time to shoot into it, until its next SwarmFormed.</summary>
+    public readonly struct SwarmBroke
+    {
+        /// <summary>Who shot the leader.</summary>
+        public readonly PlayerId Player;
+        public readonly int Duck;
+        /// <summary>At most. It closes up sooner if it loses a lot of birds.</summary>
+        public readonly float Seconds;
+        public SwarmBroke(PlayerId player, int duck, float seconds) => (Player, Duck, Seconds) = (player, duck, seconds);
     }
 
     /// <summary>A shot on an airship that missed its targets. It does nothing at all.</summary>

@@ -19,6 +19,8 @@ namespace CouchDuck.Game.Boot
             {
                 if (duck.DuckType == boss) Write($"boss {boss} is up");
             });
+            events.Subscribe<SwarmFormed>(swarm => Write($"the flock is a {swarm.Shape}"));
+            events.Subscribe<SwarmBroke>(_ => Write("the flock broke apart"));
             events.Subscribe<WaveEnded>(wave => Write($"wave {(wave.Passed ? "passed" : "failed")}, {wave.Killed} of {wave.PassMark}"));
             events.Subscribe<LevelEnded>(level => Write($"level {level.Level} {(level.Passed ? "passed" : "failed")}, {level.Points} points"));
         }

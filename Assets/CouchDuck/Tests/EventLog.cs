@@ -28,6 +28,8 @@ namespace CouchDuck.Tests
             Record<DuckExploded>();
             Record<DuckBlownUp>();
             Record<ShotBounced>();
+            Record<SwarmFormed>();
+            Record<SwarmBroke>();
             Record<BossDrivenOff>();
             Record<DuckEscaped>();
             Record<WaveStarted>();
@@ -72,6 +74,16 @@ namespace CouchDuck.Tests
                 new Core.Ducks.DuckDef { id = "helmet", health = 2, points = 30, hardHead = true, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "bomb", health = 1, points = 20, blastReach = 5f, blastDamage = 3, blastSeconds = 0.2f, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "zeppelin", health = 3, points = 50, airship = true, flight = Flight() },
+                new Core.Ducks.DuckDef
+                {
+                    id = "cloud", health = 10, points = 200, flight = Flight(),
+                    swarm = new Core.Ducks.SwarmDef
+                    {
+                        birds = 14, leader = "guide", leaders = 2, breakSeconds = 3f, breakLoss = 5, bulletLoss = 3, pelletLoss = 2, shapeSeconds = 6f, width = 10f,
+                        shapes = new[] { Shape("box", "####", "@##@"), Shape("line", "@######@") },
+                    },
+                },
+                new Core.Ducks.DuckDef { id = "guide", health = 1, points = 20, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "prize", health = 1, points = 100, flight = Flight() },
             },
             new[]
@@ -109,6 +121,8 @@ namespace CouchDuck.Tests
             skyHigh = "#4080c0", skyLow = "#c0e0ff", skyGlow = "#ffffff", cloudColour = "#ffffff",
             haze = "#c0e0ff", water = "#204040", farShore = "#304030",
         };
+
+        static Core.Ducks.SwarmShapeDef Shape(string name, params string[] rows) => new Core.Ducks.SwarmShapeDef { name = name, rows = rows };
 
         /// <summary>Two steps, for 10 and 20.</summary>
         public static Core.Economy.UpgradeDef Upgrade(string weapon, string track, string stat, float add) => new Core.Economy.UpgradeDef

@@ -1,7 +1,8 @@
-"""Makes every sound in the game. Run: python art/sounds.py
+"""Makes every sound in the game. Run: python art/sounds.py, or add the start of a name to make only those: python art/sounds.py blimp
 The guns are in gun_sounds.py. Nearly everything starts from a real recording in art/recordings."""
 import math
 import random
+import sys
 
 from gun_sounds import GUN_SOUNDS
 from recorded import bend, cut, echo, press, thin
@@ -167,6 +168,111 @@ def airship(name, speed, horn):
     add(track, bend(cut("bike_horn", 0.01, 0.42), horn, horn * 0.86), at=0.04, gain=0.55)
     add(track, tone(len(voice) / RATE, 0.5, 74, 58, 0.3), gain=0.45)
     return echo(press(track, 2), len(track) / RATE + 0.9, 0.25)
+
+
+def crowd(rng, name, count, seconds, speed, gain=0.5):
+    """Lots of small ducks at once. No two of them quack at the same speed."""
+    track = silence(seconds + 0.6)
+    for i in range(count):
+        voice = quack(rng.choice(("quack_1", "quack_2", "quack_3", "quack_4", name)), speed * rng.uniform(0.85, 1.25))
+        add(track, voice, at=rng.uniform(0, seconds), gain=gain * rng.uniform(0.3, 1))
+    return track
+
+
+def flock_quack_1(rng):
+    return crowd(rng, "quack_1", 14, 0.7, 1.45)
+
+
+def flock_quack_2(rng):
+    return crowd(rng, "quack_2", 16, 0.8, 1.55)
+
+
+def flock_quack_3(rng):
+    return crowd(rng, "quack_3", 12, 0.6, 1.4)
+
+
+def flock_quack_4(rng):
+    return crowd(rng, "quack_startled", 15, 0.8, 1.5)
+
+
+def flock_wings(rng):
+    """Six hundred wings. It goes on and on: every beat fits a whole number of times, and the noise fades over from its end into its start."""
+    seconds, over = 3.0, int(RATE * 0.4)
+    count = int(RATE * seconds)
+    air = noise(rng, seconds + 0.4, 1e6, low=1500, high=250)
+    for i in range(over):
+        air[i] = air[i] * math.sqrt(i / over) + air[count + i] * math.sqrt(1 - i / over)
+    # Groups of them that beat at nearly the same speed.
+    beats = [(rng.randint(20, 34), rng.uniform(0, 2 * math.pi)) for _ in range(9)]
+    return [air[i] * (0.35 + sum(max(0.0, math.sin(2 * math.pi * times * i / count + start)) ** 2 for times, start in beats) / 5) for i in range(count)]
+
+
+def flock_form(rng):
+    """They pull together: a rush of wings that swells up and stops at once."""
+    track = silence(1.5)
+    air = noise(rng, 1.2, 1e6, low=2600, high=400)
+    size = len(air)
+    add(track, [v * (i / size) ** 2 * (0.6 + 0.4 * math.sin(2 * math.pi * (9 + 14 * i / size) * i / RATE)) * min(1, (size - i) / 1500) for i, v in enumerate(air)], gain=2.2)
+    add(track, bend(cut("whoosh", speed=0.8), 0.8, 1.3), at=0.55, gain=0.7)
+    add(track, tone(0.35, 0.12, 95, 60, 0.05), at=1.15, gain=0.5)
+    return track
+
+
+def flock_break(rng):
+    """The leader is gone and everybody screams: a big gust, and a hundred startled quacks that spread out."""
+    track = silence(2.6)
+    add(track, cut("whoosh", speed=0.62), gain=0.9)
+    gust = noise(rng, 1.8, 0.5, low=3000, high=300)
+    add(track, [v * min(1, i / 1200) for i, v in enumerate(gust)], gain=1.5)
+    for i in range(46):
+        name = rng.choice(("quack_startled", "quack_1", "quack_3", "quack_startled"))
+        add(track, quack(name, rng.uniform(1.4, 2.2)), at=0.03 + 1.7 * rng.random() ** 1.7, gain=0.5 * rng.uniform(0.4, 1))
+    return press(track, 1.8)
+
+
+def flock_hit(rng):
+    """A shot into the crowd: a wet smack, and a row of small ones after it as they bump into each other."""
+    track = silence(0.75)
+    add(track, cut("splat_wet", 0.1, 0.3, 1.2), gain=0.8)
+    for i in range(6):
+        add(track, cut("body_fall", 0.16, 0.12, rng.uniform(1.5, 2.1)), at=0.03 + 0.055 * i + rng.uniform(0, 0.02), gain=0.7 * 0.85 ** i)
+        add(track, quack("quack_startled", rng.uniform(1.8, 2.3)), at=0.05 + 0.06 * i, gain=0.18)
+    return press(track, 1.8)
+
+
+def flock_beaten(rng):
+    """No shape left to make. They all fly home, and the quacks get fewer and higher."""
+    track = silence(4.0)
+    gust = noise(rng, 3.6, 1.1, low=2400, high=300)
+    add(track, [v * min(1, i / 6000) for i, v in enumerate(gust)], gain=1.2)
+    for i in range(38):
+        when = 3.0 * rng.random() ** 1.4
+        add(track, quack(rng.choice(("quack_laugh", "quack_1", "quack_startled")), rng.uniform(1.5, 1.8) + 0.25 * when)[: RATE // 2], at=when, gain=0.5 * (1 - when / 3.6))
+    return track
+
+
+def order(name, speed):
+    """A quack that is used to being obeyed, and a blow on the horn of the band."""
+    voice = quack(name, speed)
+    track = list(voice) + silence(0.35)
+    add(track, bend(thin(cut("bugle_d5", 0.0, 0.28), 300), 1.5, 1.52), at=0.06, gain=0.45)
+    return track
+
+
+def leader_quack_1(rng):
+    return order("quack_1", 0.95)
+
+
+def leader_quack_2(rng):
+    return order("quack_2", 0.98)
+
+
+def leader_quack_3(rng):
+    return order("quack_3", 0.92)
+
+
+def leader_quack_4(rng):
+    return order("quack_startled", 1.0)
 
 
 def blimp_quack_1(rng):
@@ -481,6 +587,9 @@ SOUNDS = {
     golden_quack_1: 0.55, golden_quack_2: 0.55, golden_quack_3: 0.55, golden_quack_4: 0.55,
     blimp_quack_1: 0.58, blimp_quack_2: 0.58, blimp_quack_3: 0.58, blimp_quack_4: 0.58,
     blimp_drone: 0.35, blimp_boing: 0.5, blimp_hiss: 0.6, blimp_flee: 0.6, blimp_crash: 0.8,
+    flock_quack_1: 0.5, flock_quack_2: 0.5, flock_quack_3: 0.5, flock_quack_4: 0.5,
+    flock_wings: 0.4, flock_form: 0.55, flock_break: 0.7, flock_hit: 0.6, flock_beaten: 0.6,
+    leader_quack_1: 0.58, leader_quack_2: 0.58, leader_quack_3: 0.58, leader_quack_4: 0.58,
     duck_clang: 0.6, duck_bang: 0.65, bonus_hit: 0.55,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     critter_hit: 0.6,
@@ -491,12 +600,15 @@ SOUNDS = {
 }
 
 # These go on and on.
-LOOPS = {rain, blimp_drone}
+LOOPS = {rain, blimp_drone, flock_wings}
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    # Without names, all of them.
     for make, peak in SOUNDS.items():
+        if sys.argv[1:] and not make.__name__.startswith(tuple(sys.argv[1:])):
+            continue
         # Seeded by name, so running this again gives exactly the same files.
         save(make.__name__, make(random.Random(make.__name__)), peak, make in LOOPS)
         print("made", make.__name__)

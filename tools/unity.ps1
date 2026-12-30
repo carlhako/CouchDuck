@@ -47,19 +47,20 @@ function Build-Game($Name) {
 
     # Unity says itself that these are not for players.
     Get-ChildItem $folder -Directory | Where-Object { $_.Name -match 'DoNotShip|BackUpThisFolder' } | Remove-Item -Recurse -Force
-    Test-Build "$folder\CouchDuck.exe"
+    Test-Build "$folder\CouchDuck.exe" 'dawn-5' 2 'blimp'
+    Test-Build "$folder\CouchDuck.exe" 'sunset-5' 2 'flock'
 }
 
-# Only for Build-Game: plays the built game with the mouse for a few seconds, starting at the first boss. Some mistakes only show outside the editor.
-function Test-Build($Exe) {
-    $log = Join-Path $OutDir 'build.log'
+# Only for Build-Game: plays the built game with the mouse for a few seconds, starting at a boss. Some mistakes only show outside the editor.
+function Test-Build($Exe, $Level, $Wave, $Boss) {
+    $log = Join-Path $OutDir "build_$Boss.log"
     Set-Content $log ''
-    $game = Start-Process $Exe -ArgumentList "-mouse -level dawn-5 -wave 2 -logFile `"$log`"" -PassThru
+    $game = Start-Process $Exe -ArgumentList "-mouse -level $Level -wave $Wave -logFile `"$log`"" -PassThru
     try {
         $end = (Get-Date).AddSeconds(30)
         do {
             Start-Sleep -Milliseconds 500
-            $started = Select-String $log -Pattern '^CouchDuck: boss blimp is up' -Quiet
+            $started = Select-String $log -Pattern "^CouchDuck: boss $Boss is up" -Quiet
         } until ($started -or $game.HasExited -or (Get-Date) -gt $end)
         # Time to draw some pictures.
         Start-Sleep -Seconds 4

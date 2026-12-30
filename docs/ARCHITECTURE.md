@@ -49,7 +49,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff CritterSpawned CritterKilled`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke CritterSpawned CritterKilled`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -57,7 +57,7 @@ Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 
 ## What happened in a game
 `PlayLog` writes every level, wave and boss to the log of the game, `AppData/LocalLow/CouchDuck/CouchDuck/Player.log`. Look there first when the owner saw something odd: search for `CouchDuck:`.
-`CouchDuck.exe -mouse -level dawn-5 -wave 2` starts the built game right in that wave (`TestStart`). `tools/headset.ps1` does that after every build, to see that the boss comes up outside the editor too.
+`CouchDuck.exe -mouse -level dawn-5 -wave 2` starts the built game right in that wave (`TestStart`). `tools/headset.ps1` does that for every boss after every build, to see that they come up outside the editor too.
 
 ## The TV
 `Tv` picks the page and starts levels. `TvPages` (levels, shop, guns, upgrades, results) and `TvScoreboard` (during a level) write a `TvPage`,
@@ -109,6 +109,10 @@ and `FlightPath` then starts at its `Hatch`. If the same boss comes again in a l
 A duck with `airship` in `ducks.json` is only hurt on its targets. `DuckTarget.IsHeadshot` answers for a target like for a head, Core decides what it means, and `ShotBounced` is a shot that did nothing.
 `AirshipBuilder` places the targets, `art/models/blimp.py` paints them, `AirshipTests` checks that they match. `Airship` has the propeller, plasters and holes of one ship, `AirshipEffects` shows and plays everything else.
 `DuckView.Bulk` says how many times longer than a duck it is. Flames, feathers, splashes and the way it falls grow along with it.
+A duck with `swarm` in `ducks.json` is hundreds of birds. To Core it is one duck, and its health is how many birds it can lose. `Swarm` (Core) has the rules: together, apart, who leads it, and how many birds a shot costs.
+The pictures are made of letters in `ducks.json`: `#` is where birds are, `@` is where a leader is, and a letter is twice as high as wide.
+`CrowdShape` turns one into places in the air, in such an order that fewer birds still show all of it. `Crowd` moves the birds, `CrowdBodies` lets the dead ones fall, `CrowdDrawer` draws all of them with instancing, so none of them is a GameObject.
+`CrowdBoss` connects that to the events, `CrowdBuilder` builds it. `DuckView.Follow` gives a leader its place, and `HitPlace` is where a hit shows. `ShotCaster` asks `Crowd.Meets` which bird a bullet gets to, after all other living ducks.
 
 ## The bonus duck
 `bonusDuck` and `bonusChance` in `levels.json` add a rare duck on top of a level. `LevelRun` (Core) decides whether it comes and in which wave, `Wave` decides when, never after the last group.
@@ -195,7 +199,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 - Parts that move, like wings, are separate objects in the model, with their origin at the hinge.
 - Scripts are repeatable, diff well, and changing "longer barrel" is a one-line edit.
 - The official Blender connector is optional, for looking at and nudging a model live. It needs Blender 5.1 or newer.
-- All models share one small colour palette texture, `Models/palette.png`, made by `art/palette.py`. Limits per kind are in `art/make_model.py`: duck 800 triangles, boss 5,000, gun 4,000, couch 5,000, land 6,000, far view 12,000.
+- All models share one small colour palette texture, `Models/palette.png`, made by `art/palette.py`. Limits per kind are in `art/make_model.py`: duck 800 triangles, bird of a swarm 160, boss 5,000, gun 4,000, couch 5,000, land 6,000, far view 12,000.
 
 ## Save file
 `save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.

@@ -33,6 +33,7 @@ namespace CouchDuck.Core.Content
                 Need(d.Explodes == d.blastDamage > 0, $"duck {d.id}: a duck that explodes needs both blastReach and blastDamage");
                 Need(d.blastSeconds >= 0 && d.blastSeconds <= 1, $"duck {d.id}: blastSeconds must be from 0 to 1");
                 CheckFlight(d.flight, $"duck {d.id}", Need);
+                if (d.IsSwarm) SwarmRules.Check(content, d, Need);
             }
 
             foreach (var level in content.Levels)
@@ -188,6 +189,11 @@ namespace CouchDuck.Core.Content
             // As if all of them were the toughest kind. Next to a boss nobody has to hit them.
             var health = content.Ducks.Where(d => wave.HasBoss ? d.id == wave.boss : wave.Kinds.Contains(d.id)).Select(d => d.health).DefaultIfEmpty(0).Max();
             if (health <= 0) return;
+            if (wave.HasBoss && content.Duck(wave.boss).IsSwarm)
+            {
+                SwarmRules.CheckAmmo(content, content.Duck(wave.boss), name, need);
+                return;
+            }
 
             // With the best guns in the shop on the couch. Whether a cheaper loadout is enough is a balance question.
             var killable = content.Shop.SelectMany(i => content.Weapons.Where(w => w.id == i.weapon && w.damage > 0))

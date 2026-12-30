@@ -69,7 +69,7 @@ namespace CouchDuck.Game.Ducks
         {
             // Metal does not bleed, and neither does rubber.
             var duck = isActiveAndEnabled && !hit.Clang && !runner.Content.Duck(hit.DuckType).airship ? flock.Find(hit.Duck) : null;
-            if (duck != null) Bleed(hit.Head ? duck.Head : duck.transform.position, Hit);
+            if (duck != null) Bleed(hit.Head ? duck.Head : duck.HitPlace, Hit);
         }
 
         // Comes on top of the hit.
@@ -78,7 +78,7 @@ namespace CouchDuck.Game.Ducks
             var duck = isActiveAndEnabled && killed.Burst ? flock.Find(killed.Duck) : null;
             if (duck == null) return;
             if (killed.Headshot) TearApart(duck);
-            else Bleed(duck.transform.position, Burst);
+            else Bleed(duck.HitPlace, Burst);
         }
 
         void OnBlownUp(DuckBlownUp blown)

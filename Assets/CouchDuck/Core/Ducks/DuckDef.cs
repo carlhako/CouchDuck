@@ -24,7 +24,10 @@ namespace CouchDuck.Core.Ducks
         /// </summary>
         public bool airship;
         public FlightDef flight;
+        /// <summary>Leave it out for a duck that is a single bird.</summary>
+        public SwarmDef swarm;
 
         public bool Explodes => blastReach > 0;
+        public bool IsSwarm => swarm != null && swarm.birds > 0;
     }
 }

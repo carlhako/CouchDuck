@@ -56,13 +56,18 @@ namespace CouchDuck.Game.Ducks
         }
 
         /// <param name="speed">Of the fastest one, in metres per second.</param>
-        public void Throw(DuckView duck, int count, float speed)
+        public void Throw(DuckView duck, int count, float speed) =>
+            Throw(duck.Type, duck.transform.position, duck.transform.forward, count, speed, duck.Bulk);
+
+        /// <param name="at">The middle of whoever loses them.</param>
+        /// <param name="bulk">How many times longer than a duck that is.</param>
+        public void Throw(string duck, Vector3 at, Vector3 forward, int count, float speed, float bulk = 1f)
         {
-            var pile = piles[Array.IndexOf(types, duck.Type)];
-            var push = duck.transform.forward * Carry + Vector3.up * Lift;
-            for (var i = 0; i < count * duck.Bulk; i++)
+            var pile = piles[Array.IndexOf(types, duck)];
+            var push = forward * Carry + Vector3.up * Lift;
+            for (var i = 0; i < count * bulk; i++)
             {
-                var from = duck.transform.position + Random.insideUnitSphere * (0.2f * duck.Bulk);
+                var from = at + Random.insideUnitSphere * (0.2f * bulk);
                 var fall = FeatherFall.Onto(lake, from, Random.insideUnitSphere * speed + push, Random.Range(0.9f, 1.6f), Random.value, Random.Range(0f, 360f));
                 // Every other one is a small fluffy one.
                 pile.Add(fall, Mix[Random.Range(0, Mix.Length)], i % 2 == 0 ? Random.Range(1.6f, 2.3f) : Random.Range(0.8f, 1.2f));

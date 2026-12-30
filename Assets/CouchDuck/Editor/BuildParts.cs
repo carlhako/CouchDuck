@@ -61,6 +61,17 @@ namespace CouchDuck.Editor
             return material;
         }
 
+        /// <summary>The colours of the palette for hundreds of the same thing that are drawn in one go.</summary>
+        public static Material Instanced(string name)
+        {
+            var material = Load(name, "Universal Render Pipeline/Lit");
+            material.SetTexture("_BaseMap", Palette().GetTexture("_BaseMap"));
+            material.SetFloat("_Smoothness", 0.1f);
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>The colours of the palette for what bends in the wind, see Shaders/Plants.shader.</summary>
         public static Material Plants()
         {

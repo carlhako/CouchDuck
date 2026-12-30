@@ -76,7 +76,8 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 - [x] Balloon duck: explodes and takes the ducks near it along, also in a chain. A wave can mix two kinds of ducks now. It flies in the new level `sunset-2`, "Big bang"
 - [x] Golden duck: rare and very fast, on top of the other ducks. It shows up in about one of three tries, in every level. It has no level of its own
 - [x] First boss: the Duck Blimp. Only hits on its targets count, it flees once and comes back with plasters. It is the new level `dawn-5`, "Duck Blimp"
-- [ ] Second boss: The Flock, hundreds moving as one shape, at the end of the sunset levels
+- [x] Second boss: The Flock, 300 birds moving as one shape. Shoot a glowing leader to break it apart. It is the new level `sunset-5`, "The Flock". Measured like the 60 ducks in M4, the birds take about 0.3 ms per frame
+- [ ] Find out why the TV sometimes stays empty for a whole run. Seen in two pictures made in mouse mode, once in the editor and once in the built game, with no error in the log. 16 more starts of the built game were all fine
 - [ ] Third boss: Mother Goose, at the end of the night storm levels
 - [ ] 15 levels. `dawn-2` and `dawn-3` go back to the look `dawn` then, they only have the others so you can see them
 - [ ] Balance bot and price tuning

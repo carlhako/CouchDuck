@@ -16,8 +16,24 @@ namespace CouchDuck.Game.Weapons
             // Ducks have moved since physics last looked.
             Physics.SyncTransforms();
             var duck = Nearest(aim, helpRadius, range, false, out end);
+            // A crowd only gets a bullet that no other duck wants, or nobody could ever hit one of its leaders.
+            if (duck == null) duck = InCrowd(aim, helpRadius, Vector3.Distance(aim.origin, end), ref end);
             // A falling duck only gets a bullet that misses every living one, also those behind it.
             return duck != null ? duck : Nearest(aim, helpRadius, range, true, out end);
+        }
+
+        /// <param name="reach">How far the bullet gets.</param>
+        static DuckTarget InCrowd(Ray aim, float helpRadius, float reach, ref Vector3 end)
+        {
+            foreach (var hit in Physics.RaycastAll(aim, reach))
+            {
+                var target = hit.collider.GetComponentInParent<DuckTarget>();
+                if (target == null || target.Crowd == null || !target.Crowd.Meets(aim, helpRadius, reach, out var distance)) continue;
+                end = aim.GetPoint(distance);
+                return target;
+            }
+
+            return null;
         }
 
         /// <param name="falling">Look for ducks that fall, or for ones that live. The bullet flies past the others.</param>
@@ -29,7 +45,7 @@ namespace CouchDuck.Game.Weapons
             foreach (var hit in Physics.RaycastAll(aim, range))
             {
                 var target = hit.collider.GetComponentInParent<DuckTarget>();
-                if (hit.distance >= nearest || (target != null ? target.Falling != falling : IsCritter(hit))) continue;
+                if (hit.distance >= nearest || (target != null ? target.Falling != falling || target.Crowd != null : IsCritter(hit))) continue;
                 (duck, nearest, end) = (target, hit.distance, hit.point);
             }
 
@@ -39,7 +55,7 @@ namespace CouchDuck.Game.Weapons
             foreach (var hit in Physics.SphereCastAll(aim, helpRadius, nearest))
             {
                 var target = hit.collider.GetComponentInParent<DuckTarget>();
-                if (target == null || target.Falling != falling || hit.distance >= nearest) continue;
+                if (target == null || target.Falling != falling || target.Crowd != null || hit.distance >= nearest) continue;
                 nearest = hit.distance;
                 duck = target;
                 end = hit.distance > 0f ? hit.point : target.transform.position;
@@ -84,7 +100,10 @@ namespace CouchDuck.Game.Weapons
             end = aim.GetPoint(reach);
 
             ducks.AddRange(Physics.SphereCastAll(aim, helpRadius, reach).Where(hit => hit.distance < reach).OrderBy(hit => hit.distance)
-                .Select(hit => hit.collider.GetComponentInParent<DuckTarget>()).Where(duck => duck != null).Distinct());
+                .Select(hit => hit.collider.GetComponentInParent<DuckTarget>()).Where(duck => duck != null && duck.Crowd == null).Distinct());
+            var ignored = end;
+            var crowd = InCrowd(aim, helpRadius, reach, ref ignored);
+            if (crowd != null) ducks.Add(crowd);
         }
     }
 }

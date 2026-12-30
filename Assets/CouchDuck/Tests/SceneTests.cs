@@ -344,7 +344,9 @@ namespace CouchDuck.Tests
                 var near = points.Where(p => Vector3.Distance(p, head) <= radius).ToArray();
                 foreach (var side in new[] { Vector3.left, Vector3.right, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
                     Assert.That(near.Any(p => Vector3.Dot(p - head, side) > radius * 0.5f), $"{duck.Type}: no head at {side}");
-                if (!ship) Assert.That(points.Max(p => p.y), Is.LessThan(head.y + radius), duck.Type);
+                // A hat is not a head.
+                var hat = duck.GetComponent<LeaderGlow>() != null;
+                if (!ship && !hat) Assert.That(points.Max(p => p.y), Is.LessThan(head.y + radius), duck.Type);
             }
         });
 

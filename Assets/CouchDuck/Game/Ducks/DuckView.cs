@@ -1,5 +1,8 @@
+using System;
+using CouchDuck.Core.Ducks;
 using CouchDuck.Game.World;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace CouchDuck.Game.Ducks
 {
@@ -27,6 +30,8 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] Vector3 hatch;
 
         FlightPath path;
+        // Where it is in a swarm. Null for a duck that flies its own way.
+        Func<(Vector3 at, Quaternion facing, float size)> place;
         float speed;
         float flown;
         float flap;
@@ -46,6 +51,14 @@ namespace CouchDuck.Game.Ducks
         public Vector3 Head => target.Head;
         /// <summary>Where the last bullet hit it. Only for an airship.</summary>
         public Vector3 HitAt => target.HitAt;
+        /// <summary>The birds around a boss that is a swarm. Null for every other duck.</summary>
+        public Crowd Crowd { get => target.Crowd; set => target.Crowd = value; }
+        /// <summary>Where a hit shows: in its middle, or for a crowd at the bird that got it.</summary>
+        public Vector3 HitPlace => Crowd != null ? HitAt : transform.position;
+        /// <summary>It came to lead a swarm.</summary>
+        public bool Leads { get; set; }
+        /// <summary>It flies along with a swarm and not its own way.</summary>
+        public bool Follows => place != null;
         /// <summary>Only for show, Core decides what the fire does.</summary>
         public bool Burning
         {
@@ -99,6 +112,7 @@ namespace CouchDuck.Game.Ducks
             target.Solid = true;
             target.Falling = false;
             path = flightPath;
+            place = null;
             speed = metresPerSecond;
             flown = 0f;
             flap = Random.value;
@@ -109,6 +123,21 @@ namespace CouchDuck.Game.Ducks
             Pose();
             Speed = Vector3.zero;
             gameObject.SetActive(true);
+        }
+
+        /// <summary>Flies along with a swarm from now on.</summary>
+        public void Follow(Func<(Vector3 at, Quaternion facing, float size)> placeInSwarm)
+        {
+            place = placeInSwarm;
+            Pose();
+        }
+
+        /// <summary>Leaves the swarm, and goes its own way from where it is.</summary>
+        public void FlyOff(FlightDef flight)
+        {
+            place = null;
+            path = new FlightPath(flight, Duck, transform.position, grown: true);
+            flown = 0f;
         }
 
         /// <summary>Speeds off along the same path with a parting quack.</summary>
@@ -158,7 +187,7 @@ namespace CouchDuck.Game.Ducks
         /// <returns>True once it has reached the end of its flight.</returns>
         public bool Fly(float seconds)
         {
-            flown += speed * Pace * seconds;
+            if (!Follows) flown += speed * Pace * seconds;
             flap += FlapsPerSecond * (Huge ? HugeFlaps : 1f) * Pace * seconds;
             flinch = Mathf.Max(0f, flinch - seconds);
             if (InIce && (frozenFor -= seconds) <= 0f) Thaw();
@@ -175,13 +204,14 @@ namespace CouchDuck.Game.Ducks
                 voice.PlayOneShot(quacks[Random.Range(0, quacks.Length)]);
             }
 
-            return flown >= path.Length;
+            return !Follows && flown >= path.Length;
         }
 
         /// <summary>Shot. Goes limp and falls from where it is, still carried along by its own speed.</summary>
         public void Drop(Lake lake)
         {
             target.Falling = true;
+            place = null;
             // Huge: the nose goes down first.
             var spin = Huge ? new Vector3(Random.Range(14f, 20f), 0f, Random.Range(-12f, 12f))
                 : new Vector3(Random.Range(300f, 540f), Random.Range(-90f, 90f), Random.Range(-150f, 150f));
@@ -211,10 +241,10 @@ namespace CouchDuck.Game.Ducks
 
         void Pose()
         {
-            var pose = path.At(flown);
+            var (at, facing, size) = Follows ? place() : (path.At(flown).position, path.At(flown).rotation, path.SizeAt(flown));
             var roll = Mathf.Sin((FlinchSeconds - flinch) * FlinchesPerSecond * 2f * Mathf.PI) * (Huge ? HugeFlinchDegrees : FlinchDegrees) * flinch / FlinchSeconds;
-            transform.SetPositionAndRotation(pose.position, pose.rotation * Quaternion.Euler(0f, 0f, roll));
-            transform.localScale = Vector3.one * path.SizeAt(flown);
+            transform.SetPositionAndRotation(at, facing * Quaternion.Euler(0f, 0f, roll));
+            transform.localScale = Vector3.one * size;
 
             Spread(Mathf.Sin(flap * 2f * Mathf.PI) * (Huge ? HugeFlapDegrees : FlapDegrees));
         }
