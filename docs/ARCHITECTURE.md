@@ -112,7 +112,7 @@ A duck with `airship` in `ducks.json` is only hurt on its targets. `DuckTarget.I
 A duck with `swarm` in `ducks.json` is hundreds of birds. To Core it is one duck, and its health is how many birds it can lose. `Swarm` (Core) has the rules: together, apart, who leads it, and how many birds a shot costs.
 The pictures are made of letters in `ducks.json`: `#` is where birds are, `@` is where a leader is, and a letter is twice as high as wide.
 `CrowdShape` turns one into places in the air, in such an order that fewer birds still show all of it. `Crowd` moves the birds, `CrowdBodies` lets the dead ones fall, `CrowdDrawer` draws all of them with instancing, so none of them is a GameObject.
-`CrowdBoss` connects that to the events, `CrowdBuilder` builds it. `DuckView.Follow` gives a leader its place, and `HitPlace` is where a hit shows. `ShotCaster` asks `Crowd.Meets` which bird a bullet gets to, after all other living ducks.
+`CrowdBoss` connects that to the events, `CrowdBuilder` builds it. `LeaderPlaces` knows which leader has which place, by the number of the duck because a `DuckView` is used again, `DuckView.Follow` lets it fly there, and `HitPlace` is where a hit shows. `ShotCaster` asks `Crowd.Meets` which bird a bullet gets to, after all other living ducks.
 
 ## The bonus duck
 `bonusDuck` and `bonusChance` in `levels.json` add a rare duck on top of a level. `LevelRun` (Core) decides whether it comes and in which wave, `Wave` decides when, never after the last group.

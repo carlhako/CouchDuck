@@ -60,6 +60,9 @@ namespace CouchDuck.Core.Ducks
             events.Publish(new SwarmBroke(player, duck, def.breakSeconds));
         }
 
+        /// <summary>A duck flew away. If it was a leader, a new one comes with the next shape. Otherwise there might be nobody left to shoot.</summary>
+        public void Forget(int other) => leaders.Remove(other);
+
         /// <summary>A bullet or pellet flies into it.</summary>
         /// <param name="newShot">False for the other pellets of the same shot.</param>
         /// <returns>How many birds that costs. While it is together all pellets of one shot take one bird, the rest get out of the way.</returns>

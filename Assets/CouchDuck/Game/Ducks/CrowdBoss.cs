@@ -34,8 +34,7 @@ namespace CouchDuck.Game.Ducks
         CrowdDrawer drawer;
         EventBus events;
         DuckView boss;
-        // By their place in the shape. Null where one is missing.
-        DuckView[] leaders;
+        LeaderPlaces places;
         bool beaten;
 
         public string Type => type;
@@ -74,7 +73,7 @@ namespace CouchDuck.Game.Ducks
         {
             var swarm = runner.ReadContent().Duck(type).swarm;
             Crowd = new Crowd(swarm.shapes.Select(shape => new CrowdShape(shape, swarm.birds, swarm.width)).ToArray(), swarm.birds, swarm.leaders);
-            leaders = new DuckView[swarm.leaders];
+            places = new LeaderPlaces(swarm.leaders);
             drawer = new CrowdDrawer(parts, hinges, material, birdSize);
             bodies.Landed += (at, water) => Landed?.Invoke(at, water);
         }
@@ -100,6 +99,7 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<DuckHit>(OnHit);
             events.Subscribe<BossDrivenOff>(OnDrivenOff);
             events.Subscribe<DuckEscaped>(OnEscaped);
+            events.Subscribe<DuckKilled>(OnKilled);
         }
 
         void OnDestroy()
@@ -111,12 +111,14 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DuckHit>(OnHit);
             events.Unsubscribe<BossDrivenOff>(OnDrivenOff);
             events.Unsubscribe<DuckEscaped>(OnEscaped);
+            events.Unsubscribe<DuckKilled>(OnKilled);
         }
 
         void OnLevelStarted(LevelStarted _)
         {
             bodies.Clear();
             Crowd.Clear();
+            places.Clear();
             boss = null;
         }
 
@@ -130,10 +132,8 @@ namespace CouchDuck.Game.Ducks
             }
             else if (duck.Leads && boss != null)
             {
-                var place = Array.FindIndex(leaders, leader => leader == null || !leader.Follows);
-                if (place < 0) return;
-                leaders[place] = duck;
-                duck.Follow(() => Crowd.Leader(place));
+                var place = places.Take(duck.Duck);
+                if (place >= 0) duck.Follow(() => Crowd.Leader(place));
             }
         }
 
@@ -187,8 +187,11 @@ namespace CouchDuck.Game.Ducks
             LetGo();
         }
 
+        void OnKilled(DuckKilled killed) => places.Free(killed.Duck);
+
         void OnEscaped(DuckEscaped escaped)
         {
+            places.Free(escaped.Duck);
             if (!IsBoss(escaped.Duck)) return;
             LetGo();
             Crowd.Clear();
@@ -200,11 +203,9 @@ namespace CouchDuck.Game.Ducks
         // There is nothing left to lead, so from here on they fly like any other duck.
         void LetGo()
         {
-            for (var i = 0; i < leaders.Length; i++)
-            {
-                if (leaders[i] != null && leaders[i].Follows) leaders[i].FlyOff(runner.Content.Duck(leaders[i].Type).flight);
-                leaders[i] = null;
-            }
+            foreach (var duck in flock.Flying)
+                if (duck.Follows) duck.FlyOff(runner.Content.Duck(duck.Type).flight);
+            places.Clear();
         }
 
         Crowd.Course Course() => new Crowd.Course { Middle = boss.transform.position, Speed = boss.Speed, Size = boss.transform.localScale.x };

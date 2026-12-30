@@ -214,6 +214,7 @@ namespace CouchDuck.Core.Waves
             if (!flying.TryGetValue(duckId, out var duck)) return false;
             flying.Remove(duckId);
             fires.PutOut(duckId);
+            swarm?.Forget(duckId);
             events.Publish(new DuckEscaped(duckId, duck.Type));
             return true;
         }

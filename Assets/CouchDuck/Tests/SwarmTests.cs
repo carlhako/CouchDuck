@@ -204,6 +204,17 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_leader_that_flies_away_gets_replaced_and_breaks_nothing()
+        {
+            Start();
+            var before = Guides.Length;
+            foreach (var guide in Guides) hunt.DuckGotAway(guide);
+            Assert.That(log.Of<SwarmBroke>(), Is.Empty);
+            hunt.Tick(content.Duck("cloud").swarm.shapeSeconds);
+            Assert.That(Guides, Has.Length.EqualTo(2 * before));
+        }
+
+        [Test]
         public void A_special_goes_off_once_a_shot_and_reaches_neither_the_swarm_nor_a_leader()
         {
             Begin(new SaveData { specials = new[] { "gun" } });
