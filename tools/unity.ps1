@@ -26,3 +26,41 @@ function Wait-PlayMode($Wanted, $Seconds = 30) {
     }
     throw "Unity did not reach play mode '$Wanted' within $Seconds seconds"
 }
+
+# Builds the game for Windows into Builds/<Name>, replacing what was there. Needs the editor open and the game stopped.
+function Build-Game($Name) {
+    if (-not (Test-EditorOpen)) { throw "open the project first with: unity open `"$Project`"" }
+    if ((Invoke-Editor editor status).playMode -ne 'stopped') { throw 'the game is running, stop it first' }
+    $folder = Join-Path $Project "Builds\$Name"
+    if (Get-Process CouchDuck -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$folder\*" }) { throw 'the built game is running, close it first' }
+    if (Test-Path $folder) { Remove-Item $folder -Recurse -Force -ErrorAction Stop }
+
+    # Building makes Unity rewrite some settings files. Those that had no changes before are put back afterwards.
+    $settings = 'ProjectSettings', 'Assets/CouchDuck/Settings', 'Assets/XR'
+    $changed = @(git -C $Project diff HEAD --name-only -- $settings)
+    try { Start-Build $Name $folder }
+    finally {
+        $byBuild = @(git -C $Project diff HEAD --name-only -- $settings | Where-Object { $_ -notin $changed })
+        if ($byBuild) { git -C $Project restore -- $byBuild }
+    }
+
+    # Unity says itself that these are not for players.
+    Get-ChildItem $folder -Directory | Where-Object { $_.Name -match 'DoNotShip|BackUpThisFolder' } | Remove-Item -Recurse -Force
+}
+
+# Only for Build-Game: starts the build and waits until it is done.
+function Start-Build($Name, $folder) {
+    # Naming the options makes this a normal build, not a development one, whatever the editor is set to.
+    $id = (Invoke-Editor build run --target StandaloneWindows64 --output-path "Builds/$Name/CouchDuck.exe" --options '[\"DetailedBuildReport\"]' --confirm true).buildId
+    if (-not $id) { throw 'Unity did not start the build' }
+    $end = (Get-Date).AddMinutes(30)
+    do {
+        if ((Get-Date) -gt $end) { throw 'the build took longer than 30 minutes' }
+        Start-Sleep -Seconds 2
+        # Unity does not answer while it is busy building.
+        try { $build = Invoke-Editor build status --id $id } catch { $build = $null }
+    } until ($build.status -in 'completed', 'refused', 'superseded')
+    if ($build.status -ne 'completed' -or $build.failed -or -not (Test-Path "$folder\CouchDuck.exe")) {
+        throw (@("the build did not work ($($build.status), $($build.result))") + ($build.errors | Select-Object -First 5) -join "`n")
+    }
+}

@@ -41,3 +41,6 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Written by Unity when it builds, only about this editor
+/Assets/XR/Settings/OpenXR Editor Settings.asset*

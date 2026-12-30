@@ -24,5 +24,9 @@ With the project open in Unity, run `tools/release.ps1`. It puts a zip with the 
 ## Playing it
 Start Quest Link, then double-click `play.cmd`. It opens Unity if needed and starts the game in the headset.
 
+To start it from the headset instead, without Unity:
+1. With the project open in Unity, run `tools/headset.ps1`. Run it again whenever you want the newest version.
+2. Only the first time: start Quest Link, then open `Builds/Headset/CouchDuck.exe` on the PC. Link should then list CouchDuck in its menu.
+
 ## Licence
 Code is [MIT](LICENSE). Asset sources are listed in [CREDITS.md](CREDITS.md).

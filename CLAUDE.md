@@ -37,9 +37,11 @@ Query the editor or use the scripts below instead.
 - `tools/shot.ps1`: runs the game in mouse mode and saves one screenshot.
 - `tools/speed.ps1`: milliseconds per frame with 60 ducks in every look and with fast shooting into big flocks, in mouse mode with the pixels of a headset. About a minute, `-Shooting` skips the looks. An estimate, Quest Link comes on top.
 - `play.cmd` (double-click) or `tools/play.ps1`: starts the game in the headset, opening Unity if needed. `-Stop` ends it.
+- `tools/headset.ps1`: builds the game into `Builds/Headset`, which the owner starts from the menu of Quest Link, without Unity. Under a minute.
+  Link remembers a game by where its exe is, so never move or rename that folder.
 - `tools/release.ps1`: builds the game for people without Unity and zips it into `Builds/` with the instructions in `docs/BETA.txt`. The version is in `ProjectSetup`,
   raise it for every build you hand out, then run `CouchDuck/Apply project settings`. Keep `BETA.txt` true when controls or levels change.
 - `tools/balance.ps1`: bot plays every level and prints one line per level (from M6).
 
-A task is done when `check` passes, the change is committed, and ROADMAP is ticked.
+A task is done when `check` passes, the change is committed, ROADMAP is ticked, and `headset` ran if the game changed, so the owner tries the newest game.
 For anything about feel in VR, end with a short list of what the owner should try in the headset.
