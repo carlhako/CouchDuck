@@ -127,6 +127,21 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_feather_ends_up_on_what_you_see_there()
+        {
+            var random = new System.Random(1);
+            float Between(float low, float high) => Mathf.Lerp(low, high, (float)random.NextDouble());
+            for (var i = 0; i < 400; i++)
+            {
+                var from = new Vector3(Between(-30f, 30f), Between(1f, 15f), Between(3f, 50f));
+                var way = new Vector3(Between(-9f, 9f), Between(-7f, 10f), Between(-9f, 9f));
+                var fall = FeatherFall.Onto(Lake, from, way, Between(0.9f, 1.6f), Between(0f, 1f), Between(0f, 360f));
+                var lying = fall.At(fall.LandsAfter).position;
+                Assert.That(lying.y - Lake.At(lying).Height, Is.InRange(-0.02f, FeatherFall.LyingHeight + 0.1f), $"{lying}");
+            }
+        }
+
+        [Test]
         public void A_feather_lies_on_top_of_the_water()
         {
             var fall = FeatherFall.Onto(Lake, new Vector3(0f, 6f, 20f), new Vector3(3f, 2f, 1f), 1.2f, 0.3f, 80f);

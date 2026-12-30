@@ -16,6 +16,7 @@ namespace CouchDuck.Game.Ducks
         const float TiltDegrees = 50f, TurnDegrees = 45f, SpinDegrees = 700f;
         // It stops rocking just before it lands, or it would snap flat.
         const float SettleSeconds = 0.5f;
+        const int MostSteps = 12;
 
         readonly Vector3 start;
         readonly Vector3 velocity;
@@ -42,27 +43,38 @@ namespace CouchDuck.Game.Ducks
             this.phase = phase;
             this.yaw = yaw;
 
-            // There is no formula for it, so close in on the moment from both sides.
-            var early = 0f;
-            var late = (start.y - restHeight + LyingHeight + Mathf.Max(0f, velocity.y) / Drag) / fallSpeed + 1f / Drag;
-            for (var i = 0; i < 24; i++)
+            // There is no formula for it, so start too late and follow the slope back to the ground. The path only ever bends one way,
+            // so that cannot miss. It is there after three or four steps. A big blast throws hundreds of feathers at once, so this has to be quick.
+            var lands = (start.y - restHeight + LyingHeight + Mathf.Max(0f, velocity.y) / Drag) / fallSpeed + 1f / Drag;
+            for (var i = 0; i < MostSteps; i++)
             {
-                var middle = (early + late) / 2f;
-                if (Height(start.y, velocity.y, fallSpeed, middle) > restHeight) early = middle;
-                else late = middle;
+                var slowed = Mathf.Exp(-Drag * lands);
+                var above = Height(start.y, velocity.y, fallSpeed, lands) - restHeight;
+                var step = above / ((velocity.y + fallSpeed) * slowed - fallSpeed);
+                lands = Mathf.Max(0f, lands - step);
+                if (Mathf.Abs(step) < 0.0005f) break;
             }
 
-            LandsAfter = late;
+            LandsAfter = lands;
         }
 
         /// <summary>The same fall, with whatever there is under it.</summary>
         public static FeatherFall Onto(Lake lake, Vector3 start, Vector3 velocity, float fallSpeed, float phase, float yaw)
         {
-            FeatherFall On(Surface surface) => new FeatherFall(start, velocity, fallSpeed, phase, yaw, surface);
+            // Mostly it is the same height every time, and then it is the same fall.
+            var fall = default(FeatherFall);
+            var height = float.NaN;
+            FeatherFall On(Surface surface)
+            {
+                if (surface.Height == height) return fall;
+                height = surface.Height;
+                return fall = new FeatherFall(start, velocity, fallSpeed, phase, yaw, surface);
+            }
+
             return On(lake.Under(surface =>
             {
-                var fall = On(surface);
-                return fall.At(fall.LandsAfter).position;
+                var there = On(surface);
+                return there.At(there.LandsAfter).position;
             }));
         }
 

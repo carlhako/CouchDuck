@@ -44,6 +44,20 @@ namespace CouchDuck.Tests
             }
         }
 
+        [Test]
+        public void It_lands_at_the_very_moment_it_gets_to_the_ground()
+        {
+            var random = new System.Random(1);
+            float Between(float low, float high) => Mathf.Lerp(low, high, (float)random.NextDouble());
+            for (var i = 0; i < 2000; i++)
+            {
+                var from = new Vector3(0f, Between(0.5f, 25f), 20f);
+                var fall = new FeatherFall(from, new Vector3(0f, Between(-15f, 15f), 0f), Between(0.9f, 1.6f), Between(0f, 1f), 0f);
+                Assert.That(fall.At(fall.LandsAfter).position.y, Is.EqualTo(FeatherFall.LyingHeight).Within(0.001f), "not too early");
+                Assert.That(fall.At(fall.LandsAfter - 0.02f).position.y, Is.GreaterThan(FeatherFall.LyingHeight + 0.005f), "not too late");
+            }
+        }
+
         // A duck falls out of the sky, a feather takes its time.
         [Test]
         public void It_floats_down_much_slower_than_a_duck()

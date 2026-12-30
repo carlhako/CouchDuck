@@ -1,0 +1,92 @@
+using System.Collections.Generic;
+using UnityEngine.UIElements;
+
+namespace CouchDuck.Game.Tv
+{
+    /// <summary>
+    /// Turns a page into something you see. If only the words changed it keeps everything else, because putting up a whole new page
+    /// takes a few milliseconds, and the score changes in the middle of the shooting.
+    /// </summary>
+    public sealed class TvLayout
+    {
+        readonly VisualElement root;
+        readonly List<(VisualElement element, TvChoice choice)> buttons = new List<(VisualElement, TvChoice)>();
+        TvPage shown;
+        VisualElement screen;
+        Label title, corner, headline, detail, footer;
+
+        public List<(VisualElement element, TvChoice choice)> Buttons => buttons;
+
+        /// <param name="glass">The page goes under everything else that is on it.</param>
+        public TvLayout(VisualElement glass) => root = glass;
+
+        public void Show(TvPage page)
+        {
+            if (shown == null || !OnlyWordsChanged(shown, page)) Build(page);
+            shown = page;
+            title.text = page.Title;
+            corner.text = page.Corner;
+            if (headline != null) headline.text = page.Headline;
+            if (detail != null) detail.text = page.Detail;
+            if (footer != null) footer.text = page.Footer;
+        }
+
+        // Buttons do something else on every page, so a page that has any is always a new one.
+        static bool OnlyWordsChanged(TvPage old, TvPage page) =>
+            old.Choices.Count + old.Links.Count + page.Choices.Count + page.Links.Count == 0
+            && old.HugeHeadline == page.HugeHeadline && (old.Headline == "") == (page.Headline == "")
+            && (old.Detail == "") == (page.Detail == "") && (old.Footer == "") == (page.Footer == "");
+
+        void Build(TvPage page)
+        {
+            buttons.Clear();
+            screen?.RemoveFromHierarchy();
+            screen = new VisualElement();
+            screen.AddToClassList("screen");
+            root.Insert(0, screen);
+
+            var top = Add(screen, "top");
+            title = Text(top, "title");
+            corner = Text(top, "corner");
+
+            var middle = Add(screen, "middle");
+            headline = page.Headline != "" ? Text(middle, page.HugeHeadline ? "huge" : "headline") : null;
+            detail = page.Detail != "" ? Text(middle, "detail") : null;
+            var choices = Add(middle, "choices");
+            choices.EnableInClassList("pairs", page.InPairs);
+            AddButtons(choices, "choice", page.Choices);
+            footer = page.Footer != "" ? Text(middle, "footer") : null;
+            AddButtons(Add(screen, "links"), "link", page.Links);
+        }
+
+        void AddButtons(VisualElement parent, string look, List<TvChoice> choices)
+        {
+            foreach (var choice in choices)
+            {
+                var button = Add(parent, look);
+                button.EnableInClassList("off", choice.Chosen == null);
+                button.EnableInClassList("big", choice.Detail != "");
+                Text(button, "label", choice.Label);
+                if (choice.Detail != "") Text(button, "gain", choice.Detail);
+                if (choice.Note != "") Text(button, "note", choice.Note);
+                buttons.Add((button, choice));
+            }
+        }
+
+        public static VisualElement Add(VisualElement parent, string look)
+        {
+            var element = new VisualElement();
+            element.AddToClassList(look);
+            parent.Add(element);
+            return element;
+        }
+
+        static Label Text(VisualElement parent, string look, string text = "")
+        {
+            var label = new Label(text);
+            label.AddToClassList(look);
+            parent.Add(label);
+            return label;
+        }
+    }
+}

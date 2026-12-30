@@ -57,7 +57,7 @@ Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 
 ## The TV
 `Tv` picks the page and starts levels. `TvPages` (levels, shop, guns, upgrades, results) and `TvScoreboard` (during a level) write a `TvPage`,
-which is only text and buttons, so tests can read it. `TvScreen` draws it with UI Toolkit on a texture. The looks are in `Tv.tss`.
+which is only text and buttons, so tests can read it. `TvScreen` puts it on a texture with UI Toolkit, at most once per frame, and `TvLayout` changes only the words if the rest stays the same. The looks are in `Tv.tss`.
 Guns and empty hands (`HandPointer`) press buttons through `ShotPanel`. Anything with one can be pointed at and pressed.
 `TvBuilder` places the glass, `art/models/tv.py` has everything around it. Both have the tilt and the size of the glass, `SceneTests` checks that they match.
 `Shaders/TvGlass.shader` makes the picture look like an old tube: scanlines, glow and dark edges. It never bends the picture, or buttons would not be where you point.
