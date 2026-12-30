@@ -35,8 +35,9 @@ function Build-Game($Name) {
     if (Get-Process CouchDuck -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$folder\*" }) { throw 'the built game is running, close it first' }
     if (Test-Path $folder) { Remove-Item $folder -Recurse -Force -ErrorAction Stop }
 
-    # Building makes Unity rewrite some settings files. Those that had no changes before are put back afterwards.
-    $settings = 'ProjectSettings', 'Assets/CouchDuck/Settings', 'Assets/XR'
+    # Building makes Unity rewrite some project settings. Those that had no changes before are put back afterwards.
+    # Never do that with Assets/CouchDuck/Settings: a build made with the old files there shows a black picture.
+    $settings = 'ProjectSettings'
     $changed = @(git -C $Project diff HEAD --name-only -- $settings)
     try { Start-Build $Name $folder }
     finally {
@@ -46,6 +47,34 @@ function Build-Game($Name) {
 
     # Unity says itself that these are not for players.
     Get-ChildItem $folder -Directory | Where-Object { $_.Name -match 'DoNotShip|BackUpThisFolder' } | Remove-Item -Recurse -Force
+    Test-Build "$folder\CouchDuck.exe"
+}
+
+# Only for Build-Game: plays the built game with the mouse for a few seconds. Some mistakes only show outside the editor.
+function Test-Build($Exe) {
+    $log = Join-Path $OutDir 'build.log'
+    Set-Content $log ''
+    $game = Start-Process $Exe -ArgumentList "-mouse -logFile `"$log`"" -PassThru
+    try {
+        $end = (Get-Date).AddSeconds(30)
+        do {
+            Start-Sleep -Milliseconds 500
+            $started = Select-String $log -Pattern '^CouchDuck: mouse rig' -Quiet
+        } until ($started -or $game.HasExited -or (Get-Date) -gt $end)
+        # Time to draw some pictures.
+        Start-Sleep -Seconds 4
+        if ($game.HasExited) { throw "the built game closed by itself, see $log" }
+        if (-not $started) { throw "the built game did not start, see $log" }
+    }
+    finally {
+        if (-not $game.HasExited) {
+            [void]$game.CloseMainWindow()
+            if (-not $game.WaitForExit(8000)) { Stop-Process -Id $game.Id -Force }
+        }
+    }
+    # OpenXR reports a missing headset as an exception too, on lines that start with [XR].
+    $errors = @(Select-String $log -Pattern '^\w*(Exception|Error): ')
+    if ($errors) { throw "the built game has $($errors.Count) errors, see $log. The first: $($errors[0].Line)" }
 }
 
 # Only for Build-Game: starts the build and waits until it is done.
