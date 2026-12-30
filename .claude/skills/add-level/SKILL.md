@@ -16,7 +16,7 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 |---|---|
 | `id` | `<chapter>-<number>`, for example `dawn-4` |
 | `name` | On the TV. Up to about 10 letters, or it spills out of its button |
-| `look` | Time of day and weather, an id from `looks.json`. One per chapter: `dawn`, `sunset`, `storm` |
+| `look` | Time of day and weather, an id from `looks.json`. It is also the chapter: `dawn`, `sunset` or `storm`. The TV has a tab for each, named after `name` in `looks.json` |
 | `restSeconds` | Pause between waves. 4 feels right |
 | `bonusDuck`, `bonusChance` | A rare duck on top of the others, in one wave at most. `"golden"` and `0.33` in every normal level. Leave both out for none |
 | `duck` | An id from `ducks.json`. For a new kind use the add-duck skill first |
@@ -37,7 +37,8 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 ## Steps
 1. Write the entry. Put it in the right place in the list, because the order is what unlocks.
 2. `tools/check.ps1`. It catches misspelled fields and ducks, pass marks above the duck count and too little ammo.
-3. The TV fits 9 levels (3 rows of 3), and it is full now. For the tenth, first give the levels page smaller buttons in `Game/Tv/Tv.tss` or a second page.
+3. The TV fits 6 levels per chapter (2 rows of 3). Every chapter has 5, with the boss at the end. Putting a new one in the middle locks the levels after it
+   for people who have not passed it yet, unless they passed the one right before.
 4. `tools/shot.ps1` and look at the levels page: the name must fit its button.
 5. Commit.
 

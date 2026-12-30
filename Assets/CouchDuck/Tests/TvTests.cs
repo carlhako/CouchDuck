@@ -53,6 +53,46 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void Levels_that_look_different_are_on_another_tab()
+        {
+            Load(0, "one");
+            content.Level("two").look = content.Level("three").look = "night";
+            var opened = 0;
+            pages.OpenLevels = () => opened++;
+            string[] Names() => pages.Levels().Choices.Select(c => c.Label).ToArray();
+
+            // The first level you have not passed yet is in the second chapter.
+            var page = pages.Levels();
+            Assert.That(page.Tabs.Select(t => (t.Label, t.Note)), Is.EqualTo(new[] { ("Day", "1/1"), ("Night", "0/2") }));
+            Assert.That(page.Tab, Is.EqualTo(1));
+            Assert.That(Names(), Is.EqualTo(new[] { "2. Two", "3. Three" }));
+
+            page.Tabs[0].Chosen();
+            Assert.That((opened, pages.Levels().Tab), Is.EqualTo((1, 0)));
+            Assert.That(Names(), Is.EqualTo(new[] { "1. One" }));
+
+            // Passing the last level of a chapter leads to the next one.
+            PlayLevel("one", 3);
+            Assert.That(pages.Levels().Tab, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void One_chapter_needs_no_tabs()
+        {
+            Load();
+            Assert.That((pages.Levels().Tabs.Count, pages.Levels().Choices.Count), Is.EqualTo((0, 3)));
+        }
+
+        // Three in a row and two rows are all that fits under the tabs.
+        [Test]
+        public void Every_chapter_of_the_game_fits_on_the_screen()
+        {
+            var real = TestContent.Real();
+            Assert.That(real.Levels.GroupBy(l => l.look).Select(chapter => chapter.Count()), Has.All.AtMost(6));
+            Assert.That(real.Levels.Count, Is.EqualTo(15));
+        }
+
+        [Test]
         public void A_level_with_a_boss_says_so()
         {
             Load(0, "one");

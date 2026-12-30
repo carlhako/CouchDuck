@@ -14,6 +14,8 @@ namespace CouchDuck.Game.Tv
 
         readonly Hunt hunt;
         readonly GameContent content;
+        // The look of the levels on the list. Null until you picked one or played.
+        string chapter;
 
         public Action<string> Play = _ => { };
         public Action OpenLevels = () => { };
@@ -27,12 +29,25 @@ namespace CouchDuck.Game.Tv
 
         public TvPages(Hunt hunt, GameContent content) => (this.hunt, this.content) = (hunt, content);
 
+        /// <summary>One chapter at a time, because all levels together would need tiny buttons.</summary>
         public TvPage Levels()
         {
             var page = new TvPage { Title = "Pick a level", Corner = Bank() };
+            chapter ??= (content.Levels.FirstOrDefault(l => hunt.IsOpen(l.id) && !hunt.Progress.HasPassed(l.id)) ?? content.Levels.Last()).look;
+            var chapters = content.Levels.GroupBy(l => l.look).ToList();
+            page.Tab = chapters.FindIndex(c => c.Key == chapter);
+            if (chapters.Count > 1)
+                foreach (var one in chapters)
+                    page.Tabs.Add(new TvChoice(content.Look(one.Key).name, $"{one.Count(l => hunt.Progress.HasPassed(l.id))}/{one.Count()}", () =>
+                    {
+                        chapter = one.Key;
+                        OpenLevels();
+                    }));
+
             for (var i = 0; i < content.Levels.Count; i++)
             {
                 var level = content.Levels[i];
+                if (level.look != chapter) continue;
                 var open = hunt.IsOpen(level.id);
                 var note = !open ? "Locked" : hunt.Progress.HasPassed(level.id) ? "Passed" : "New";
                 if (level.HasBoss) note = $"Boss, {note.ToLowerInvariant()}";
@@ -163,6 +178,8 @@ namespace CouchDuck.Game.Tv
             };
 
             var next = content.Levels.SkipWhile(l => l.id != level.id).Skip(1).FirstOrDefault();
+            // The list opens where you go on.
+            chapter = (ended.Passed && next != null ? next : level).look;
             if (ended.Passed && next != null) page.Links.Add(new TvChoice("Next level", "", () => Play(next.id)));
             page.Links.Add(new TvChoice(ended.Passed ? "Play again" : "Try again", "", () => Play(level.id)));
             page.Links.Add(new TvChoice("Levels", "", OpenLevels));

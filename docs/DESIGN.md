@@ -24,13 +24,29 @@ Items marked (proposed) were filled in by Claude and can be changed freely. All 
 - Hitting every duck in a wave gives a "Perfect" bonus of 100 points (proposed).
 
 ## Levels in v1: 15 (proposed)
+The TV shows one chapter at a time, with a tab for each and how many of its levels you passed. It opens where you go on.
+
 One marsh, on the shore of a lake with trees around it, three looks. Changing light and weather is cheap; new places can come later.
 
 | Chapter | Levels | Feel | Ends with |
 |---|---|---|---|
 | Dawn | 1 to 5 | Learn the guns, clear sky | Boss: Duck Blimp |
 | Sunset | 6 to 10 | Big flocks, long shadows | Boss: The Flock, hundreds moving as one shape |
-| Night storm | 11 to 15 | Lightning, glowing ducks | Boss: Mother Goose |
+| Night storm | 11 to 15 | Lightning, glowing eggs | Boss: Mother Goose |
+
+One idea per level. The six that came last, all of it proposed:
+
+| Level | Idea |
+|---|---|
+| 8. Migration | Big flocks: 6, 8 and then 10 ducks at once, the last time with a balloon duck among every five |
+| 9. Odd couple | A slow duck and a fast one always come together: a bucket duck and a teal, or a balloon duck and a teal |
+| 11. Downpour | One duck after the other, without a pause |
+| 12. Fast food | Nearly all teals, faster every wave |
+| 13. Iron rain | Mostly bucket ducks. In the third wave balloon ducks can blow them up for you |
+| 14. Egg hunt | The eggs of Mother Goose, before you meet her. Shoot them in 4 seconds, or three teals hatch that do not count for the pass mark |
+
+A rough calculation says that two plain pistols get through up to level 10 with some luck, and hardly through the storm. With every upgrade but damage it is all doable.
+Only aim and speed are in it, so the balance bot has to do that better.
 
 ## Ducks (proposed)
 
@@ -44,7 +60,7 @@ One marsh, on the shore of a lake with trees around it, three looks. Changing li
 | The Flock | 240 | 400 each time | The second boss, 300 small dark birds that fly as one. See Bosses |
 | Leader | 1 | 40 | Holds The Flock together. Dressed as the head of a marching band, with a light around it. Only comes with that boss |
 | Mother Goose | 12 | 600 each time | The third boss, a goose of six metres in a bonnet. See Bosses |
-| Egg | 1 | 20 | Has wings and glows. Explodes when it dies, or three teals hatch from it after 4 seconds. Only comes with Mother Goose |
+| Egg | 1 | 20 | Has wings and glows. Explodes when it dies, or three teals hatch from it after 4 seconds. Comes in level 14, and with Mother Goose |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark. Slim, with a crown and long tail feathers. Little bells ring in its quack |
 
 Leaving: a duck that got past you flies on to 60 to 70 metres and shrinks away over the last 15. That keeps it in view for about 7 seconds after it passed,

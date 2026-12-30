@@ -64,6 +64,18 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void The_tab_you_are_on_looks_different()
+        {
+            var page = Menu("Level 1");
+            page.Tabs.Add(new TvChoice("Day", "", () => { }));
+            page.Tabs.Add(new TvChoice("Night", "", () => { }));
+            page.Tab = 1;
+            layout.Show(page);
+            Assert.That(glass.Query(className: "on").ToList().Single(), Is.SameAs(layout.Buttons[1].element));
+            Assert.That(layout.Buttons, Has.Count.EqualTo(4));
+        }
+
+        [Test]
         public void The_dots_stay_on_top_of_a_new_page()
         {
             layout.Show(Menu("Level 1"));

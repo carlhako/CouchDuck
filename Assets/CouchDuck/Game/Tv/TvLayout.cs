@@ -52,6 +52,9 @@ namespace CouchDuck.Game.Tv
             var middle = Add(screen, "middle");
             headline = page.Headline != "" ? Text(middle, page.HugeHeadline ? "huge" : "headline") : null;
             detail = page.Detail != "" ? Text(middle, "detail") : null;
+            var tabs = Add(middle, "tabs");
+            AddButtons(tabs, "tab", page.Tabs);
+            if (page.Tabs.Count > 0) tabs[page.Tab].AddToClassList("on");
             var choices = Add(middle, "choices");
             choices.EnableInClassList("pairs", page.InPairs);
             AddButtons(choices, "choice", page.Choices);

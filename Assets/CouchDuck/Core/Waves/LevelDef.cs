@@ -11,7 +11,7 @@ namespace CouchDuck.Core.Waves
         public string id;
         /// <summary>What the TV calls it.</summary>
         public string name;
-        /// <summary>The time of day and the weather, from looks.json.</summary>
+        /// <summary>The time of day and the weather, from looks.json. Levels that look the same are one chapter.</summary>
         public string look;
         /// <summary>A breather between waves. The next wave then starts by itself.</summary>
         public float restSeconds;

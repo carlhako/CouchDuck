@@ -14,6 +14,10 @@ namespace CouchDuck.Game.Tv
         /// <summary>Twice the size, for a few characters.</summary>
         public bool HugeHeadline;
         public string Detail = "";
+        /// <summary>A row above the choices, for the parts of a page that is too long. Mostly empty.</summary>
+        public readonly List<TvChoice> Tabs = new List<TvChoice>();
+        /// <summary>Which of them you see now. The first is 0.</summary>
+        public int Tab;
         /// <summary>Choices are flat and go two in a row, with the note beside the label.</summary>
         public bool InPairs;
         public readonly List<TvChoice> Choices = new List<TvChoice>();

@@ -20,10 +20,11 @@
 
 .footer { font-size: 32px; color: rgb(190, 205, 190); }
 
+.tabs { flex-direction: row; justify-content: center; }
 .choices { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 .links { flex-direction: row; justify-content: center; }
 
-.choice, .link {
+.choice, .link, .tab {
     margin: 8px;
     padding: 10px 14px;
     align-items: center;
@@ -34,8 +35,12 @@
     background-color: rgb(34, 62, 66);
 }
 
-.choice { width: 298px; height: 126px; padding: 6px; }
+.choice { width: 298px; height: 126px; padding: 6px 0; }
+.choice .label { font-size: 35px; }
 .link { min-width: 170px; height: 84px; padding: 0 22px; }
+.tab { flex-direction: row; min-width: 200px; height: 78px; padding: 0 18px; margin-bottom: 14px; }
+.tab .label { white-space: nowrap; margin-right: 6px; }
+.tab.on { border-color: rgb(255, 200, 80); background-color: rgb(58, 92, 94); }
 .label { font-size: 38px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; }
 .link .label { white-space: nowrap; }
 .note { font-size: 32px; color: rgb(255, 200, 80); }

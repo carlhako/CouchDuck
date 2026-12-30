@@ -1,7 +1,7 @@
 COUCHDUCK {version}
 You sit on a couch in a marsh and shoot ridiculous ducks. In VR.
 
-This is an early test version. There are 9 levels, and things will be
+This is an early test version. There are 15 levels, and things will be
 rough. Thank you for trying it!
 
 
@@ -12,8 +12,8 @@ WHAT YOU NEED
   headsets may work, but nobody has tried them yet.
 - A chair or a couch. You stay seated the whole time.
 
-Good to know: there is a lot of cartoon blood, and level 3 is a
-thunderstorm with soft lightning flashes.
+Good to know: there is a lot of cartoon blood, and levels 11 to 15
+are a thunderstorm with soft lightning flashes.
 
 
 START THE GAME
@@ -44,14 +44,15 @@ HOW TO PLAY
                   at it and pull the trigger.
 - Sit straight    Click a thumbstick at any time.
 
-Pick a level on the TV. Each wave says how many ducks you must hit. Miss
-that number and the level starts over. Pass a level and you keep the
-points, and the next level opens.
+Pick a level on the TV. The tabs on top show the three chapters. Each
+wave says how many ducks you must hit. Miss that number and the level
+starts over. Pass a level and you keep the points, and the next level
+opens.
 
 Level 5 ends with a boss, an airship. Only shots on its targets hurt it.
-Level 8 ends with another one, a huge flock. Shoot a glowing leader to
+Level 10 ends with another one, a huge flock. Shoot a glowing leader to
 break it apart, then shoot into the crowd.
-Level 9 ends with Mother Goose. Nothing gets through her feathers. Wait
+Level 15 ends with Mother Goose. Nothing gets through her feathers. Wait
 until she honks, and shoot into her open beak. Shoot her eggs before they
 hatch.
 

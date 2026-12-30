@@ -124,11 +124,11 @@ namespace CouchDuck.Tests
             {
                 new Core.Weapons.SpecialDef { weapon = "gun", name = "Bang", effect = "Goes further", kind = "blast", reach = 5f, seconds = 1f, slowTo = 0.5f },
             },
-            new[] { Look("day") });
+            new[] { Look("day"), Look("night") });
 
         public static Core.Content.LookDef Look(string id) => new Core.Content.LookDef
         {
-            id = id, sunHeight = 40f, sunStrength = 1f, hazeMetres = 1000f, wind = 1f,
+            id = id, name = char.ToUpperInvariant(id[0]) + id.Substring(1), sunHeight = 40f, sunStrength = 1f, hazeMetres = 1000f, wind = 1f,
             sunColour = "#ffffff", shadeSky = "#808080", shadeSide = "#808080", shadeGround = "#404040",
             skyHigh = "#4080c0", skyLow = "#c0e0ff", skyGlow = "#ffffff", cloudColour = "#ffffff",
             haze = "#c0e0ff", water = "#204040", farShore = "#304030",

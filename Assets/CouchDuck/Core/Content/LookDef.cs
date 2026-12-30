@@ -7,6 +7,8 @@ namespace CouchDuck.Core.Content
     public sealed class LookDef
     {
         public string id;
+        /// <summary>What the TV calls the chapter that looks like this.</summary>
+        public string name;
 
         /// <summary>Where the sun or the moon stands: degrees to the right of straight ahead, and above the horizon.</summary>
         public float sunDegrees, sunHeight;

@@ -14,6 +14,7 @@ namespace CouchDuck.Core.Content
             foreach (var look in content.Looks)
             {
                 var name = $"look {look.id}";
+                need(!string.IsNullOrWhiteSpace(look.name), $"{name}: has no name");
                 foreach (var colour in look.Colours.Where(colour => !Regex.IsMatch(colour ?? "", "^#[0-9a-fA-F]{6}$")))
                     need(false, $"{name}: '{colour}' is not a colour like #ff8800");
                 need(look.sunHeight >= 5 && look.sunHeight <= 90, $"{name}: sunHeight must be from 5 to 90");
