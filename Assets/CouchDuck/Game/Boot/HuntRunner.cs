@@ -3,6 +3,7 @@ using System.IO;
 using CouchDuck.Core;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Save;
+using CouchDuck.Core.Waves;
 using CouchDuck.Game.Save;
 using UnityEngine;
 
@@ -25,6 +26,8 @@ namespace CouchDuck.Game.Boot
 
         // Null if the save could not be opened.
         BackgroundSaver saver;
+        // Null unless a test asked for one.
+        LevelDef testLevel;
 
         public GameContent Content { get; private set; }
         public Hunt Hunt { get; private set; }
@@ -54,12 +57,20 @@ namespace CouchDuck.Game.Boot
         {
             Content = ReadContent();
             Hunt = new Hunt(Content, LoadSave(), Environment.TickCount);
+            PlayLog.Follow(Hunt.Events);
+            testLevel = TestStart.From(Environment.GetCommandLineArgs(), Content);
             // Passing a level, shooting a little animal and buying anything change the points.
             Hunt.Events.Subscribe<PointsChanged>(_ => Save());
             Hunt.Events.Subscribe<CouchChanged>(_ => Save());
         }
 
-        void Update() => Hunt.Tick(Time.deltaTime);
+        void Update()
+        {
+            // Not before everyone else is listening.
+            if (testLevel != null) Hunt.StartLevel(testLevel, 1);
+            testLevel = null;
+            Hunt.Tick(Time.deltaTime);
+        }
 
         // Also when the game is closed.
         void OnDestroy() => saver?.Finish();

@@ -58,7 +58,8 @@ namespace CouchDuck.Game.Tv
             var missing = wave.PassMark - killed;
             page.Headline = $"{killed} / {wave.PassMark}";
             page.HugeHeadline = true;
-            page.Detail = (missing > 0 ? $"{missing} more to pass" : "Passed! Keep going") + $"\n{total}";
+            var bossWave = Array.FindIndex(content.Level(level).waves, wave.Wave, w => w.HasBoss) + 1;
+            page.Detail = (missing > 0 ? $"{missing} more to pass" : "Passed! Keep going") + $"\n{total}" + (bossWave > 0 ? $", boss in wave {bossWave}" : "");
             return page;
         }
 

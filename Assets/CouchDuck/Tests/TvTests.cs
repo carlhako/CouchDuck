@@ -226,6 +226,7 @@ namespace CouchDuck.Tests
             level.waves = new[] { plain, plain, boss };
             hunt.StartLevel(level, 1);
             hunt.Tick(0);
+            Assert.That(board.Page().Detail, Is.EqualTo("1 more to pass\n0 points, boss in wave 3"));
             hunt.HitDuck(Me, 0, log.Of<DuckSpawned>().Last().Duck);
             Assert.That(board.Page().Headline, Is.EqualTo("Wave 1 passed"));
 

@@ -55,6 +55,10 @@ Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
 `LevelScore` counts the points of one attempt. Only a passed level moves them into `Progress`, which is what gets saved.
 
+## What happened in a game
+`PlayLog` writes every level, wave and boss to the log of the game, `AppData/LocalLow/CouchDuck/CouchDuck/Player.log`. Look there first when the owner saw something odd: search for `CouchDuck:`.
+`CouchDuck.exe -mouse -level dawn-5 -wave 2` starts the built game right in that wave (`TestStart`). `tools/headset.ps1` does that after every build, to see that the boss comes up outside the editor too.
+
 ## The TV
 `Tv` picks the page and starts levels. `TvPages` (levels, shop, guns, upgrades, results) and `TvScoreboard` (during a level) write a `TvPage`,
 which is only text and buttons, so tests can read it. `TvScreen` puts it on a texture with UI Toolkit, at most once per frame, and `TvLayout` changes only the words if the rest stays the same. The looks are in `Tv.tss`.

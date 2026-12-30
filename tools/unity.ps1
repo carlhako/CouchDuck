@@ -50,21 +50,21 @@ function Build-Game($Name) {
     Test-Build "$folder\CouchDuck.exe"
 }
 
-# Only for Build-Game: plays the built game with the mouse for a few seconds. Some mistakes only show outside the editor.
+# Only for Build-Game: plays the built game with the mouse for a few seconds, starting at the first boss. Some mistakes only show outside the editor.
 function Test-Build($Exe) {
     $log = Join-Path $OutDir 'build.log'
     Set-Content $log ''
-    $game = Start-Process $Exe -ArgumentList "-mouse -logFile `"$log`"" -PassThru
+    $game = Start-Process $Exe -ArgumentList "-mouse -level dawn-5 -wave 2 -logFile `"$log`"" -PassThru
     try {
         $end = (Get-Date).AddSeconds(30)
         do {
             Start-Sleep -Milliseconds 500
-            $started = Select-String $log -Pattern '^CouchDuck: mouse rig' -Quiet
+            $started = Select-String $log -Pattern '^CouchDuck: boss blimp is up' -Quiet
         } until ($started -or $game.HasExited -or (Get-Date) -gt $end)
         # Time to draw some pictures.
         Start-Sleep -Seconds 4
         if ($game.HasExited) { throw "the built game closed by itself, see $log" }
-        if (-not $started) { throw "the built game did not start, see $log" }
+        if (-not $started) { throw "the boss did not come up in the built game, see $log" }
     }
     finally {
         if (-not $game.HasExited) {

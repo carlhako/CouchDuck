@@ -9,7 +9,7 @@ namespace CouchDuck.Game.Boot
     {
         /// <summary>Editor session flag, set by tools/shot.ps1, that skips the headset.</summary>
         public const string ForceMouseKey = "CouchDuck.ForceMouse";
-        const string ForceMouseArgument = "-mouse";
+        public const string ForceMouseArgument = "-mouse";
 
         [SerializeField] GameObject vrRig;
         [SerializeField] GameObject mouseRig;
