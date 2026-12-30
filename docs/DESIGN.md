@@ -40,13 +40,17 @@ One marsh, on the shore of a lake with trees around it, three looks. Changing li
 | Teal | 1 | 20 | Small, fast, zigzags: it swerves up to one side and down to the other, and leans into the turns |
 | Bucket duck | 3 | 30 | Slow, with a metal bucket on its head. A shot on the bucket clangs and is an ordinary hit, never a headshot |
 | Balloon duck | 1 | 25 | Slow and round, it swallowed a balloon. Explodes when it dies and takes the ducks near it along |
-| Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark |
+| Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark. Slim, with a crown and long tail feathers. Little bells ring in its quack |
 
 Leaving: a duck that got past you flies on to 60 to 70 metres and shrinks away over the last 15. That keeps it in view for about 7 seconds after it passed,
 so there is time to find it in the scope of the sniper rifle. The owner asked for this. It was 45 metres and 5 seconds, and they shrank away in half a second.
 
 Explosion of a balloon duck: every duck within 8 m gets 3 damage, enough for a bucket duck. The blast needs 0.15 seconds to get there, so balloon ducks near each other
 go off one after the other. Everything it kills bursts, and counts for the pass mark, the points and the combo of whoever shot the first one (proposed).
+
+Golden duck: a surprise on top of the ducks of a wave, never in place of one. About once in every three times you play a level, one comes along at a random
+moment in a random wave, one per level at most. It pays and it counts for the combo, but not for the pass mark or the "Perfect" bonus, so missing it costs nothing
+but the bullets. Hitting it rings bells and drops coins. It is gone in 5 to 6 seconds at full speed (proposed).
 
 A duck that survives a hit wobbles and quacks at once, so you know that you got it (proposed).
 

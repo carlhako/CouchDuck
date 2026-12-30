@@ -98,6 +98,10 @@ in reach and answers with `Hunt.SpecialReached` for each, and Core decides what 
 A duck with `blastReach` in `ducks.json` publishes `DuckExploded` when it dies. It works like a special: `Explosions` (Game) finds the ducks in reach and answers with `Hunt.BlastReached` for each.
 `Blasts` (Core) hits them `blastSeconds` later, which makes a chain go off one by one. `Explosions` borrows the looks of `BlastEffect` and adds scraps of balloon and the sound `duck_bang`.
 
+## The bonus duck
+`bonusDuck` and `bonusChance` in `levels.json` add a rare duck on top of a level. `LevelRun` (Core) decides whether it comes and in which wave, `Wave` decides when, never after the last group.
+Any kind can be one: that it does not count is a matter of how it came, not of the kind. `DuckKilled.Bonus` tells the scoreboard to leave it out, and `BonusSounds` to play the coins.
+
 ## Headshots and blood
 A dropped duck can be shot again until it lands: `ShotCaster` looks for living ducks first, then for falling ones, and `Gun` calls `Hunt.HitFallingDuck`. `FallingDucks` (Core) knows which ones still fall, `DuckFlock` tells it with `Hunt.DuckLanded`.
 `DuckTarget` knows where the head of a duck is, `DuckBuilder` sets it, and `SceneTests` checks that it matches the model. `Gun` passes on whether a hit went through it, Core decides what that means.

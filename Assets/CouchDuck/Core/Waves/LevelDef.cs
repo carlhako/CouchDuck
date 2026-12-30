@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CouchDuck.Core.Waves
 {
@@ -14,7 +15,15 @@ namespace CouchDuck.Core.Waves
         public string look;
         /// <summary>A breather between waves. The next wave then starts by itself.</summary>
         public float restSeconds;
+        /// <summary>A rare duck that comes on top of the others, in one wave at most. It pays, but nobody has to hit it. Leave it out for none.</summary>
+        public string bonusDuck;
+        /// <summary>How often it shows up. 0.25 is once in every four times you play the level.</summary>
+        public float bonusChance;
         public WaveDef[] waves;
+
+        public bool HasBonus => !string.IsNullOrEmpty(bonusDuck);
+        /// <summary>Every kind of duck you can meet in this level.</summary>
+        public IEnumerable<string> Kinds => waves.SelectMany(w => w.Kinds).Concat(HasBonus ? new[] { bonusDuck } : new string[0]).Distinct();
     }
 
     [Serializable]

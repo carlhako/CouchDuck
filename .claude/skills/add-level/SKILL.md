@@ -18,6 +18,7 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 | `name` | On the TV. Up to about 10 letters, or it spills out of its button |
 | `look` | Time of day and weather, an id from `looks.json`. One per chapter: `dawn`, `sunset`, `storm` |
 | `restSeconds` | Pause between waves. 4 feels right |
+| `bonusDuck`, `bonusChance` | A rare duck on top of the others, in one wave at most. `"golden"` and `0.33` in every normal level. Leave both out for none |
 | `duck` | An id from `ducks.json`. For a new kind use the add-duck skill first |
 | `guest`, `guestEvery` | Leave out for one kind of duck. `"guest": "balloon", "guestEvery": 3` makes every third duck a balloon duck |
 | `count`, `passMark` | Ducks in the wave, and how many to hit |

@@ -56,7 +56,7 @@ namespace CouchDuck.Game.Tv
 
         void OnKill(DuckKilled kill)
         {
-            killed++;
+            if (!kill.Bonus) killed++;
             points += kill.Points;
             Changed?.Invoke();
         }

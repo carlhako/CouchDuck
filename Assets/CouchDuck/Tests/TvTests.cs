@@ -178,5 +178,16 @@ namespace CouchDuck.Tests
             Assert.That(board.Page().Headline, Is.EqualTo("2 / 2"));
             Assert.That(board.Page().Detail, Is.EqualTo("Passed! Keep going\n30 points"));
         }
+
+        [Test]
+        public void A_bonus_duck_only_shows_in_the_points()
+        {
+            Load();
+            (content.Level("one").bonusDuck, content.Level("one").bonusChance) = ("prize", 1f);
+            hunt.StartLevel(content.Level("one"), 1);
+            hunt.Tick(100);
+            hunt.HitDuck(Me, 0, log.Of<DuckSpawned>().Single(d => d.DuckType == "prize").Duck);
+            Assert.That((board.Page().Headline, board.Page().Detail), Is.EqualTo(("0 / 2", "2 more to pass\n100 points")));
+        }
     }
 }

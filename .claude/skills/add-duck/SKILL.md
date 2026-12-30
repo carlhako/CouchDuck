@@ -33,7 +33,8 @@ A duck that only differs in numbers, looks and sound needs no other code. Otherw
 | New behaviour | Where |
 |---|---|
 | Explodes and hurts the ducks near it | `blastReach`, `blastDamage` and `blastSeconds` in `ducks.json`, no code. See the balloon duck |
-| Rules: not counted in the pass mark, carries something | Core, with tests first. Add a field to `DuckDef`, check it in `ContentRules`, announce it with an event |
+| Comes rarely, on top of a wave, and does not count for the pass mark | `bonusDuck` and `bonusChance` in `levels.json`, no code. See the golden duck |
+| Rules: carries something | Core, with tests first. Add a field to `DuckDef`, check it in `ContentRules`, announce it with an event |
 | A zigzag | `zigzagWidth`, `zigzagHeight` and `zigzagLength` in `ducks.json`, no code. See the teal |
 | Something hard on its head, so no headshots | `hardHead` in `ducks.json`, no code. See the bucket duck |
 | Another way of flying: a dive, a stop | A field in `FlightDef` and the curve in `Game/Ducks/FlightPath.cs`. It must still pass `FlightPathTests` |

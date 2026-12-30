@@ -241,7 +241,7 @@ namespace CouchDuck.Core
         void StartNextWave()
         {
             var def = level.NextWave(out var seed);
-            wave = new Wave(def, content.Duck, seed, level.Score, Events, () => ducksSoFar++);
+            wave = new Wave(def, level.Bonus, content.Duck, seed, level.Score, Events, () => ducksSoFar++);
             foreach (var weapon in weapons) weapon.Refill();
             Events.Publish(new WaveStarted(level.WaveNumber, level.WaveCount, def.count, def.passMark));
         }

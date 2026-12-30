@@ -81,6 +81,24 @@
         "zigzagHeight": 0.7,
         "zigzagLength": 12
       }
+    },
+    {
+      "id": "golden",
+      "health": 1,
+      "points": 150,
+      "flight": {
+        "speed": 16,
+        "fleeSpeed": 34,
+        "sideDegrees": { "min": 58, "max": 70 },
+        "startDistance": { "min": 32, "max": 40 },
+        "startHeight": { "min": 4, "max": 9 },
+        "bendDegrees": { "min": -20, "max": 20 },
+        "bendDistance": { "min": 14, "max": 20 },
+        "bendHeight": { "min": 5, "max": 11 },
+        "endDistance": { "min": 60, "max": 70 },
+        "endHeight": { "min": 10, "max": 18 },
+        "shrinkDistance": 15
+      }
     }
   ]
 }

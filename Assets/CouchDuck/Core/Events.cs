@@ -92,8 +92,10 @@ namespace CouchDuck.Core
         public readonly bool Burst;
         /// <summary>The hit that killed it was in the head. Always a burst too.</summary>
         public readonly bool Headshot;
-        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo, bool burst, bool headshot) =>
-            (Player, Weapon, Duck, DuckType, Points, Combo, Burst, Headshot) = (player, weapon, duck, duckType, points, combo, burst, headshot);
+        /// <summary>It came on top of the ducks of the wave. It pays, but does not count for the pass mark.</summary>
+        public readonly bool Bonus;
+        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo, bool burst, bool headshot, bool bonus) =>
+            (Player, Weapon, Duck, DuckType, Points, Combo, Burst, Headshot, Bonus) = (player, weapon, duck, duckType, points, combo, burst, headshot, bonus);
     }
 
     /// <summary>
@@ -261,6 +263,7 @@ namespace CouchDuck.Core
 
     public readonly struct WaveEnded
     {
+        /// <summary>Without the bonus duck, like DuckCount.</summary>
         public readonly int Killed;
         public readonly int DuckCount;
         public readonly int PassMark;

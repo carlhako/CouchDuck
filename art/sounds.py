@@ -125,6 +125,41 @@ def duck_bang(rng):
     return press(track, 7)
 
 
+def golden(name, speed, notes):
+    """A quack that is far too pleased with itself, with little bells behind it, so you hear that this one is different."""
+    voice = quack(name, speed)
+    track = list(voice) + silence(0.9)
+    for i, semitones in enumerate(notes):
+        add(track, thin(cut("counter_bell", 0.0, 0.6, 1.5 * 2 ** (semitones / 12)), 1200), at=0.05 + 0.075 * i, gain=0.4)
+    return track
+
+
+def golden_quack_1(rng):
+    return golden("quack_1", 1.2, (0, 4, 7, 12))
+
+
+def golden_quack_2(rng):
+    return golden("quack_2", 1.25, (12, 7, 4, 7))
+
+
+def golden_quack_3(rng):
+    return golden("quack_3", 1.15, (4, 7, 12, 16))
+
+
+def golden_quack_4(rng):
+    return golden("quack_4", 1.2, (7, 12, 7, 12))
+
+
+def bonus_hit(rng):
+    """You got the rare one: a bell, and a purse full of coins that falls open."""
+    track = silence(1.7)
+    for i, semitones in enumerate((0, 4, 7, 12)):
+        add(track, thin(cut("typewriter_bell", 0.0, 0.9, 2 ** (semitones / 12)), 500), at=0.07 * i, gain=0.5)
+    add(track, thin(cut("coins", 0.02, 0.9), 500), at=0.25, gain=0.7)
+    add(track, thin(cut("coins", 0.02, 0.8, 1.25), 700), at=0.6, gain=0.5)
+    return echo(track, 1.7, 0.2)
+
+
 def duck_pop(rng):
     """Bursts: a thump, feathers and wet bits, and half a quack that never gets finished."""
     track = silence(0.8)
@@ -349,7 +384,8 @@ SOUNDS = {
     teal_quack_1: 0.45, teal_quack_2: 0.45, teal_quack_3: 0.45, teal_quack_4: 0.45,
     bucket_quack_1: 0.5, bucket_quack_2: 0.5, bucket_quack_3: 0.5, bucket_quack_4: 0.5,
     balloon_quack_1: 0.42, balloon_quack_2: 0.42, balloon_quack_3: 0.42, balloon_quack_4: 0.42,
-    duck_clang: 0.6, duck_bang: 0.65,
+    golden_quack_1: 0.55, golden_quack_2: 0.55, golden_quack_3: 0.55, golden_quack_4: 0.55,
+    duck_clang: 0.6, duck_bang: 0.65, bonus_hit: 0.55,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     critter_hit: 0.6,
     wave_start: 0.55, wave_pass: 0.4, wave_fail: 0.55, level_pass: 0.5,

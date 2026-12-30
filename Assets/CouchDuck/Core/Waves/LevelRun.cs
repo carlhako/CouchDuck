@@ -8,6 +8,8 @@ namespace CouchDuck.Core.Waves
     {
         readonly LevelDef def;
         readonly Random seeds;
+        // The wave the bonus duck comes along in. 0 if it stays away this time.
+        readonly int bonusWave;
         double restLeft;
 
         public string Id => def.id;
@@ -16,12 +18,15 @@ namespace CouchDuck.Core.Waves
         /// <summary>The first wave is 1. 0 before any wave has started.</summary>
         public int WaveNumber { get; private set; }
         public bool OnLastWave => WaveNumber == WaveCount;
+        /// <summary>The kind of the bonus duck in this wave, or null.</summary>
+        public string Bonus => WaveNumber > 0 && WaveNumber == bonusWave ? def.bonusDuck : null;
 
         public LevelRun(LevelDef def, ScoringDef scoring, int seed)
         {
             this.def = def;
             Score = new LevelScore(scoring);
             seeds = new Random(seed);
+            if (def.HasBonus && seeds.NextDouble() < def.bonusChance) bonusWave = seeds.Next(WaveCount) + 1;
         }
 
         public WaveDef NextWave(out int seed)

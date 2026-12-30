@@ -60,6 +60,7 @@ namespace CouchDuck.Editor
             owner.AddComponent<WaveSounds>().Configure(runner, speaker,
                 BuildParts.Sound("wave_start"), BuildParts.Sound("wave_pass"),
                 BuildParts.Sound("wave_fail"), BuildParts.Sound("level_pass"));
+            owner.AddComponent<BonusSounds>().Configure(runner, speaker, BuildParts.Sound("bonus_hit"));
 
             // Its own speaker, because the bell changes pitch.
             var bell = owner.AddComponent<AudioSource>();

@@ -5,6 +5,8 @@
       "name": "First light",
       "look": "dawn",
       "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
       "waves": [
         { "duck": "mallard", "count": 10, "passMark": 6, "groupSize": 1, "secondsBetweenGroups": 1.5, "duckSpeed": 0.75 },
         { "duck": "mallard", "count": 10, "passMark": 6, "groupSize": 1, "secondsBetweenGroups": 1.5, "duckSpeed": 0.85 },
@@ -16,6 +18,8 @@
       "name": "Double up",
       "look": "sunset",
       "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
       "waves": [
         { "duck": "mallard", "count": 12, "passMark": 7, "groupSize": 2, "secondsBetweenGroups": 3, "duckSpeed": 0.85 },
         { "duck": "mallard", "count": 14, "passMark": 9, "groupSize": 2, "secondsBetweenGroups": 2.7, "duckSpeed": 0.95 },
@@ -27,6 +31,8 @@
       "name": "Rush hour",
       "look": "storm",
       "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
       "waves": [
         { "duck": "mallard", "count": 15, "passMark": 9, "groupSize": 1, "secondsBetweenGroups": 0.9, "duckSpeed": 1 },
         { "duck": "mallard", "count": 18, "passMark": 11, "groupSize": 3, "secondsBetweenGroups": 3.2, "duckSpeed": 1 },
@@ -38,6 +44,8 @@
       "name": "Small fry",
       "look": "dawn",
       "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
       "waves": [
         { "duck": "teal", "count": 10, "passMark": 5, "groupSize": 1, "secondsBetweenGroups": 2, "duckSpeed": 0.75 },
         { "duck": "mallard", "count": 18, "passMark": 11, "groupSize": 2, "secondsBetweenGroups": 2.2, "duckSpeed": 1 },
@@ -49,6 +57,8 @@
       "name": "Hard hats",
       "look": "sunset",
       "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
       "waves": [
         { "duck": "bucket", "count": 6, "passMark": 3, "groupSize": 1, "secondsBetweenGroups": 4, "duckSpeed": 0.85 },
         { "duck": "mallard", "count": 21, "passMark": 12, "groupSize": 3, "secondsBetweenGroups": 3, "duckSpeed": 1 },
@@ -60,6 +70,8 @@
       "name": "Big bang",
       "look": "sunset",
       "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
       "waves": [
         { "duck": "mallard", "guest": "balloon", "guestEvery": 3, "count": 15, "passMark": 9, "groupSize": 3, "secondsBetweenGroups": 3.5, "duckSpeed": 0.9 },
         { "duck": "balloon", "count": 16, "passMark": 10, "groupSize": 4, "secondsBetweenGroups": 4.5, "duckSpeed": 1 },
