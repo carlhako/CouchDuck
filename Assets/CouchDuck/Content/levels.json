@@ -59,8 +59,8 @@
       "restSeconds": 4,
       "waves": [
         { "duck": "mallard", "guest": "teal", "guestEvery": 4, "count": 16, "passMark": 10, "groupSize": 2, "secondsBetweenGroups": 2.5, "duckSpeed": 1 },
-        { "boss": "blimp", "duck": "mallard", "count": 8, "groupSize": 2, "secondsBetweenGroups": 5, "duckSpeed": 1 },
-        { "boss": "blimp", "duck": "mallard", "guest": "teal", "guestEvery": 3, "count": 15, "groupSize": 3, "secondsBetweenGroups": 4.5, "duckSpeed": 1.15 }
+        { "boss": "blimp", "duck": "mallard", "count": 15, "groupSize": 3, "secondsBetweenGroups": 4, "duckSpeed": 1 },
+        { "boss": "blimp", "duck": "mallard", "guest": "teal", "guestEvery": 3, "count": 24, "groupSize": 4, "secondsBetweenGroups": 3.5, "duckSpeed": 1.15 }
       ]
     },
     {

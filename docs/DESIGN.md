@@ -67,6 +67,7 @@ The TV marks boss levels with "Boss" in the list, and says in which wave the bos
 - The first time it only flees, trailing smoke. In the next wave it is back, faster, with plasters on the hull and a bandage around its head.
 - The second time it burns, blows up bit by bit, sinks nose first into the lake and floats there upside down until the next level starts. The explosion takes ducks within 12 m along.
 - It never bleeds.
+- Ducks come out in threes every 4 seconds, and in fours every 3.5 seconds the second time. The owner beat it easily with fully upgraded guns and asked for more ducks than the first version had (8 and then 15 in all).
 
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 
