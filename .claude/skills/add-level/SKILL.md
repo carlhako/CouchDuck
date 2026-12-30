@@ -18,7 +18,8 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 | `name` | On the TV. Up to about 10 letters, or it spills out of its button |
 | `look` | Time of day and weather, an id from `looks.json`. One per chapter: `dawn`, `sunset`, `storm` |
 | `restSeconds` | Pause between waves. 4 feels right |
-| `duck` | An id from `ducks.json`. One kind per wave. For a new kind use the add-duck skill first |
+| `duck` | An id from `ducks.json`. For a new kind use the add-duck skill first |
+| `guest`, `guestEvery` | Leave out for one kind of duck. `"guest": "balloon", "guestEvery": 3` makes every third duck a balloon duck |
 | `count`, `passMark` | Ducks in the wave, and how many to hit |
 | `groupSize`, `secondsBetweenGroups` | 1 is one by one. A bigger group needs a longer gap |
 | `duckSpeed` | 1 is the duck's own speed. 0.75 is gentle, above 1.2 is untested |

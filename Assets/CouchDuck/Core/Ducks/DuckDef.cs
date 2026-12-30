@@ -12,6 +12,14 @@ namespace CouchDuck.Core.Ducks
         public int points;
         /// <summary>It wears something hard. A shot in the head clangs and is an ordinary hit, never a headshot.</summary>
         public bool hardHead;
+        /// <summary>It explodes when it dies, and hits every duck within this many metres. 0 for a duck that does not explode.</summary>
+        public float blastReach;
+        /// <summary>What the explosion does to each of them.</summary>
+        public int blastDamage;
+        /// <summary>How long the explosion takes to get to them, so a row of these goes off one after the other.</summary>
+        public float blastSeconds;
         public FlightDef flight;
+
+        public bool Explodes => blastReach > 0;
     }
 }

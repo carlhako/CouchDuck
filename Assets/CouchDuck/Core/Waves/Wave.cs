@@ -13,13 +13,14 @@ namespace CouchDuck.Core.Waves
     sealed class Wave
     {
         readonly WaveDef def;
-        readonly DuckDef duckDef;
+        readonly Func<string, DuckDef> kinds;
         readonly LevelScore score;
         readonly EventBus events;
         readonly Func<int> nextDuckId;
         readonly Random random;
         readonly Dictionary<int, Duck> flying = new Dictionary<int, Duck>();
         readonly Fires fires = new Fires();
+        readonly Blasts blasts = new Blasts();
         double elapsed;
         int spawned;
         int killed;
@@ -27,10 +28,11 @@ namespace CouchDuck.Core.Waves
 
         public bool Over => (fled || spawned == def.count) && flying.Count == 0;
 
-        public Wave(WaveDef def, DuckDef duckDef, int seed, LevelScore score, EventBus events, Func<int> nextDuckId)
+        /// <param name="kinds">Finds a duck in ducks.json.</param>
+        public Wave(WaveDef def, Func<string, DuckDef> kinds, int seed, LevelScore score, EventBus events, Func<int> nextDuckId)
         {
             this.def = def;
-            this.duckDef = duckDef;
+            this.kinds = kinds;
             this.score = score;
             this.events = events;
             this.nextDuckId = nextDuckId;
@@ -44,13 +46,14 @@ namespace CouchDuck.Core.Waves
             {
                 if (Hit(player, weapon, duck, weapon.Damage, now) && !flying.ContainsKey(duck)) GoOff(player, weapon, duck);
             });
+            blasts.Tick(now, (player, weapon, duck, damage) => Hit(player, weapon, duck, damage, now, blownUp: true));
             elapsed += seconds;
             while (!fled && spawned < def.count && spawned / def.groupSize * (double)def.secondsBetweenGroups <= elapsed)
             {
-                var duck = new Duck(nextDuckId(), duckDef);
-                flying.Add(duck.Id, duck);
                 spawned++;
-                events.Publish(new DuckSpawned(duck.Id, duck.Type, random.Next(), duckDef.flight.speed * def.duckSpeed));
+                var duck = new Duck(nextDuckId(), kinds(def.KindOf(spawned)));
+                flying.Add(duck.Id, duck);
+                events.Publish(new DuckSpawned(duck.Id, duck.Type, random.Next(), duck.Def.flight.speed * def.duckSpeed));
             }
         }
 
@@ -89,13 +92,22 @@ namespace CouchDuck.Core.Waves
             }
         }
 
+        /// <summary>The explosion of a duck is on its way to another duck.</summary>
+        public bool BlastReached(DuckExploded blast, Weapon weapon, int duckId, double now)
+        {
+            if (!flying.ContainsKey(duckId)) return false;
+            var from = kinds(blast.DuckType);
+            blasts.Add(blast.Player, weapon, duckId, from.blastDamage, now + from.blastSeconds);
+            return true;
+        }
+
         void GoOff(PlayerId player, Weapon weapon, int duck) =>
             events.Publish(new SpecialWentOff(player, weapon.Id, weapon.Type, duck));
 
-        bool Hit(PlayerId player, Weapon weapon, int duckId, int damage, double now, bool head = false)
+        bool Hit(PlayerId player, Weapon weapon, int duckId, int damage, double now, bool head = false, bool blownUp = false)
         {
             if (!flying.TryGetValue(duckId, out var duck)) return false;
-            var clang = head && duckDef.hardHead;
+            var clang = head && duck.Def.hardHead;
             head &= !clang;
             duck.Hurt(damage);
             // Leave the air before anyone is told, so a listener cannot hit the same duck again.
@@ -108,8 +120,9 @@ namespace CouchDuck.Core.Waves
 
             events.Publish(new DuckHit(player, weapon.Id, duckId, duck.Type, duck.Health, head, clang));
             if (!duck.Dead) return true;
-            var points = score.Kill(player, duckDef.points, head, now, out var combo);
-            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, weapon.Bursts || head, head));
+            var points = score.Kill(player, duck.Def.points, head, now, out var combo);
+            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, weapon.Bursts || head || blownUp || duck.Def.Explodes, head));
+            if (duck.Def.Explodes) events.Publish(new DuckExploded(player, weapon.Id, duckId, duck.Type, duck.Def.blastReach));
             return true;
         }
 

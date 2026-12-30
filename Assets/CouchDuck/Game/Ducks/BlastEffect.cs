@@ -30,9 +30,11 @@ namespace CouchDuck.Game.Ducks
             sparks = flyingSparks;
         }
 
-        protected override void Show(SpecialDef special, Vector3 from, IReadOnlyList<Vector3> reached)
+        protected override void Show(SpecialDef special, Vector3 from, IReadOnlyList<Vector3> reached) => Boom(from, special.reach);
+
+        /// <summary>Also for a duck that explodes by itself.</summary>
+        public void Boom(Vector3 from, float reach)
         {
-            var reach = special.reach;
             // As far as the blast really gets, so you can see who was in it.
             waves.Show(from, reach, WaveSeconds, Wave);
             stars.Put(from, reach * StarSize);

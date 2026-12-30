@@ -17,7 +17,7 @@ Items marked (proposed) were filled in by Claude and can be changed freely. All 
 5. **Spend points.** Everything you buy is permanent.
 
 ## Waves
-- Each wave has a duck count, a pass mark and a spawn pattern: how many go up together, and how often. Example, level 1 wave 1: 10 ducks, hit 6 to pass.
+- Each wave has a duck count, a pass mark and a spawn pattern: how many go up together, and how often. Every so many ducks can be another kind, like a balloon duck in each group of mallards (proposed). Example, level 1 wave 1: 10 ducks, hit 6 to pass.
 - A wave ends when every duck is dead or gone. After a short rest the next one starts by itself.
 - Every gun empty: remaining ducks speed off and no more come, so nobody sits waiting. It also tells you that you blew it.
 - Missed pass mark: the level fails and restarts from wave 1. A failed level pays nothing: points are only banked when every wave is passed.
@@ -39,11 +39,14 @@ One marsh, on the shore of a lake with trees around it, three looks. Changing li
 | Mallard | 1 | 10 | Steady flight |
 | Teal | 1 | 20 | Small, fast, zigzags: it swerves up to one side and down to the other, and leans into the turns |
 | Bucket duck | 3 | 30 | Slow, with a metal bucket on its head. A shot on the bucket clangs and is an ordinary hit, never a headshot |
-| Balloon duck | 1 | 25 | Explodes and takes nearby ducks with it |
+| Balloon duck | 1 | 25 | Slow and round, it swallowed a balloon. Explodes when it dies and takes the ducks near it along |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark |
 
 Leaving: a duck that got past you flies on to 60 to 70 metres and shrinks away over the last 15. That keeps it in view for about 7 seconds after it passed,
 so there is time to find it in the scope of the sniper rifle. The owner asked for this. It was 45 metres and 5 seconds, and they shrank away in half a second.
+
+Explosion of a balloon duck: every duck within 8 m gets 3 damage, enough for a bucket duck. The blast needs 0.15 seconds to get there, so balloon ducks near each other
+go off one after the other. Everything it kills bursts, and counts for the pass mark, the points and the combo of whoever shot the first one (proposed).
 
 A duck that survives a hit wobbles and quacks at once, so you know that you got it (proposed).
 

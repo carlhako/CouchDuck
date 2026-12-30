@@ -54,6 +54,17 @@
         { "duck": "mallard", "count": 21, "passMark": 12, "groupSize": 3, "secondsBetweenGroups": 3, "duckSpeed": 1 },
         { "duck": "bucket", "count": 8, "passMark": 5, "groupSize": 2, "secondsBetweenGroups": 6, "duckSpeed": 1 }
       ]
+    },
+    {
+      "id": "sunset-2",
+      "name": "Big bang",
+      "look": "sunset",
+      "restSeconds": 4,
+      "waves": [
+        { "duck": "mallard", "guest": "balloon", "guestEvery": 3, "count": 15, "passMark": 9, "groupSize": 3, "secondsBetweenGroups": 3.5, "duckSpeed": 0.9 },
+        { "duck": "balloon", "count": 16, "passMark": 10, "groupSize": 4, "secondsBetweenGroups": 4.5, "duckSpeed": 1 },
+        { "duck": "bucket", "guest": "balloon", "guestEvery": 3, "count": 12, "passMark": 7, "groupSize": 3, "secondsBetweenGroups": 5.5, "duckSpeed": 1 }
+      ]
     }
   ]
 }

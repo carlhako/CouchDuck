@@ -277,6 +277,7 @@ namespace CouchDuck.Tests
 
             Assert.That(Find<DuckEffects>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<Clangs>(scene).Sound, Is.Not.Null);
+            Assert.That(Find<Explosions>(scene).Sound, Is.Not.Null);
             Assert.That(Find<SpecialSounds>(scene).Clips, Has.Length.EqualTo(SpecialDef.Kinds.Length).And.All.Not.Null);
             Assert.That(Find<WaveSounds>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<ComboSounds>(scene).Bell, Is.Not.Null);

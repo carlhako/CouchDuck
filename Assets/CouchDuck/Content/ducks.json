@@ -57,6 +57,30 @@
         "endHeight": { "min": 7, "max": 15 },
         "shrinkDistance": 15
       }
+    },
+    {
+      "id": "balloon",
+      "health": 1,
+      "points": 25,
+      "blastReach": 8,
+      "blastDamage": 3,
+      "blastSeconds": 0.15,
+      "flight": {
+        "speed": 7,
+        "fleeSpeed": 28,
+        "sideDegrees": { "min": 56, "max": 68 },
+        "startDistance": { "min": 28, "max": 36 },
+        "startHeight": { "min": 4, "max": 8 },
+        "bendDegrees": { "min": -20, "max": 20 },
+        "bendDistance": { "min": 11, "max": 16 },
+        "bendHeight": { "min": 4, "max": 9 },
+        "endDistance": { "min": 60, "max": 70 },
+        "endHeight": { "min": 8, "max": 16 },
+        "shrinkDistance": 15,
+        "zigzagWidth": 0.3,
+        "zigzagHeight": 0.7,
+        "zigzagLength": 12
+      }
     }
   ]
 }

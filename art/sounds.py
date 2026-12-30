@@ -85,6 +85,46 @@ def duck_clang(rng):
     return press(track, 1.8)
 
 
+def helium(name, speed, rub):
+    """A duck full of gas: its quack is squeezed out higher and higher, and the rubber squeaks along at `rub` Hz."""
+    voice = thin(bend(cut(name), speed, speed * 1.3), 500)
+    track = list(voice) + silence(0.1)
+    # Rubber sticks and slips, so it squeaks in little jerks.
+    squeak = tone(0.16, 0.07, rub, rub * 1.5, 0.08)
+    add(track, [v * (0.6 + 0.4 * math.sin(2 * math.pi * 70 * i / RATE)) for i, v in enumerate(squeak)], at=0.7 * len(voice) / RATE, gain=0.3)
+    return track
+
+
+def balloon_quack_1(rng):
+    return helium("quack_1", 1.9, 1150)
+
+
+def balloon_quack_2(rng):
+    return helium("quack_2", 2.05, 1300)
+
+
+def balloon_quack_3(rng):
+    return helium("quack_3", 1.85, 1050)
+
+
+def balloon_quack_4(rng):
+    return helium("quack_4", 2.0, 1400)
+
+
+def duck_bang(rng):
+    """A balloon the size of a duck: a crack that hurts, a thump behind it, and rubber that flaps away."""
+    track = silence(1.5)
+    add(track, noise(rng, 0.06, 0.009, high=1200), gain=1.0)
+    add(track, tone(0.4, 0.08, 210, 45, 0.04), gain=0.9)
+    add(track, cut("blast_near", speed=0.8), gain=0.9)
+    add(track, cut("shotgun_far", speed=0.8), at=0.01, gain=0.9)
+    add(track, cut("blast_far", 0.05, 1.3, 1.1), at=0.04, gain=0.6)
+    # What is left of the neck of the balloon blows a raspberry.
+    flap = bend(thin(cut("bike_horn", 0.01, 0.4), 500), 2.6, 1.1)
+    add(track, [v * (1 if math.sin(2 * math.pi * 34 * i / RATE) > -0.2 else 0.15) for i, v in enumerate(flap)], at=0.12, gain=0.3)
+    return press(track, 7)
+
+
 def duck_pop(rng):
     """Bursts: a thump, feathers and wet bits, and half a quack that never gets finished."""
     track = silence(0.8)
@@ -308,7 +348,8 @@ SOUNDS = {
     mallard_quack_1: 0.5, mallard_quack_2: 0.5, mallard_quack_3: 0.5, mallard_quack_4: 0.5,
     teal_quack_1: 0.45, teal_quack_2: 0.45, teal_quack_3: 0.45, teal_quack_4: 0.45,
     bucket_quack_1: 0.5, bucket_quack_2: 0.5, bucket_quack_3: 0.5, bucket_quack_4: 0.5,
-    duck_clang: 0.6,
+    balloon_quack_1: 0.42, balloon_quack_2: 0.42, balloon_quack_3: 0.42, balloon_quack_4: 0.42,
+    duck_clang: 0.6, duck_bang: 0.65,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     critter_hit: 0.6,
     wave_start: 0.55, wave_pass: 0.4, wave_fail: 0.55, level_pass: 0.5,

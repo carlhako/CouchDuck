@@ -1,7 +1,7 @@
 COUCHDUCK {version}
 You sit on a couch in a marsh and shoot ridiculous ducks. In VR.
 
-This is an early test version. There are 5 levels, and things will be
+This is an early test version. There are 6 levels, and things will be
 rough. Thank you for trying it!
 
 

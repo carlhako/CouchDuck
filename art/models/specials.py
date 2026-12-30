@@ -1,4 +1,4 @@
-"""The pieces the specials throw around: flames, sparks, a star for a bang, ice and snow, and the block of ice around a frozen duck.
+"""The pieces the specials throw around: flames, sparks, a star for a bang, ice and snow, scraps of a balloon, and the block of ice around a frozen duck.
 
 They only lie side by side for the picture. Each is a metre long or wide, the game decides how big it gets.
 Only the ice block has its real size: it fits the mallard, with the wings sticking out, and the game stretches it for other ducks.
@@ -60,6 +60,12 @@ def build(model):
             flake.tube(start, start + side * 0.18, 0.035, "white", end_radius=0.02, sides=4)
 
     ice(model.part("Ice block", at=(2.4, 0, 0)))
+
+    # Torn rubber, still round from the balloon it was.
+    scrap = model.part("Scrap", at=(3.6, 0, 0))
+    torn = ((-0.5, -0.06, 0.05), (-0.22, -0.3, 0.16), (0.02, -0.2, 0.36), (0.26, -0.27, 0.13), (0.5, 0.02, 0.1))
+    rows = [[(3.6 + x, 0.2 - 0.9 * (x * x + z * z), z) for x in (left, right)] for z, left, right in torn]
+    scrap.skin([[a, b, (b[0], b[1] - 0.03, b[2]), (a[0], a[1] - 0.03, a[2])] for a, b in rows], ["red", "blood", "red", "blood", "red"])
 
 
 def ice(part):

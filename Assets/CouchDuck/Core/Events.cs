@@ -96,6 +96,23 @@ namespace CouchDuck.Core
             (Player, Weapon, Duck, DuckType, Points, Combo, Burst, Headshot) = (player, weapon, duck, duckType, points, combo, burst, headshot);
     }
 
+    /// <summary>
+    /// This kind of duck blows up when it dies. Follows its DuckKilled.
+    /// Core does not know where ducks are, so whoever does answers with Hunt.BlastReached for each duck close enough.
+    /// </summary>
+    public readonly struct DuckExploded
+    {
+        /// <summary>Who shot it, or the first one of a chain. The ducks it takes along count for them.</summary>
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly int Duck;
+        public readonly string DuckType;
+        /// <summary>In metres.</summary>
+        public readonly float Reach;
+        public DuckExploded(PlayerId player, int weapon, int duck, string duckType, float reach) =>
+            (Player, Weapon, Duck, DuckType, Reach) = (player, weapon, duck, duckType, reach);
+    }
+
     /// <summary>A dropped duck was shot again before it landed. Pays nothing, because it already counted when it was killed.</summary>
     public readonly struct DuckBlownUp
     {

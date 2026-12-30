@@ -204,6 +204,10 @@ namespace CouchDuck.Core
             return true;
         }
 
+        /// <summary>The answer to DuckExploded: this duck was close enough. The blast hits it a moment later. False if it is dead or gone.</summary>
+        public bool BlastReached(DuckExploded blast, int duckId) =>
+            wave != null && wave.BlastReached(blast, weapons[blast.Weapon], duckId, now);
+
         /// <summary>A duck reached the end of its flight path. False if it was already dead or gone.</summary>
         public bool DuckGotAway(int duckId)
         {
@@ -237,7 +241,7 @@ namespace CouchDuck.Core
         void StartNextWave()
         {
             var def = level.NextWave(out var seed);
-            wave = new Wave(def, content.Duck(def.duck), seed, level.Score, Events, () => ducksSoFar++);
+            wave = new Wave(def, content.Duck, seed, level.Score, Events, () => ducksSoFar++);
             foreach (var weapon in weapons) weapon.Refill();
             Events.Publish(new WaveStarted(level.WaveNumber, level.WaveCount, def.count, def.passMark));
         }

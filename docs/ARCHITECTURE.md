@@ -49,7 +49,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp CritterSpawned CritterKilled`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded CritterSpawned CritterKilled`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -93,6 +93,10 @@ in reach and answers with `Hunt.SpecialReached` for each, and Core decides what 
 `BounceEffect`, `BlastEffect`, `FireEffect` and `FreezeEffect` only show it, each is a `SpecialEffect` for one kind, and `SpecialSounds` plays the sounds.
 `SpecialsBuilder` makes their particles from the pieces in `art/models/specials.py`. `Shockwaves` draws the growing waves with `Shaders/Shell.shader`, which also draws the ice.
 `DuckView` knows whether a duck is in ice, on fire or black from soot, and `DuckFlock.IceBroke` says when the ice is gone. The four kinds are in `SpecialDef`, and any gun can have any kind through `specials.json`.
+
+## Ducks that explode
+A duck with `blastReach` in `ducks.json` publishes `DuckExploded` when it dies. It works like a special: `Explosions` (Game) finds the ducks in reach and answers with `Hunt.BlastReached` for each.
+`Blasts` (Core) hits them `blastSeconds` later, which makes a chain go off one by one. `Explosions` borrows the looks of `BlastEffect` and adds scraps of balloon and the sound `duck_bang`.
 
 ## Headshots and blood
 A dropped duck can be shot again until it lands: `ShotCaster` looks for living ducks first, then for falling ones, and `Gun` calls `Hunt.HitFallingDuck`. `FallingDucks` (Core) knows which ones still fall, `DuckFlock` tells it with `Hunt.DuckLanded`.

@@ -15,16 +15,18 @@ namespace CouchDuck.Tests
         static void EveryDrop(Action<Tumble, Vector3> check)
         {
             var content = TestContent.Real();
-            foreach (var wave in content.Levels.SelectMany(l => l.waves).GroupBy(w => w.duck).Select(g => g.OrderBy(w => w.duckSpeed).Last()))
+            var fastest = content.Levels.SelectMany(l => l.waves).SelectMany(w => w.Kinds, (w, kind) => (kind, w.duckSpeed))
+                .GroupBy(w => w.kind).Select(g => (g.Key, g.Max(w => w.duckSpeed)));
+            foreach (var (kind, duckSpeed) in fastest)
             {
-                var flight = content.Duck(wave.duck).flight;
+                var flight = content.Duck(kind).flight;
                 for (var seed = 0; seed < 300; seed++)
                 {
                     var path = new FlightPath(flight, seed);
                     for (var i = 0; i <= 20; i++)
                     {
                         var shot = path.At(path.Length * i / 20f);
-                        check(new Tumble(shot.position, shot.rotation, shot.forward * flight.speed * wave.duckSpeed, Spin), shot.position);
+                        check(new Tumble(shot.position, shot.rotation, shot.forward * flight.speed * duckSpeed, Spin), shot.position);
                     }
                 }
             }

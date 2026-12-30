@@ -73,7 +73,7 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 ## M6 Content
 - [x] Teal: small, fast and zigzags. It flies in the new level `dawn-4`, "Small fry"
 - [x] Bucket duck: takes 3 hits, and the bucket stops headshots. It flies in the new level `sunset-1`, "Hard hats". The boss level `dawn-5` still has to come before it
-- [ ] Balloon duck
+- [x] Balloon duck: explodes and takes the ducks near it along, also in a chain. A wave can mix two kinds of ducks now. It flies in the new level `sunset-2`, "Big bang"
 - [ ] Golden duck
 - [ ] Three bosses
 - [ ] 15 levels. `dawn-2` and `dawn-3` go back to the look `dawn` then, they only have the others so you can see them

@@ -10,8 +10,8 @@ namespace CouchDuck.Editor
     /// <summary>Builds what you see and hear of the specials, out of the pieces in art/models/specials.py.</summary>
     static class SpecialsBuilder
     {
-        // The shotgun can hit a few ducks at once, and each of them blows up.
-        const int Speakers = 6, Waves = 6, Streaks = 8;
+        // The shotgun can hit a few ducks at once, and each of them blows up. Ducks that explode set off each other.
+        const int Speakers = 6, Waves = 10, Streaks = 8, BangSpeakers = 6;
 
         public static void Add(HuntRunner runner, DuckFlock flock)
         {
@@ -30,10 +30,13 @@ namespace CouchDuck.Editor
             var sparks = Sparks(root);
 
             Effect<BounceEffect>("Bounce").SetLooks(Enumerable.Range(0, Streaks).Select(_ => Streak(root)).ToArray(), stars, sparks);
-            Effect<BlastEffect>("Blast").SetLooks(waves, stars, Fireballs(root), Clouds("Blast smoke", root, (0.9f, 1.7f), (1.6f, 3f), -0.08f, Dark, 0.75f), sparks);
+            var blast = Effect<BlastEffect>("Blast");
+            blast.SetLooks(waves, stars, Fireballs(root), Clouds("Blast smoke", root, (0.9f, 1.7f), (1.6f, 3f), -0.08f, Dark, 0.75f), sparks);
             Effect<FireEffect>("Fire").SetLooks(Flames(root), Clouds("Fire smoke", root, (0.6f, 1.1f), (0.5f, 0.9f), -0.12f, Dark, 0.5f),
                 Clouds("Steam", root, (0.7f, 1.3f), (0.6f, 1.1f), -0.1f, Color.white, 0.6f));
             Effect<FreezeEffect>("Freeze").SetLooks(waves, Shards(root), Flakes(root), Clouds("Cold mist", root, (0.6f, 1.2f), (0.8f, 1.6f), 0.02f, Color.white, 0.3f));
+
+            AddExplosions(runner, flock, blast);
 
             T Effect<T>(string name) where T : SpecialEffect
             {
@@ -41,6 +44,14 @@ namespace CouchDuck.Editor
                 effect.Configure(specials, flock);
                 return effect;
             }
+        }
+
+        /// <summary>For the ducks that explode by themselves.</summary>
+        static void AddExplosions(HuntRunner runner, DuckFlock flock, BlastEffect blast)
+        {
+            var root = BuildParts.Child("Explosions", flock.transform);
+            var speakers = Enumerable.Range(1, BangSpeakers).Select(i => DuckBuilder.Speaker(BuildParts.Child($"Bang speaker {i}", root).gameObject)).ToArray();
+            root.gameObject.AddComponent<Explosions>().Configure(runner, flock, blast, Scraps(root), speakers, BuildParts.Sound("duck_bang"));
         }
 
         /// <summary>The ice around a frozen duck. It was made for the mallard and gets stretched to fit the others.</summary>
@@ -102,6 +113,15 @@ namespace CouchDuck.Editor
             var shards = Pieces("Ice shards", parent, 600, "Shard", (0.7f, 1.3f), 0.9f, (0.2f, 0.55f), Shrink);
             BurstParts.Tumble(shards, 300f);
             return shards;
+        }
+
+        // Light, so they shoot off, stop in the air and flutter down.
+        static ParticleSystem Scraps(Transform parent)
+        {
+            var scraps = Pieces("Balloon scraps", parent, 400, "Scrap", (1.2f, 2.2f), 0.35f, (0.2f, 0.5f), Shrink);
+            BurstParts.Slow(scraps, 3f);
+            BurstParts.Tumble(scraps, 500f);
+            return scraps;
         }
 
         static ParticleSystem Flakes(Transform parent)

@@ -23,6 +23,7 @@ namespace CouchDuck.Editor
                 BuildDuck(root, "mallard", 0.28f, 1.1f, 0.1f, new Vector3(0f, 0.16f, 0.45f), 0.14f),
                 BuildDuck(root, "teal", 0.24f, 0.9f, 0.045f, new Vector3(0f, 0.13f, 0.3f), 0.13f),
                 BuildDuck(root, "bucket", 0.3f, 1.1f, 0.09f, new Vector3(0f, 0.17f, 0.4f), 0.17f),
+                BuildDuck(root, "balloon", 0.37f, 1.1f, 0.03f, new Vector3(0f, 0.32f, 0.36f), 0.14f),
             });
 
             var speakers = Enumerable.Range(1, EffectSpeakers)

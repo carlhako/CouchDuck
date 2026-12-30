@@ -6,14 +6,15 @@ namespace CouchDuck.Core.Ducks
     sealed class Duck
     {
         public int Id { get; }
-        public string Type { get; }
+        public DuckDef Def { get; }
+        public string Type => Def.id;
         public int Health { get; private set; }
         public bool Dead => Health == 0;
 
         public Duck(int id, DuckDef def)
         {
             Id = id;
-            Type = def.id;
+            Def = def;
             Health = def.health;
         }
 

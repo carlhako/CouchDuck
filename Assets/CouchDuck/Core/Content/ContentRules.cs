@@ -29,6 +29,9 @@ namespace CouchDuck.Core.Content
             {
                 Need(d.health > 0, $"duck {d.id}: health must be above 0");
                 Need(d.points > 0, $"duck {d.id}: points must be above 0");
+                Need(d.blastReach >= 0, $"duck {d.id}: blastReach must not be negative");
+                Need(d.Explodes == d.blastDamage > 0, $"duck {d.id}: a duck that explodes needs both blastReach and blastDamage");
+                Need(d.blastSeconds >= 0 && d.blastSeconds <= 1, $"duck {d.id}: blastSeconds must be from 0 to 1");
                 CheckFlight(d.flight, $"duck {d.id}", Need);
             }
 
@@ -175,14 +178,17 @@ namespace CouchDuck.Core.Content
             need(wave.secondsBetweenGroups > 0, $"{name}: secondsBetweenGroups must be above 0");
             need(wave.duckSpeed > 0, $"{name}: duckSpeed must be above 0");
 
-            var duck = content.Ducks.FirstOrDefault(d => d.id == wave.duck);
-            need(duck != null, $"{name}: there is no duck called '{wave.duck}'");
-            if (duck == null || duck.health <= 0) return;
+            need(wave.HasGuests == wave.guestEvery > 0, $"{name}: guest and guestEvery only work together");
+
+            foreach (var kind in wave.Kinds) need(content.Ducks.Any(d => d.id == kind), $"{name}: there is no duck called '{kind}'");
+            // As if all of them were the toughest kind.
+            var health = content.Ducks.Where(d => wave.Kinds.Contains(d.id)).Select(d => d.health).DefaultIfEmpty(0).Max();
+            if (health <= 0) return;
 
             // With the best guns in the shop on the couch. Whether a cheaper loadout is enough is a balance question.
             var killable = content.Shop.SelectMany(i => content.Weapons.Where(w => w.id == i.weapon && w.damage > 0))
                 .Select(w => (w.ammoPerWave, perShot: w.damage * Math.Max(1, w.pellets)))
-                .Select(w => w.ammoPerWave / ((duck.health + w.perShot - 1) / w.perShot))
+                .Select(w => w.ammoPerWave / ((health + w.perShot - 1) / w.perShot))
                 .OrderByDescending(kills => kills).Take(ItemDef.Slots.Length).Sum();
             need(killable >= wave.passMark, $"{name}: too little ammo to reach the pass mark");
         }

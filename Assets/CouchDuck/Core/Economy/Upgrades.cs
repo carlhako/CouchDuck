@@ -18,7 +18,7 @@ namespace CouchDuck.Core.Economy
         {
             this.content = content;
             this.progress = progress;
-            var ducks = content.Levels.SelectMany(l => l.waves).Select(w => w.duck).Distinct();
+            var ducks = content.Levels.SelectMany(l => l.waves).SelectMany(w => w.Kinds).Distinct();
             toughestDuck = ducks.Select(d => content.Duck(d).health).DefaultIfEmpty(0).Max();
         }
 
