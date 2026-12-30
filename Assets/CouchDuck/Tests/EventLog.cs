@@ -27,6 +27,8 @@ namespace CouchDuck.Tests
             Record<DuckKilled>();
             Record<DuckExploded>();
             Record<DuckBlownUp>();
+            Record<ShotBounced>();
+            Record<BossDrivenOff>();
             Record<DuckEscaped>();
             Record<WaveStarted>();
             Record<WaveEnded>();
@@ -69,6 +71,7 @@ namespace CouchDuck.Tests
                 new Core.Ducks.DuckDef { id = "tough", health = 3, points = 30, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "helmet", health = 2, points = 30, hardHead = true, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "bomb", health = 1, points = 20, blastReach = 5f, blastDamage = 3, blastSeconds = 0.2f, flight = Flight() },
+                new Core.Ducks.DuckDef { id = "zeppelin", health = 3, points = 50, airship = true, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "prize", health = 1, points = 100, flight = Flight() },
             },
             new[]

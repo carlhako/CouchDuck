@@ -30,6 +30,11 @@ namespace CouchDuck.Core.Waves
     public sealed class WaveDef
     {
         public string duck;
+        /// <summary>
+        /// A single duck that has to go down, or the wave is lost. Leave it out for an ordinary wave. The others then come out of it while it is up,
+        /// and pay but do not count, so leave out passMark. If the same boss comes again later in the level, it only gets driven off.
+        /// </summary>
+        public string boss;
         /// <summary>Another kind that flies along. Leave it out for a wave with only one kind.</summary>
         public string guest;
         /// <summary>How often a guest takes the place of the usual duck. 3 makes every third one a guest.</summary>
@@ -42,9 +47,10 @@ namespace CouchDuck.Core.Waves
         /// <summary>1 is the duck's own speed, 0.75 is a quarter slower.</summary>
         public float duckSpeed;
 
+        public bool HasBoss => !string.IsNullOrEmpty(boss);
         public bool HasGuests => !string.IsNullOrEmpty(guest);
         /// <summary>Every kind of duck in this wave.</summary>
-        public IEnumerable<string> Kinds => HasGuests ? new[] { duck, guest } : new[] { duck };
+        public IEnumerable<string> Kinds => new[] { boss, duck, guest }.Where(kind => !string.IsNullOrEmpty(kind));
 
         /// <param name="number">The first duck of the wave is 1.</param>
         public string KindOf(int number) => HasGuests && number % guestEvery == 0 ? guest : duck;

@@ -67,8 +67,8 @@ namespace CouchDuck.Game.Ducks
 
         void OnHit(DuckHit hit)
         {
-            // Metal does not bleed.
-            var duck = isActiveAndEnabled && !hit.Clang ? flock.Find(hit.Duck) : null;
+            // Metal does not bleed, and neither does rubber.
+            var duck = isActiveAndEnabled && !hit.Clang && !runner.Content.Duck(hit.DuckType).airship ? flock.Find(hit.Duck) : null;
             if (duck != null) Bleed(hit.Head ? duck.Head : duck.transform.position, Hit);
         }
 

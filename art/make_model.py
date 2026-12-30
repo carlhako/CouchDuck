@@ -25,7 +25,7 @@ from kit import Model  # noqa: E402
 MODELS = ART.parent / "Assets/CouchDuck/Models"
 PICTURES = ART.parent / "tools/out"
 # Triangles per model. ModelTests.cs reads this line too.
-LIMITS = {"duck": 800, "critter": 1400, "gun": 4000, "couch": 5000, "tv": 5000, "prop": 1500, "scenery": 3000, "land": 6000, "far view": 12000}
+LIMITS = {"duck": 800, "boss": 5000, "critter": 1400, "gun": 4000, "couch": 5000, "tv": 5000, "prop": 1500, "scenery": 3000, "land": 6000, "far view": 12000}
 # How each one in the picture is turned. Top row: from the front at an angle, the side, the front.
 # Bottom row: from behind at an angle, above, and below, which is how you see a duck from the couch.
 VIEWS = ((18, 0, -40), (0, 0, -90), (0, 0, 0), (18, 0, 140), (90, 0, 0), (-90, 0, 0))

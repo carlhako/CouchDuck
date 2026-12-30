@@ -40,6 +40,7 @@ One marsh, on the shore of a lake with trees around it, three looks. Changing li
 | Teal | 1 | 20 | Small, fast, zigzags: it swerves up to one side and down to the other, and leans into the turns |
 | Bucket duck | 3 | 30 | Slow, with a metal bucket on its head. A shot on the bucket clangs and is an ordinary hit, never a headshot |
 | Balloon duck | 1 | 25 | Slow and round, it swallowed a balloon. Explodes when it dies and takes the ducks near it along |
+| Duck Blimp | 10 | 250 each time | The first boss, an airship nine metres long. See Bosses |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark. Slim, with a crown and long tail feathers. Little bells ring in its quack |
 
 Leaving: a duck that got past you flies on to 60 to 70 metres and shrinks away over the last 15. That keeps it in view for about 7 seconds after it passed,
@@ -53,6 +54,18 @@ moment in a random wave, one per level at most. It pays and it counts for the co
 but the bullets. Hitting it rings bells and drops coins. It is gone in 5 to 6 seconds at full speed (proposed).
 
 A duck that survives a hit wobbles and quacks at once, so you know that you got it (proposed).
+
+## Bosses
+A boss wave has no pass mark: the boss goes down, or the level fails. Other ducks come out of it while it is up. They pay and count for the combo, but not for passing,
+so they are a temptation that costs bullets. When the boss is beaten no more ducks come, but you can still shoot the ones in the air. No "Perfect" bonus and no golden duck in a boss level (proposed).
+
+**Duck Blimp** (`dawn-5`), all of it proposed: an airship in the shape of a rubber duck, with a captain in a very bad mood. It crosses the marsh once per wave, in about 25 seconds.
+- Somebody painted three targets on each side. Only a shot on a target hurts, everything else bounces off with a boing. So a shotgun does not finish it in one go, and a careful pistol can win.
+- 10 hits on the targets beat it, with more damage per bullet it takes fewer. That fits in the 24 rounds of one pistol. Explosions and fire need no target.
+- Every hit leaves a hole that air comes out of, so you can see how far you are. The TV counts along.
+- The first time it only flees, trailing smoke. In the next wave it is back, faster, with plasters on the hull and a bandage around its head.
+- The second time it burns, blows up bit by bit, sinks nose first into the lake and floats there upside down until the next level starts. The explosion takes ducks within 12 m along.
+- It never bleeds.
 
 Combo: kills within 2 seconds of each other raise a multiplier, up to 5x. Combos multiply points, never the pass mark. A bell climbs one note with every step.
 

@@ -23,6 +23,8 @@ namespace CouchDuck.Core.Ducks
         public RangeDef bendHeight;
         public RangeDef endDistance;
         public RangeDef endHeight;
+        /// <summary>Over how many metres it grows to its real size at the start. Leave it out for the usual 5. A big one needs more, or it pops up.</summary>
+        public float growDistance;
         /// <summary>Over how many metres it shrinks away at the end. A longer stretch gives more time for a last shot.</summary>
         public float shrinkDistance;
         /// <summary>How far it swerves off its course to each side, and up and down at the same time. Leave these out for a duck that flies straight.</summary>

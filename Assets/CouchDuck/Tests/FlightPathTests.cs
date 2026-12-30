@@ -40,6 +40,29 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Ducks_that_come_out_of_a_boss_start_there_and_keep_to_the_same_rules()
+        {
+            var content = TestContent.Real();
+            foreach (var wave in content.Levels.SelectMany(l => l.waves).Where(w => w.HasBoss))
+                foreach (var flight in wave.Kinds.Where(kind => kind != wave.boss).Select(kind => content.Duck(kind).flight))
+                    for (var seed = 0; seed < 200; seed++)
+                    {
+                        var boss = new FlightPath(content.Duck(wave.boss).flight, seed);
+                        var hatch = boss.At(boss.Length * (seed % 20) / 20f).position + Vector3.down * 3.2f;
+                        var path = new FlightPath(flight, seed, hatch);
+                        Assert.That(Vector3.Distance(path.At(0f).position, hatch), Is.LessThan(2.5f));
+                        for (var i = 0; i <= 40; i++)
+                        {
+                            var fromEye = path.At(path.Length * i / 40f).position - SceneBuilder.EyePoint;
+                            Assert.That(Mathf.Abs(Mathf.Atan2(fromEye.x, fromEye.z)) * Mathf.Rad2Deg, Is.LessThan(80f));
+                            Assert.That(Vector3.Angle(fromEye, Vector3.ProjectOnPlane(fromEye, Vector3.up)), Is.LessThan(55f));
+                            Assert.That(fromEye.y + SceneBuilder.EyePoint.y, Is.GreaterThan(1f));
+                            Assert.That(fromEye.magnitude, Is.GreaterThan(6f));
+                        }
+                    }
+        }
+
+        [Test]
         public void Speed_is_steady_and_the_duck_faces_where_it_goes()
         {
             foreach (var path in RealFlights.Select(flight => new FlightPath(flight, 5)))

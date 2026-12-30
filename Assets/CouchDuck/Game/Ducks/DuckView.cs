@@ -10,6 +10,8 @@ namespace CouchDuck.Game.Ducks
         const float FlapDegrees = 38f;
         // Hit but not dead: it rolls from side to side this long, this far at first, and this many times a second.
         const float FlinchSeconds = 0.6f, FlinchDegrees = 32f, FlinchesPerSecond = 5f;
+        // Something huge does everything slower and less far, and sinks more than it falls.
+        const float HugeFlaps = 0.22f, HugeFlapDegrees = 20f, HugeFlinchDegrees = 7f, HugeGravity = 4.2f;
 
         static readonly int BaseColour = Shader.PropertyToID("_BaseColor");
         static readonly Color Ice = new Color(0.65f, 0.95f, 1f), Soot = new Color(0.24f, 0.2f, 0.18f);
@@ -21,6 +23,8 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] AudioSource voice;
         [SerializeField] AudioClip[] quacks;
         [SerializeField] Renderer iceBlock;
+        [SerializeField] float bulk = 1f;
+        [SerializeField] Vector3 hatch;
 
         FlightPath path;
         float speed;
@@ -40,6 +44,8 @@ namespace CouchDuck.Game.Ducks
         public int Duck => target.Duck;
         /// <summary>The middle of its head, in the world.</summary>
         public Vector3 Head => target.Head;
+        /// <summary>Where the last bullet hit it. Only for an airship.</summary>
+        public Vector3 HitAt => target.HitAt;
         /// <summary>Only for show, Core decides what the fire does.</summary>
         public bool Burning
         {
@@ -57,6 +63,11 @@ namespace CouchDuck.Game.Ducks
         /// <summary>In a block of ice, which lasts until it melts, or breaks on the ground.</summary>
         public bool InIce => frozenFor > 0f;
         public Renderer IceBlock => iceBlock;
+        /// <summary>How many times longer than a real duck it is. Fire, splashes and feathers grow along with it.</summary>
+        public float Bulk => bulk;
+        /// <summary>Where the ducks inside a boss come out, in the world.</summary>
+        public Vector3 Hatch => transform.TransformPoint(hatch);
+        bool Huge => bulk > 2f;
         /// <summary>Which way it moves and how fast, in metres per second.</summary>
         public Vector3 Speed { get; private set; }
         float Pace => InIce ? slowTo : 1f;
@@ -77,6 +88,10 @@ namespace CouchDuck.Game.Ducks
 
         /// <param name="block">Around the duck, switched off.</param>
         public void SetIce(Renderer block) => iceBlock = block;
+
+        /// <param name="timesLonger">Than a real duck.</param>
+        /// <param name="hatchPlace">Where the ducks inside it come out.</param>
+        public void SetBulk(float timesLonger, Vector3 hatchPlace) => (bulk, hatch) = (timesLonger, hatchPlace);
 
         public void Launch(int duck, FlightPath flightPath, float metresPerSecond)
         {
@@ -101,6 +116,14 @@ namespace CouchDuck.Game.Ducks
         {
             speed = Mathf.Max(speed, metresPerSecond);
             nextQuack = Random.Range(0f, 0.4f);
+        }
+
+        /// <summary>Beaten, but it will be back. Nothing can hit it any more.</summary>
+        public void Retreat(float metresPerSecond)
+        {
+            target.Solid = false;
+            Flinch();
+            Flee(metresPerSecond);
         }
 
         /// <summary>That hurt, but it flies on: a wobble and an angry quack.</summary>
@@ -136,7 +159,7 @@ namespace CouchDuck.Game.Ducks
         public bool Fly(float seconds)
         {
             flown += speed * Pace * seconds;
-            flap += FlapsPerSecond * Pace * seconds;
+            flap += FlapsPerSecond * (Huge ? HugeFlaps : 1f) * Pace * seconds;
             flinch = Mathf.Max(0f, flinch - seconds);
             if (InIce && (frozenFor -= seconds) <= 0f) Thaw();
             var before = transform.position;
@@ -144,7 +167,8 @@ namespace CouchDuck.Game.Ducks
             Move(before, seconds);
 
             nextQuack -= seconds;
-            if (nextQuack <= 0f)
+            // The quacks of a huge one are long, and two at a time are only noise.
+            if (nextQuack <= 0f && !(Huge && voice.isPlaying))
             {
                 nextQuack = Random.Range(1.5f, 4f);
                 voice.pitch = Random.Range(0.9f, 1.15f);
@@ -158,8 +182,11 @@ namespace CouchDuck.Game.Ducks
         public void Drop(Lake lake)
         {
             target.Falling = true;
-            var spin = new Vector3(Random.Range(300f, 540f), Random.Range(-90f, 90f), Random.Range(-150f, 150f));
-            tumble = Tumble.Onto(lake, transform.position, transform.rotation, transform.forward * (speed * Pace), spin);
+            // Huge: the nose goes down first.
+            var spin = Huge ? new Vector3(Random.Range(14f, 20f), 0f, Random.Range(-12f, 12f))
+                : new Vector3(Random.Range(300f, 540f), Random.Range(-90f, 90f), Random.Range(-150f, 150f));
+            tumble = Tumble.Onto(lake, transform.position, transform.rotation, transform.forward * (speed * Pace), spin,
+                Tumble.LyingHeight * bulk, Huge ? HugeGravity : Tumble.Gravity);
             fallen = 0f;
         }
 
@@ -176,7 +203,7 @@ namespace CouchDuck.Game.Ducks
             transform.SetPositionAndRotation(pose.position, pose.rotation);
             Move(before, seconds);
             // Flung up and fluttering on the way down, flopped out flat when it lies there.
-            Spread(inAir ? 60f + 20f * Mathf.Sin(fallen * 35f) : 8f);
+            Spread(inAir ? 60f + 20f * Mathf.Sin(fallen * (Huge ? 12f : 35f)) : 8f);
             return wasInAir && !inAir;
         }
 
@@ -185,11 +212,11 @@ namespace CouchDuck.Game.Ducks
         void Pose()
         {
             var pose = path.At(flown);
-            var roll = Mathf.Sin((FlinchSeconds - flinch) * FlinchesPerSecond * 2f * Mathf.PI) * FlinchDegrees * flinch / FlinchSeconds;
+            var roll = Mathf.Sin((FlinchSeconds - flinch) * FlinchesPerSecond * 2f * Mathf.PI) * (Huge ? HugeFlinchDegrees : FlinchDegrees) * flinch / FlinchSeconds;
             transform.SetPositionAndRotation(pose.position, pose.rotation * Quaternion.Euler(0f, 0f, roll));
             transform.localScale = Vector3.one * path.SizeAt(flown);
 
-            Spread(Mathf.Sin(flap * 2f * Mathf.PI) * FlapDegrees);
+            Spread(Mathf.Sin(flap * 2f * Mathf.PI) * (Huge ? HugeFlapDegrees : FlapDegrees));
         }
 
         void Spread(float wingDegrees)

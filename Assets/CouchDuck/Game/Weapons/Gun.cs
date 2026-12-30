@@ -24,7 +24,7 @@ namespace CouchDuck.Game.Weapons
 
         // By this pellet, and by the whole shot.
         readonly List<DuckTarget> inTheWay = new List<DuckTarget>();
-        readonly List<(DuckTarget duck, bool head, bool falling)> hits = new List<(DuckTarget, bool, bool)>();
+        readonly List<(DuckTarget duck, bool head, bool falling, Ray aim)> hits = new List<(DuckTarget, bool, bool, Ray)>();
         readonly List<CritterTarget> critters = new List<CritterTarget>();
         ReloadGesture gesture;
         WildAim wild;
@@ -213,15 +213,16 @@ namespace CouchDuck.Game.Weapons
                     if (critter != null && !Stats.piercing) end = there;
                 }
 
-                foreach (var duck in inTheWay) hits.Add((duck, duck.IsHeadshot(aim, controls.headHelpRadius), duck.Falling));
+                foreach (var duck in inTheWay) hits.Add((duck, duck.IsHeadshot(aim, controls.headHelpRadius), duck.Falling, aim));
                 Shot?.Invoke(muzzle.position, end);
             }
 
             // Only now, because all pellets fly at once. None may slip through a duck that another one just killed.
             // Heads first, so one pellet in the head is enough for a headshot. The order stays the same otherwise.
             // Whether it was falling was noted before, so the shot that drops a duck cannot tear it apart as well.
-            foreach (var (duck, head, falling) in hits.OrderByDescending(hit => hit.head))
+            foreach (var (duck, head, falling, aim) in hits.OrderByDescending(hit => hit.head))
             {
+                duck.NoteHit(aim);
                 if (falling) runner.Hunt.HitFallingDuck(Holder.Player, Weapon.Id, duck.Duck);
                 else runner.Hunt.HitDuck(Holder.Player, Weapon.Id, duck.Duck, head);
             }

@@ -49,7 +49,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded CritterSpawned CritterKilled`. Later: `DuckLanded`
+Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff CritterSpawned CritterKilled`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -97,6 +97,14 @@ in reach and answers with `Hunt.SpecialReached` for each, and Core decides what 
 ## Ducks that explode
 A duck with `blastReach` in `ducks.json` publishes `DuckExploded` when it dies. It works like a special: `Explosions` (Game) finds the ducks in reach and answers with `Hunt.BlastReached` for each.
 `Blasts` (Core) hits them `blastSeconds` later, which makes a chain go off one by one. `Explosions` borrows the looks of `BlastEffect` and adds scraps of balloon and the sound `duck_bang`.
+
+## Bosses
+`boss` in a wave of `levels.json` names a duck that has to go down. `Wave` (Core) sends it up first, only counts that one, and stops sending others once it is gone. `DuckSpawned.From` says which boss a duck comes out of,
+and `FlightPath` then starts at its `Hatch`. If the same boss comes again in a later wave (`LevelRun.BossReturns`), Core publishes `BossDrivenOff` instead of `DuckKilled`, and `DuckFlock` keeps it as `Retreating` until it is out of sight.
+`DuckKilled.Counts` tells the scoreboard what helps you pass.
+A duck with `airship` in `ducks.json` is only hurt on its targets. `DuckTarget.IsHeadshot` answers for a target like for a head, Core decides what it means, and `ShotBounced` is a shot that did nothing.
+`AirshipBuilder` places the targets, `art/models/blimp.py` paints them, `AirshipTests` checks that they match. `Airship` has the propeller, plasters and holes of one ship, `AirshipEffects` shows and plays everything else.
+`DuckView.Bulk` says how many times longer than a duck it is. Flames, feathers, splashes and the way it falls grow along with it.
 
 ## The bonus duck
 `bonusDuck` and `bonusChance` in `levels.json` add a rare duck on top of a level. `LevelRun` (Core) decides whether it comes and in which wave, `Wave` decides when, never after the last group.
@@ -183,7 +191,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 - Parts that move, like wings, are separate objects in the model, with their origin at the hinge.
 - Scripts are repeatable, diff well, and changing "longer barrel" is a one-line edit.
 - The official Blender connector is optional, for looking at and nudging a model live. It needs Blender 5.1 or newer.
-- All models share one small colour palette texture, `Models/palette.png`, made by `art/palette.py`. Limits per kind are in `art/make_model.py`: duck 800 triangles, gun 4,000, couch 5,000, land 6,000, far view 12,000.
+- All models share one small colour palette texture, `Models/palette.png`, made by `art/palette.py`. Limits per kind are in `art/make_model.py`: duck 800 triangles, boss 5,000, gun 4,000, couch 5,000, land 6,000, far view 12,000.
 
 ## Save file
 `save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.

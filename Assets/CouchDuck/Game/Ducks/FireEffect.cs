@@ -11,6 +11,8 @@ namespace CouchDuck.Game.Ducks
         // The flames stay behind a bit, so a burning duck pulls a tail of fire.
         const float DragAlong = 0.65f;
         const float LeapSeconds = 0.22f;
+        // Inside something huge you would not see them.
+        const float OnBigBack = 0.24f;
         const int Leap = 12, Catch = 10, Steam = 7;
 
         [SerializeField] ParticleSystem flames;
@@ -63,7 +65,7 @@ namespace CouchDuck.Game.Ducks
 
         void OnLanded(DuckView duck)
         {
-            if (duck.Charred) steam.Throw(Steam, duck.transform.position, 0.3f, 0.3f, 1.2f, Vector3.up);
+            if (duck.Charred) steam.Throw(Steam, duck.transform.position, 0.3f * duck.Bulk, 0.3f, 1.2f, Vector3.up, Mathf.Sqrt(duck.Bulk));
         }
 
         void Update()
@@ -74,10 +76,12 @@ namespace CouchDuck.Game.Ducks
             foreach (var duck in Flock.OnFire)
             {
                 var drift = duck.Speed * DragAlong;
-                // All along its back.
-                for (var i = 0; i < newFlames; i++)
-                    flames.Throw(1, duck.transform.TransformPoint(0f, 0.12f, Random.Range(-0.35f, 0.4f)), 0.16f, 0f, 0.5f, drift);
-                smoke.Throw(newSmoke, duck.transform.position + Vector3.up * 0.4f, 0.15f, 0f, 0.3f, drift * 0.4f);
+                var big = duck.Bulk;
+                // All along its back. A bigger one needs more of them, and bigger ones, but not as many times as it is longer.
+                var more = Mathf.Sqrt(big);
+                for (var i = 0; i < newFlames * more; i++)
+                    flames.Throw(1, duck.transform.TransformPoint(new Vector3(0f, big > 1f ? OnBigBack : 0.12f, Random.Range(-0.35f, 0.4f)) * big), 0.16f * big, 0f, 0.5f * more, drift, more);
+                smoke.Throw(Mathf.RoundToInt(newSmoke * more), duck.transform.position + Vector3.up * (0.4f * big), 0.15f * big, 0f, 0.3f * more, drift * 0.4f, more);
             }
         }
 

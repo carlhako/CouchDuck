@@ -60,9 +60,9 @@ namespace CouchDuck.Game.Ducks
         {
             var pile = piles[Array.IndexOf(types, duck.Type)];
             var push = duck.transform.forward * Carry + Vector3.up * Lift;
-            for (var i = 0; i < count; i++)
+            for (var i = 0; i < count * duck.Bulk; i++)
             {
-                var from = duck.transform.position + Random.insideUnitSphere * 0.2f;
+                var from = duck.transform.position + Random.insideUnitSphere * (0.2f * duck.Bulk);
                 var fall = FeatherFall.Onto(lake, from, Random.insideUnitSphere * speed + push, Random.Range(0.9f, 1.6f), Random.value, Random.Range(0f, 360f));
                 // Every other one is a small fluffy one.
                 pile.Add(fall, Mix[Random.Range(0, Mix.Length)], i % 2 == 0 ? Random.Range(1.6f, 2.3f) : Random.Range(0.8f, 1.2f));

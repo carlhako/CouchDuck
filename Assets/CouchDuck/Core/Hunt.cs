@@ -34,7 +34,7 @@ namespace CouchDuck.Core
         public Hunt(GameContent content, SaveData save, int wildSeed = 0)
         {
             this.content = content;
-            falling = new FallingDucks(Events);
+            falling = new FallingDucks(Events, content.Duck);
             wildlife = new Wildlife(content.Wildlife, wildSeed, Events);
             Progress = new Progress(save);
             Upgrades = new Upgrades(content, Progress);
@@ -168,7 +168,10 @@ namespace CouchDuck.Core
         }
 
         /// <summary>One bullet or pellet reached a duck. False if that duck is already dead or gone.</summary>
-        /// <param name="head">It hit the head. If that kills the duck, it bursts whatever the gun, and pays extra. Not for a duck with a hard head.</param>
+        /// <param name="head">
+        /// It hit the head. If that kills the duck, it bursts whatever the gun, and pays extra. Not for a duck with a hard head.
+        /// For an airship: it hit one of its targets. Anywhere else the shot bounces off.
+        /// </param>
         public bool HitDuck(PlayerId player, int weaponId, int duckId, bool head = false)
         {
             if (wave == null || !wave.Shoot(player, weapons[weaponId], duckId, head, now)) return false;
@@ -241,9 +244,9 @@ namespace CouchDuck.Core
         void StartNextWave()
         {
             var def = level.NextWave(out var seed);
-            wave = new Wave(def, level.Bonus, content.Duck, seed, level.Score, Events, () => ducksSoFar++);
+            wave = new Wave(def, level.Bonus, level.BossReturns, content.Duck, seed, level.Score, Events, () => ducksSoFar++);
             foreach (var weapon in weapons) weapon.Refill();
-            Events.Publish(new WaveStarted(level.WaveNumber, level.WaveCount, def.count, def.passMark));
+            Events.Publish(new WaveStarted(level.WaveNumber, level.WaveCount, wave.DuckCount, wave.PassMark, def.HasBoss ? def.boss : null));
         }
 
         void TickWave(double seconds)

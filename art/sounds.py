@@ -160,6 +160,100 @@ def bonus_hit(rng):
     return echo(track, 1.7, 0.2)
 
 
+def airship(name, speed, horn):
+    """A duck of nine metres. The quack is so slow that it groans, and the horn of the ship blows along with it."""
+    voice = thin(cut(name, speed=speed), 70)
+    track = list(voice) + silence(0.5)
+    add(track, bend(cut("bike_horn", 0.01, 0.42), horn, horn * 0.86), at=0.04, gain=0.55)
+    add(track, tone(len(voice) / RATE, 0.5, 74, 58, 0.3), gain=0.45)
+    return echo(press(track, 2), len(track) / RATE + 0.9, 0.25)
+
+
+def blimp_quack_1(rng):
+    return airship("quack_1", 0.4, 0.42)
+
+
+def blimp_quack_2(rng):
+    return airship("quack_2", 0.36, 0.38)
+
+
+def blimp_quack_3(rng):
+    return airship("quack_3", 0.42, 0.45)
+
+
+def blimp_quack_4(rng):
+    return airship("quack_startled", 0.44, 0.4)
+
+
+def blimp_drone(rng):
+    """An old engine that turns a wooden propeller. It goes on and on: everything in it fits a whole number of times."""
+    seconds, count = 2.0, int(RATE * 2.0)
+    air = noise(rng, seconds, 1e6, low=900, high=120)
+    track = []
+    for i in range(count):
+        t = i / RATE
+        # Three blades that chop the air, and an engine that is not quite in step with them.
+        chop = 0.5 - 0.5 * math.cos(2 * math.pi * 13 * t)
+        engine = sum(math.sin(2 * math.pi * 52 * step * t) / step for step in (1, 2, 3, 5))
+        track.append(engine * (0.45 + 0.55 * chop) + 1.6 * air[i] * chop ** 3)
+    # Only the noise does not fit, but it starts and ends in between two blades, where it is silent.
+    return track
+
+
+def blimp_boing(rng):
+    """A bullet that bounces off a very big rubber duck."""
+    track = silence(0.75)
+    add(track, tone(0.08, 0.02, 420, 120, 0.02), gain=0.7)
+    phase = 0.0
+    for i in range(int(RATE * 0.7)):
+        t = i / RATE
+        # The skin swings back and forth, slower and slower.
+        phase += 2 * math.pi * (155 + 95 * math.sin(2 * math.pi * (17 - 9 * t) * t) * math.exp(-t / 0.3) + 60 * t) / RATE
+        track[i] += (math.sin(phase) + 0.4 * math.sin(2 * phase)) * math.exp(-t / 0.17) * min(1, i / 100)
+    return track
+
+
+def blimp_hiss(rng):
+    """A hit on the target: the bullet goes in with a pop, and air comes out with a squeal."""
+    track = silence(0.9)
+    add(track, noise(rng, 0.05, 0.01, high=900), gain=1.0)
+    add(track, tone(0.15, 0.04, 240, 70, 0.03), gain=0.9)
+    air = noise(rng, 0.85, 0.26, low=7000, high=2200)
+    add(track, [v * min(1, i / 500) for i, v in enumerate(air)], at=0.03, gain=1.0)
+    squeal = bend(thin(cut("bike_horn", 0.01, 0.4), 700), 3.4, 2.2)
+    add(track, [v * (1 - i / len(squeal)) for i, v in enumerate(squeal)], at=0.05, gain=0.25)
+    return press(track, 1.6)
+
+
+def blimp_flee(rng):
+    """A balloon that somebody let go of, the size of a bus. It blows a raspberry all the way to the horizon."""
+    seconds, phase, track = 2.8, 0.0, []
+    air = noise(rng, seconds, 1.6, low=3500, high=500)
+    for i in range(int(RATE * seconds)):
+        t = i / RATE
+        # The lips of the balloon flap, slower as it runs empty, with a wobble in it.
+        phase += (64 - 13 * t + 16 * math.sin(2 * math.pi * 2.3 * t) + 7 * math.sin(2 * math.pi * 7.1 * t)) / RATE
+        flap = max(0.0, 1 - 3.2 * (phase % 1))
+        track.append((flap * 2 - 0.6 + air[i] * (0.4 + flap)) * min(1, i / 900) * (1 - t / seconds) ** 0.7)
+    return press(thin(track, 60), 1.8)
+
+
+def blimp_crash(rng):
+    """It meets the lake: a blow you feel, a wall of water that goes up, and comes down again for a long time."""
+    track = silence(3.4)
+    add(track, tone(0.9, 0.2, 80, 30, 0.08), gain=1.0)
+    add(track, cut("blast_far", 0.05, 2.0, 0.7), gain=0.6)
+    add(track, cut("body_fall", 0.16, 0.34, 0.5), gain=0.8)
+    add(track, cut("splat_wet", 0.1, 0.6, 0.45), at=0.03, gain=0.6)
+    for at, fade, low, gain in ((0.02, 0.35, 4200, 1.0), (0.7, 0.55, 3000, 0.6)):
+        hiss = noise(rng, 2.6, fade, low=low, high=350)
+        add(track, [v * min(1, i / 3000) for i, v in enumerate(hiss)], at=at, gain=gain)
+    for i in range(26):
+        start = rng.uniform(140, 520)
+        add(track, tone(0.16, 0.04, start, start * rng.uniform(1.3, 1.9), 0.05), at=0.5 + 0.09 * i + rng.uniform(0, 0.06), gain=0.3 * 0.93 ** i)
+    return press(track, 2.2)
+
+
 def duck_pop(rng):
     """Bursts: a thump, feathers and wet bits, and half a quack that never gets finished."""
     track = silence(0.8)
@@ -385,6 +479,8 @@ SOUNDS = {
     bucket_quack_1: 0.5, bucket_quack_2: 0.5, bucket_quack_3: 0.5, bucket_quack_4: 0.5,
     balloon_quack_1: 0.42, balloon_quack_2: 0.42, balloon_quack_3: 0.42, balloon_quack_4: 0.42,
     golden_quack_1: 0.55, golden_quack_2: 0.55, golden_quack_3: 0.55, golden_quack_4: 0.55,
+    blimp_quack_1: 0.58, blimp_quack_2: 0.58, blimp_quack_3: 0.58, blimp_quack_4: 0.58,
+    blimp_drone: 0.35, blimp_boing: 0.5, blimp_hiss: 0.6, blimp_flee: 0.6, blimp_crash: 0.8,
     duck_clang: 0.6, duck_bang: 0.65, bonus_hit: 0.55,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     critter_hit: 0.6,
@@ -395,7 +491,7 @@ SOUNDS = {
 }
 
 # These go on and on.
-LOOPS = {rain}
+LOOPS = {rain, blimp_drone}
 
 
 if __name__ == "__main__":

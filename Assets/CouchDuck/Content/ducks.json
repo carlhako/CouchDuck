@@ -99,6 +99,29 @@
         "endHeight": { "min": 10, "max": 18 },
         "shrinkDistance": 15
       }
+    },
+    {
+      "id": "blimp",
+      "health": 10,
+      "points": 250,
+      "airship": true,
+      "blastReach": 12,
+      "blastDamage": 3,
+      "blastSeconds": 0.25,
+      "flight": {
+        "speed": 3.6,
+        "fleeSpeed": 22,
+        "sideDegrees": { "min": 56, "max": 62 },
+        "startDistance": { "min": 44, "max": 50 },
+        "startHeight": { "min": 11, "max": 13 },
+        "bendDegrees": { "min": -8, "max": 8 },
+        "bendDistance": { "min": 20, "max": 24 },
+        "bendHeight": { "min": 8.5, "max": 10.5 },
+        "endDistance": { "min": 56, "max": 62 },
+        "endHeight": { "min": 14, "max": 18 },
+        "growDistance": 14,
+        "shrinkDistance": 18
+      }
     }
   ]
 }

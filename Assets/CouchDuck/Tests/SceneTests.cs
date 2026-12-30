@@ -299,7 +299,7 @@ namespace CouchDuck.Tests
             {
                 Assert.That(duck.IceBlock.enabled, Is.False, duck.Type);
                 var ice = duck.IceBlock.GetComponent<MeshFilter>().sharedMesh.bounds.size.z * duck.IceBlock.transform.localScale.z;
-                Assert.That(ice, Is.EqualTo(duck.GetComponent<CapsuleCollider>().height).Within(0.3f), duck.Type);
+                Assert.That(ice, Is.EqualTo(duck.GetComponent<CapsuleCollider>().height).Within(0.3f * duck.Bulk), duck.Type);
             }
         });
 
@@ -337,12 +337,14 @@ namespace CouchDuck.Tests
             {
                 var (head, radius) = duck.GetComponent<DuckTarget>().HeadShape;
                 Assert.That(radius, Is.GreaterThan(0f), duck.Type);
-                var points = duck.GetComponentsInChildren<Transform>(true).Single(t => t.name == "Body").GetComponent<MeshFilter>().sharedMesh.vertices;
+                // The head of an airship is a part of its own. That is not on the hinge of the body, but all of them are at the origin.
+                var ship = duck.GetComponent<Airship>() != null;
+                var points = duck.GetComponentsInChildren<Transform>(true).Single(t => t.name == (ship ? "Head" : "Body")).GetComponent<MeshFilter>().sharedMesh.vertices;
                 // The model has something on every side of the middle, and nothing of it sticks out at the top.
                 var near = points.Where(p => Vector3.Distance(p, head) <= radius).ToArray();
                 foreach (var side in new[] { Vector3.left, Vector3.right, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
                     Assert.That(near.Any(p => Vector3.Dot(p - head, side) > radius * 0.5f), $"{duck.Type}: no head at {side}");
-                Assert.That(points.Max(p => p.y), Is.LessThan(head.y + radius), duck.Type);
+                if (!ship) Assert.That(points.Max(p => p.y), Is.LessThan(head.y + radius), duck.Type);
             }
         });
 

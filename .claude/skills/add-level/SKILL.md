@@ -21,6 +21,7 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 | `bonusDuck`, `bonusChance` | A rare duck on top of the others, in one wave at most. `"golden"` and `0.33` in every normal level. Leave both out for none |
 | `duck` | An id from `ducks.json`. For a new kind use the add-duck skill first |
 | `guest`, `guestEvery` | Leave out for one kind of duck. `"guest": "balloon", "guestEvery": 3` makes every third duck a balloon duck |
+| `boss` | Leave out for an ordinary wave. The duck that has to go down. `duck`, `count` and so on are then the ducks that come out of it, and `passMark` is left out. Twice the same boss in a level: the first time it flees |
 | `count`, `passMark` | Ducks in the wave, and how many to hit |
 | `groupSize`, `secondsBetweenGroups` | 1 is one by one. A bigger group needs a longer gap |
 | `duckSpeed` | 1 is the duck's own speed. 0.75 is gentle, above 1.2 is untested |

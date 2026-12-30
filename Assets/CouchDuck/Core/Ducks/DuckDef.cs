@@ -18,6 +18,11 @@ namespace CouchDuck.Core.Ducks
         public int blastDamage;
         /// <summary>How long the explosion takes to get to them, so a row of these goes off one after the other.</summary>
         public float blastSeconds;
+        /// <summary>
+        /// A machine and not a bird. A shot only hurts it on one of its targets, the rest bounces off.
+        /// It never bleeds, there are no headshots, and it comes down in one piece whatever the gun.
+        /// </summary>
+        public bool airship;
         public FlightDef flight;
 
         public bool Explodes => blastReach > 0;

@@ -58,8 +58,21 @@ namespace CouchDuck.Core
         public readonly int PathSeed;
         /// <summary>Metres per second, after the wave has sped it up or slowed it down.</summary>
         public readonly float Speed;
-        public DuckSpawned(int duck, string duckType, int pathSeed, float speed) =>
-            (Duck, DuckType, PathSeed, Speed) = (duck, duckType, pathSeed, speed);
+        /// <summary>The boss it comes out of, or -1 if it flies in by itself.</summary>
+        public readonly int From;
+        public DuckSpawned(int duck, string duckType, int pathSeed, float speed, int from) =>
+            (Duck, DuckType, PathSeed, Speed, From) = (duck, duckType, pathSeed, speed, from);
+    }
+
+    /// <summary>A shot on an airship that missed its targets. It does nothing at all.</summary>
+    public readonly struct ShotBounced
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly int Duck;
+        public readonly string DuckType;
+        public ShotBounced(PlayerId player, int weapon, int duck, string duckType) =>
+            (Player, Weapon, Duck, DuckType) = (player, weapon, duck, duckType);
     }
 
     public readonly struct DuckHit
@@ -94,8 +107,24 @@ namespace CouchDuck.Core
         public readonly bool Headshot;
         /// <summary>It came on top of the ducks of the wave. It pays, but does not count for the pass mark.</summary>
         public readonly bool Bonus;
-        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo, bool burst, bool headshot, bool bonus) =>
-            (Player, Weapon, Duck, DuckType, Points, Combo, Burst, Headshot, Bonus) = (player, weapon, duck, duckType, points, combo, burst, headshot, bonus);
+        /// <summary>For the pass mark. False for the bonus duck, and for everything that comes along with a boss.</summary>
+        public readonly bool Counts;
+        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo, bool burst, bool headshot, bool bonus, bool counts) =>
+            (Player, Weapon, Duck, DuckType, Points, Combo, Burst, Headshot, Bonus, Counts) = (player, weapon, duck, duckType, points, combo, burst, headshot, bonus, counts);
+    }
+
+    /// <summary>Comes instead of DuckKilled when the boss is beaten, but will be back in a later wave. It flees, and nothing can hit it any more.</summary>
+    public readonly struct BossDrivenOff
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly int Duck;
+        public readonly string DuckType;
+        /// <summary>What it paid, combo included.</summary>
+        public readonly int Points;
+        public readonly int Combo;
+        public BossDrivenOff(PlayerId player, int weapon, int duck, string duckType, int points, int combo) =>
+            (Player, Weapon, Duck, DuckType, Points, Combo) = (player, weapon, duck, duckType, points, combo);
     }
 
     /// <summary>
@@ -257,8 +286,10 @@ namespace CouchDuck.Core
         public readonly int WaveCount;
         public readonly int DuckCount;
         public readonly int PassMark;
-        public WaveStarted(int wave, int waveCount, int duckCount, int passMark) =>
-            (Wave, WaveCount, DuckCount, PassMark) = (wave, waveCount, duckCount, passMark);
+        /// <summary>The kind of duck that has to go down. Then DuckCount and PassMark are 1. Null in an ordinary wave.</summary>
+        public readonly string Boss;
+        public WaveStarted(int wave, int waveCount, int duckCount, int passMark, string boss) =>
+            (Wave, WaveCount, DuckCount, PassMark, Boss) = (wave, waveCount, duckCount, passMark, boss);
     }
 
     public readonly struct WaveEnded
@@ -269,8 +300,10 @@ namespace CouchDuck.Core
         public readonly int PassMark;
         /// <summary>Extra points for hitting every duck. 0 if one got away.</summary>
         public readonly int PerfectBonus;
+        /// <summary>Null in an ordinary wave.</summary>
+        public readonly string Boss;
         public bool Passed => Killed >= PassMark;
-        public WaveEnded(int killed, int duckCount, int passMark, int perfectBonus) =>
-            (Killed, DuckCount, PassMark, PerfectBonus) = (killed, duckCount, passMark, perfectBonus);
+        public WaveEnded(int killed, int duckCount, int passMark, int perfectBonus, string boss) =>
+            (Killed, DuckCount, PassMark, PerfectBonus, Boss) = (killed, duckCount, passMark, perfectBonus, boss);
     }
 }

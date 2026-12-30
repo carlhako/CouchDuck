@@ -9,7 +9,7 @@ namespace CouchDuck.Game.Ducks
         // Enough for a few on every swerve.
         const int Steps = 240;
         // Grows in over this distance and shrinks out at the end, so ducks never blink in or out of the far sky.
-        const float GrowMetres = 5f;
+        const float UsualGrowMetres = 5f;
         // How far it leans into the turns of a zigzag.
         const float LeanDegrees = 35f;
         // Its nose points from where it was this many metres ago to where it will be.
@@ -18,7 +18,7 @@ namespace CouchDuck.Game.Ducks
         readonly Vector3 start;
         readonly Vector3 bend;
         readonly Vector3 end;
-        readonly float shrinkMetres;
+        readonly float growMetres, shrinkMetres;
         // To the side and up, at the furthest point of a swerve. Zero for a duck that flies straight.
         readonly Vector2 swerve;
         readonly float swerveMetres;
@@ -29,14 +29,17 @@ namespace CouchDuck.Game.Ducks
 
         public float Length => flown[Steps];
 
-        public FlightPath(FlightDef def, int seed)
+        /// <param name="from">Where it starts, for a duck that comes out of a boss. Otherwise it flies in from the side.</param>
+        public FlightPath(FlightDef def, int seed, Vector3? from = null)
         {
+            growMetres = def.growDistance > 0f ? def.growDistance : UsualGrowMetres;
             shrinkMetres = def.shrinkDistance;
             var random = new System.Random(seed);
             float Pick(RangeDef range) => Mathf.Lerp(range.min, range.max, (float)random.NextDouble());
 
             var side = random.Next(2) == 0 ? -1f : 1f;
             start = FromCouch(side * Pick(def.sideDegrees), Pick(def.startDistance), Pick(def.startHeight));
+            if (from.HasValue) start = from.Value;
             bend = FromCouch(Pick(def.bendDegrees), Pick(def.bendDistance), Pick(def.bendHeight));
             end = FromCouch(-side * Pick(def.sideDegrees), Pick(def.endDistance), Pick(def.endHeight));
 
@@ -61,7 +64,7 @@ namespace CouchDuck.Game.Ducks
         }
 
         /// <summary>How big the duck is after flying this many metres. 1 is its real size, and it never quite reaches 0.</summary>
-        public float SizeAt(float metres) => Mathf.Clamp(Mathf.Min(metres / GrowMetres, (Length - metres) / shrinkMetres), 0.01f, 1f);
+        public float SizeAt(float metres) => Mathf.Clamp(Mathf.Min(metres / growMetres, (Length - metres) / shrinkMetres), 0.01f, 1f);
 
         // Which step it is at after flying this many metres. 3.5 is halfway between the third and the fourth.
         float StepAt(float metres)

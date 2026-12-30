@@ -25,6 +25,7 @@ namespace CouchDuck.Editor
                 BuildDuck(root, "bucket", 0.3f, 1.1f, 0.09f, new Vector3(0f, 0.17f, 0.4f), 0.17f),
                 BuildDuck(root, "balloon", 0.37f, 1.1f, 0.03f, new Vector3(0f, 0.32f, 0.36f), 0.14f),
                 BuildDuck(root, "golden", 0.27f, 1.35f, -0.02f, new Vector3(0f, 0.2f, 0.43f), 0.17f),
+                AirshipBuilder.Build(root),
             });
 
             var speakers = Enumerable.Range(1, EffectSpeakers)
@@ -33,6 +34,7 @@ namespace CouchDuck.Editor
                 BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"), BuildParts.Sound("duck_splash"));
             AddClangs(runner, flock);
             SpecialsBuilder.Add(runner, flock);
+            AirshipBuilder.AddEffects(runner, flock);
             LakeBuilder.AddSplashes(lake, flock, critters, GoreBuilder.Add(runner, lake, flock, critters));
         }
 
@@ -46,7 +48,7 @@ namespace CouchDuck.Editor
         /// <summary>Everything a duck needs: a model called {id} with a body and two wings, something to hit, and a voice: {id}_quack_1 to {id}_quack_4.</summary>
         /// <param name="hitMiddle">How far in front of its origin the middle of the hit shape is.</param>
         /// <param name="head">The middle of its head in the model. A shot this close to it, by headRadius, is a headshot.</param>
-        static DuckView BuildDuck(Transform parent, string id, float hitRadius, float hitLength, float hitMiddle, Vector3 head, float headRadius)
+        public static DuckView BuildDuck(Transform parent, string id, float hitRadius, float hitLength, float hitMiddle, Vector3 head, float headRadius)
         {
             var root = BuildParts.Child(char.ToUpperInvariant(id[0]) + id.Substring(1), parent);
             var model = BuildParts.Model(id, root);

@@ -57,7 +57,7 @@ namespace CouchDuck.Game.Ducks
 
         void OnIceBroke(DuckView duck)
         {
-            shards.Throw(14, duck.transform.position, 0.35f, 1.5f, 5f);
+            shards.Throw(Mathf.RoundToInt(14 * duck.Bulk), duck.transform.position, 0.35f * duck.Bulk, 1.5f, 5f);
             flakes.Throw(4, duck.transform.position, 0.3f, 0.5f, 2f);
         }
 

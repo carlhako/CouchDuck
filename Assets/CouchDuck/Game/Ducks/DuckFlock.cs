@@ -18,17 +18,22 @@ namespace CouchDuck.Game.Ducks
         readonly List<DuckView> flying = new List<DuckView>();
         // Shot down. They stay on the ground or in the water until the next level starts.
         readonly List<DuckView> dropped = new List<DuckView>();
+        // Beaten bosses that will be back. They are still in the sky, but out of the game.
+        readonly List<DuckView> retreating = new List<DuckView>();
         readonly List<DuckView> resting = new List<DuckView>();
         EventBus events;
 
         public DuckView[] Templates => templates;
         public IReadOnlyList<DuckView> Flying => flying;
+        public IReadOnlyList<DuckView> Retreating => retreating;
         /// <summary>Shot, and not on the ground yet.</summary>
         public IEnumerable<DuckView> Tumbling => dropped.Where(view => view.Tumbling);
         /// <summary>In the air or on the way down.</summary>
         public IEnumerable<DuckView> OnFire => flying.Concat(dropped).Where(view => view.Burning);
         public IEnumerable<DuckView> InIce => flying.Concat(dropped).Where(view => view.InIce);
 
+        /// <summary>This duck has just come into the sky.</summary>
+        public event Action<DuckView> Launched;
         /// <summary>This duck was blown up. It is switched off already, but still where it was hit.</summary>
         public event Action<DuckView> Popped;
         /// <summary>This duck was shot and starts to fall.</summary>
@@ -52,6 +57,7 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<DuckHit>(OnHit);
             events.Subscribe<DuckKilled>(OnKilled);
             events.Subscribe<DuckBlownUp>(OnBlownUp);
+            events.Subscribe<BossDrivenOff>(OnDrivenOff);
             events.Subscribe<DuckEscaped>(OnEscaped);
             events.Subscribe<DucksFled>(OnFled);
             events.Subscribe<DuckIgnited>(OnIgnited);
@@ -66,6 +72,7 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DuckHit>(OnHit);
             events.Unsubscribe<DuckKilled>(OnKilled);
             events.Unsubscribe<DuckBlownUp>(OnBlownUp);
+            events.Unsubscribe<BossDrivenOff>(OnDrivenOff);
             events.Unsubscribe<DuckEscaped>(OnEscaped);
             events.Unsubscribe<DucksFled>(OnFled);
             events.Unsubscribe<DuckIgnited>(OnIgnited);
@@ -85,6 +92,13 @@ namespace CouchDuck.Game.Ducks
                 if (gotAway) runner.Hunt.DuckGotAway(view.Duck);
             }
 
+            for (var i = retreating.Count - 1; i >= 0; i--)
+            {
+                if (!retreating[i].Fly(Time.deltaTime)) continue;
+                Rest(retreating[i]);
+                retreating.RemoveAt(i);
+            }
+
             foreach (var view in dropped)
             {
                 if (!view.Fall(Time.deltaTime)) continue;
@@ -102,7 +116,7 @@ namespace CouchDuck.Game.Ducks
         }
 
         /// <summary>Also finds one that was just shot, right where it was hit. Null if it is long gone.</summary>
-        public DuckView Find(int duck) => flying.Concat(dropped).Concat(resting).FirstOrDefault(view => view.Duck == duck);
+        public DuckView Find(int duck) => flying.Concat(dropped).Concat(retreating).Concat(resting).FirstOrDefault(view => view.Duck == duck);
 
         void OnIgnited(DuckIgnited ignited)
         {
@@ -119,9 +133,11 @@ namespace CouchDuck.Game.Ducks
         void OnSpawned(DuckSpawned spawned)
         {
             var flight = runner.Content.Duck(spawned.DuckType).flight;
+            var boss = spawned.From >= 0 ? Find(spawned.From) : null;
             var view = Rested(spawned.DuckType);
             flying.Add(view);
-            view.Launch(spawned.Duck, new FlightPath(flight, spawned.PathSeed), spawned.Speed);
+            view.Launch(spawned.Duck, new FlightPath(flight, spawned.PathSeed, boss != null ? boss.Hatch : (Vector3?)null), spawned.Speed);
+            Launched?.Invoke(view);
         }
 
         void OnHit(DuckHit hit)
@@ -161,6 +177,14 @@ namespace CouchDuck.Game.Ducks
             if (view.InIce) IceBroke?.Invoke(view);
         }
 
+        void OnDrivenOff(BossDrivenOff off)
+        {
+            var view = LeaveSky(off.Duck);
+            if (view == null) return;
+            view.Retreat(runner.Content.Duck(view.Type).flight.fleeSpeed);
+            retreating.Add(view);
+        }
+
         void OnEscaped(DuckEscaped escaped)
         {
             var view = LeaveSky(escaped.Duck);
@@ -182,6 +206,8 @@ namespace CouchDuck.Game.Ducks
                 Rest(view);
             }
 
+            foreach (var view in retreating) Rest(view);
+            retreating.Clear();
             dropped.Clear();
         }
 

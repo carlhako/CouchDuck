@@ -8,10 +8,12 @@ namespace CouchDuck.Core.Waves
 {
     /// <summary>
     /// Sends ducks up on time and ends once every one of them is dead or gone.
-    /// Once they flee, the ones still to come stay away.
+    /// Once they flee, the ones still to come stay away. With a boss only the boss counts, and nobody comes any more once it is gone.
     /// </summary>
     sealed class Wave
     {
+        const int Nobody = -1;
+
         readonly WaveDef def;
         readonly Func<string, DuckDef> kinds;
         readonly LevelScore score;
@@ -24,18 +26,27 @@ namespace CouchDuck.Core.Waves
         // On its way, and when it comes. Null if there is none, or once it is up.
         string bonus;
         readonly double bonusAt;
+        readonly bool bossReturns;
+        // Nobody until the first tick, and in a wave without one.
+        int boss = Nobody;
         double elapsed;
         int spawned;
         int killed;
         bool fled;
 
-        public bool Over => (fled || spawned == def.count) && flying.Count == 0;
+        public bool Over => (NoMoreToCome || spawned == def.count) && flying.Count == 0;
+        /// <summary>How many of them count.</summary>
+        public int DuckCount => def.HasBoss ? 1 : def.count;
+        public int PassMark => def.HasBoss ? 1 : def.passMark;
+        bool NoMoreToCome => fled || (boss != Nobody && !flying.ContainsKey(boss));
 
         /// <param name="kinds">Finds a duck in ducks.json.</param>
         /// <param name="bonus">The kind of a duck that comes on top of the others, or null.</param>
-        public Wave(WaveDef def, string bonus, Func<string, DuckDef> kinds, int seed, LevelScore score, EventBus events, Func<int> nextDuckId)
+        /// <param name="bossReturns">The boss gets driven off instead of killed.</param>
+        public Wave(WaveDef def, string bonus, bool bossReturns, Func<string, DuckDef> kinds, int seed, LevelScore score, EventBus events, Func<int> nextDuckId)
         {
             this.def = def;
+            this.bossReturns = bossReturns;
             this.kinds = kinds;
             this.score = score;
             this.events = events;
@@ -55,6 +66,7 @@ namespace CouchDuck.Core.Waves
             });
             blasts.Tick(now, (player, weapon, duck, damage) => Hit(player, weapon, duck, damage, now, blownUp: true));
             elapsed += seconds;
+            if (def.HasBoss && boss == Nobody && !fled) boss = SendUp(def.boss, isBonus: false);
             // Before the others, so the wave cannot be over while it is still on its way.
             if (bonus != null && !fled && bonusAt <= elapsed)
             {
@@ -63,21 +75,25 @@ namespace CouchDuck.Core.Waves
                 SendUp(kind, isBonus: true);
             }
 
-            while (!fled && spawned < def.count && StartOf(spawned) <= elapsed)
+            while (!NoMoreToCome && spawned < def.count && StartOf(spawned) <= elapsed)
             {
                 spawned++;
                 SendUp(def.KindOf(spawned), isBonus: false);
             }
         }
 
-        // How many seconds into the wave this duck goes up. The first is 0.
-        double StartOf(int duck) => duck / def.groupSize * (double)def.secondsBetweenGroups;
+        // How many seconds into the wave this duck goes up. The first is 0, or one gap later if a boss has to bring it.
+        double StartOf(int duck) => (duck / def.groupSize + (def.HasBoss ? 1 : 0)) * (double)def.secondsBetweenGroups;
 
-        void SendUp(string kind, bool isBonus)
+        /// <returns>Its number.</returns>
+        int SendUp(string kind, bool isBonus)
         {
-            var duck = new Duck(nextDuckId(), kinds(kind), isBonus);
+            // The boss itself goes up while there is nobody yet. Whatever follows comes out of it.
+            var from = isBonus ? Nobody : boss;
+            var duck = new Duck(nextDuckId(), kinds(kind), isBonus, counts: !isBonus && boss == Nobody);
             flying.Add(duck.Id, duck);
-            events.Publish(new DuckSpawned(duck.Id, duck.Type, random.Next(), duck.Def.flight.speed * def.duckSpeed));
+            events.Publish(new DuckSpawned(duck.Id, duck.Type, random.Next(), duck.Def.flight.speed * def.duckSpeed, from));
+            return duck.Id;
         }
 
         public void Flee()
@@ -90,6 +106,17 @@ namespace CouchDuck.Core.Waves
         /// <summary>A bullet or pellet. Sets off the special, if the gun has one.</summary>
         public bool Shoot(PlayerId player, Weapon weapon, int duckId, bool head, double now)
         {
+            if (flying.TryGetValue(duckId, out var duck) && duck.Def.airship)
+            {
+                if (!head)
+                {
+                    events.Publish(new ShotBounced(player, weapon.Id, duckId, duck.Type));
+                    return true;
+                }
+
+                head = false;
+            }
+
             if (!Hit(player, weapon, duckId, weapon.Damage, now, head)) return false;
             if (weapon.Special == null) return true;
             if (weapon.Special.StartsOnTheDuck) Reach(player, weapon, duckId, now);
@@ -138,13 +165,20 @@ namespace CouchDuck.Core.Waves
             {
                 flying.Remove(duckId);
                 fires.PutOut(duckId);
-                if (!duck.Bonus) killed++;
+                if (duck.Counts) killed++;
             }
 
             events.Publish(new DuckHit(player, weapon.Id, duckId, duck.Type, duck.Health, head, clang));
             if (!duck.Dead) return true;
             var points = score.Kill(player, duck.Def.points, head, now, out var combo);
-            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, weapon.Bursts || head || blownUp || duck.Def.Explodes, head, duck.Bonus));
+            if (duckId == boss && bossReturns)
+            {
+                events.Publish(new BossDrivenOff(player, weapon.Id, duckId, duck.Type, points, combo));
+                return true;
+            }
+
+            var burst = !duck.Def.airship && (weapon.Bursts || head || blownUp || duck.Def.Explodes);
+            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, burst, head, duck.Bonus, duck.Counts));
             if (duck.Def.Explodes) events.Publish(new DuckExploded(player, weapon.Id, duckId, duck.Type, duck.Def.blastReach));
             return true;
         }
@@ -160,6 +194,6 @@ namespace CouchDuck.Core.Waves
 
         /// <summary>Call once, when it is over.</summary>
         public WaveEnded Finish() =>
-            new WaveEnded(killed, def.count, def.passMark, killed == def.count ? score.Perfect() : 0);
+            new WaveEnded(killed, DuckCount, PassMark, !def.HasBoss && killed == def.count ? score.Perfect() : 0, def.HasBoss ? def.boss : null);
     }
 }

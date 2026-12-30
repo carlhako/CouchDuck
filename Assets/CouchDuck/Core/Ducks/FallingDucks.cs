@@ -1,19 +1,23 @@
+using System;
 using System.Collections.Generic;
 
 namespace CouchDuck.Core.Ducks
 {
-    /// <summary>The ducks that were dropped and have not landed yet. Also when the wave or the level is already over.</summary>
+    /// <summary>
+    /// The ducks that were dropped and have not landed yet. Also when the wave or the level is already over.
+    /// An airship is not one of them, no bullet can tear that apart.
+    /// </summary>
     sealed class FallingDucks
     {
         readonly EventBus events;
         readonly Dictionary<int, string> types = new Dictionary<int, string>();
 
-        public FallingDucks(EventBus events)
+        public FallingDucks(EventBus events, Func<string, DuckDef> kinds)
         {
             this.events = events;
             events.Subscribe<DuckKilled>(killed =>
             {
-                if (!killed.Burst) types.Add(killed.Duck, killed.DuckType);
+                if (!killed.Burst && !kinds(killed.DuckType).airship) types.Add(killed.Duck, killed.DuckType);
             });
         }
 

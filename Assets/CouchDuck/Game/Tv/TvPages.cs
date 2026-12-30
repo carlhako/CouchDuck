@@ -158,7 +158,7 @@ namespace CouchDuck.Game.Tv
                 Headline = ended.Passed ? "Level passed!" : "You failed",
                 Detail = ended.Passed
                     ? $"+{ended.Points:N0} points in the bank"
-                    : $"Wave {waveNumber}: {lastWave.Killed} {(lastWave.Killed == 1 ? "duck" : "ducks")}, you needed {lastWave.PassMark}\n{ended.Points:N0} points lost",
+                    : $"Wave {waveNumber}: {WhyFailed(lastWave)}\n{ended.Points:N0} points lost",
             };
 
             var next = content.Levels.SkipWhile(l => l.id != level.id).Skip(1).FirstOrDefault();
@@ -168,6 +168,9 @@ namespace CouchDuck.Game.Tv
             page.Links.Add(new TvChoice("Shop", "", OpenShop));
             return page;
         }
+
+        static string WhyFailed(WaveEnded wave) => wave.Boss != null ? "it got away"
+            : $"{wave.Killed} {(wave.Killed == 1 ? "duck" : "ducks")}, you needed {wave.PassMark}";
 
         // All but the armrests are holsters, so the TV can leave that out.
         static string Short(string slot) => Capital(slot.Replace(" holster", ""));

@@ -150,6 +150,7 @@ namespace CouchDuck.Core.Content
             if (f == null) return;
             need(f.speed > 0, $"{name}: speed must be above 0");
             need(f.fleeSpeed > f.speed, $"{name}: fleeSpeed must be above speed");
+            need(f.growDistance >= 0, $"{name}: growDistance must not be negative");
             need(f.shrinkDistance > 0, $"{name}: shrinkDistance must be above 0");
 
             void Within(RangeDef range, string field, float low, float high) =>
@@ -175,7 +176,7 @@ namespace CouchDuck.Core.Content
         static void CheckWave(GameContent content, WaveDef wave, string name, Check need)
         {
             need(wave.count > 0, $"{name}: count must be above 0");
-            need(wave.passMark > 0, $"{name}: passMark must be above 0");
+            need(wave.HasBoss ? wave.passMark == 0 : wave.passMark > 0, $"{name}: passMark must be " + (wave.HasBoss ? "left out, only the boss counts" : "above 0"));
             need(wave.passMark <= wave.count, $"{name}: passMark is above the duck count");
             need(wave.groupSize > 0, $"{name}: groupSize must be above 0");
             need(wave.secondsBetweenGroups > 0, $"{name}: secondsBetweenGroups must be above 0");
@@ -184,8 +185,8 @@ namespace CouchDuck.Core.Content
             need(wave.HasGuests == wave.guestEvery > 0, $"{name}: guest and guestEvery only work together");
 
             foreach (var kind in wave.Kinds) need(content.Ducks.Any(d => d.id == kind), $"{name}: there is no duck called '{kind}'");
-            // As if all of them were the toughest kind.
-            var health = content.Ducks.Where(d => wave.Kinds.Contains(d.id)).Select(d => d.health).DefaultIfEmpty(0).Max();
+            // As if all of them were the toughest kind. Next to a boss nobody has to hit them.
+            var health = content.Ducks.Where(d => wave.HasBoss ? d.id == wave.boss : wave.Kinds.Contains(d.id)).Select(d => d.health).DefaultIfEmpty(0).Max();
             if (health <= 0) return;
 
             // With the best guns in the shop on the couch. Whether a cheaper loadout is enough is a balance question.
@@ -193,7 +194,7 @@ namespace CouchDuck.Core.Content
                 .Select(w => (w.ammoPerWave, perShot: w.damage * Math.Max(1, w.pellets)))
                 .Select(w => w.ammoPerWave / ((health + w.perShot - 1) / w.perShot))
                 .OrderByDescending(kills => kills).Take(ItemDef.Slots.Length).Sum();
-            need(killable >= wave.passMark, $"{name}: too little ammo to reach the pass mark");
+            need(killable >= Math.Max(1, wave.passMark), $"{name}: too little ammo to reach the pass mark");
         }
     }
 }

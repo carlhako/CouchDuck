@@ -11,13 +11,13 @@ namespace CouchDuck.Game.Ducks
     {
         /// <summary>For a duck: how far its middle stays above the ground when it lies there.</summary>
         public const float LyingHeight = 0.2f;
-        const float Gravity = 9.81f;
+        /// <summary>Metres per second, every second.</summary>
+        public const float Gravity = 9.81f;
         // A little jolt upwards from the shot, so you see the hit before it falls.
         const float Jolt = 1.5f;
         // How quickly the air stops its forward speed. It comes down close to where you hit it.
         const float Drag = 1.6f;
         const float BounceSpeed = 2f;
-        const float BounceSeconds = 2f * BounceSpeed / Gravity;
 
         // The rest is about water. The lengths are shares of the lying height, so small things go under less deep and bob less.
         const float FloatHeight = 0.3f, PlungeDepth = 2.6f, BobHeight = 0.11f;
@@ -32,6 +32,7 @@ namespace CouchDuck.Game.Ducks
         readonly float spinDegrees;
         readonly float lyingHeight;
         readonly Surface surface;
+        readonly float gravity;
 
         /// <summary>Seconds until it first touches the ground or the water.</summary>
         public float LandsAfter { get; }
@@ -40,14 +41,18 @@ namespace CouchDuck.Game.Ducks
 
         public bool InWater => surface.Water;
 
+        float BounceSeconds => 2f * BounceSpeed / gravity;
+
         // Of its middle.
         float RestHeight => surface.Height + lyingHeight * (surface.Water ? FloatHeight : 1f);
 
         /// <param name="spin">Degrees per second around its own axes.</param>
         /// <param name="lyingHeight">How far its middle stays above the ground when it lies there.</param>
         /// <param name="surface">What it lands on.</param>
-        public Tumble(Vector3 start, Quaternion facing, Vector3 velocity, Vector3 spin, float lyingHeight = LyingHeight, Surface surface = default)
+        /// <param name="gravity">Less for something that sinks more than it falls.</param>
+        public Tumble(Vector3 start, Quaternion facing, Vector3 velocity, Vector3 spin, float lyingHeight = LyingHeight, Surface surface = default, float gravity = Gravity)
         {
+            this.gravity = gravity;
             this.start = start;
             this.facing = facing;
             this.lyingHeight = lyingHeight;
@@ -58,13 +63,13 @@ namespace CouchDuck.Game.Ducks
             LandsAfter = 0f;
             var rise = this.velocity.y;
             var drop = Mathf.Max(0f, start.y - RestHeight);
-            LandsAfter = (rise + Mathf.Sqrt(rise * rise + 2f * Gravity * drop)) / Gravity;
+            LandsAfter = (rise + Mathf.Sqrt(rise * rise + 2f * gravity * drop)) / gravity;
         }
 
         /// <summary>The same fall, with whatever there is under it.</summary>
-        public static Tumble Onto(Lake lake, Vector3 start, Quaternion facing, Vector3 velocity, Vector3 spin, float lyingHeight = LyingHeight)
+        public static Tumble Onto(Lake lake, Vector3 start, Quaternion facing, Vector3 velocity, Vector3 spin, float lyingHeight = LyingHeight, float gravity = Gravity)
         {
-            Tumble On(Surface surface) => new Tumble(start, facing, velocity, spin, lyingHeight, surface);
+            Tumble On(Surface surface) => new Tumble(start, facing, velocity, spin, lyingHeight, surface, gravity);
             return On(lake.Under(surface =>
             {
                 var fall = On(surface);
@@ -80,9 +85,9 @@ namespace CouchDuck.Game.Ducks
 
             var drift = (1f - Mathf.Exp(-Drag * (inAir + landed))) / Drag;
             var position = start + new Vector3(velocity.x, 0f, velocity.z) * drift;
-            position.y = seconds < LandsAfter ? start.y + velocity.y * inAir - Gravity / 2f * inAir * inAir
+            position.y = seconds < LandsAfter ? start.y + velocity.y * inAir - gravity / 2f * inAir * inAir
                 : surface.Water ? RestHeight + Swim(landed)
-                : RestHeight + BounceSpeed * landed - Gravity / 2f * landed * landed;
+                : RestHeight + BounceSpeed * landed - gravity / 2f * landed * landed;
 
             var tumbling = facing * Quaternion.AngleAxis(spinDegrees * inAir, spinAxis);
             var onItsBack = Quaternion.Euler(0f, facing.eulerAngles.y, 180f);

@@ -180,6 +180,32 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void A_boss_wave_counts_the_hits_on_the_boss()
+        {
+            Load();
+            var level = content.Level("one");
+            var boss = TestContent.Wave("plain", 2, 0);
+            boss.boss = "zeppelin";
+            level.waves = new[] { boss, boss };
+            hunt.StartLevel(level, 1);
+            hunt.Tick(0);
+            hunt.Tick(1);
+            Assert.That((board.Page().Headline, board.Page().Detail), Is.EqualTo(("0 / 3", "Hit the targets on it!\n0 points")));
+            var (ship, other) = (log.Of<DuckSpawned>()[0].Duck, log.Of<DuckSpawned>()[1].Duck);
+            hunt.HitDuck(Me, 0, other);
+            hunt.HitDuck(Me, 0, ship, head: true);
+            Assert.That((board.Page().Headline, board.Page().Detail), Is.EqualTo(("1 / 3", "Hit the targets on it!\n10 points")));
+            for (var i = 0; i < 2; i++) hunt.HitDuck(Me, 0, ship, head: true);
+            Assert.That(board.Page().Detail, Is.EqualTo("It got away, and it is angry now\n110 points, get ready for wave 2"));
+
+            hunt.Tick(2);
+            hunt.Tick(0);
+            Assert.That(board.Page().Headline, Is.EqualTo("0 / 3"));
+            hunt.DuckGotAway(log.Of<DuckSpawned>().Last().Duck);
+            Assert.That(pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber).Detail, Is.EqualTo("Wave 2: it got away\n110 points lost"));
+        }
+
+        [Test]
         public void A_bonus_duck_only_shows_in_the_points()
         {
             Load();

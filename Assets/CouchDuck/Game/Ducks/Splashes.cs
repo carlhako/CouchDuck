@@ -50,7 +50,15 @@ namespace CouchDuck.Game.Ducks
 
         void OnLanded(DuckView duck)
         {
-            if (duck.InWater) Splash(OnWater(duck.transform.position));
+            if (!duck.InWater) return;
+            var bigger = Mathf.Sqrt(duck.Bulk);
+            Splash(OnWater(duck.transform.position), bigger);
+            // The water goes up all around something huge.
+            for (var i = 1f; i < duck.Bulk; i++)
+            {
+                var around = Quaternion.Euler(0f, 360f * i / duck.Bulk, 0f) * Vector3.forward;
+                Splash(OnWater(duck.transform.position + duck.transform.rotation * new Vector3(around.x, 0f, around.z * 2f) * (0.27f * duck.Bulk)), bigger);
+            }
         }
 
         void OnCritterLanded(CritterView critter)
@@ -58,10 +66,11 @@ namespace CouchDuck.Game.Ducks
             if (critter.InWater) Splash(OnWater(critter.Middle));
         }
 
-        void Splash(Vector3 at)
+        /// <param name="bigger">Than the splash of a duck.</param>
+        void Splash(Vector3 at, float bigger = 1f)
         {
-            Crown(Drops, at, DuckWide, 1f);
-            spray.Throw(Spray, at + Vector3.up * 0.15f, 0.3f, 0.3f, 1.4f, Vector3.up * 1.6f);
+            Crown(Drops, at, DuckWide * bigger, Mathf.Sqrt(bigger), bigger);
+            spray.Throw(Spray, at + Vector3.up * (0.15f * bigger), 0.3f * bigger, 0.3f, 1.4f * bigger, Vector3.up * (1.6f * bigger), bigger);
             ripples.Add(at, 1f);
         }
 
@@ -74,17 +83,26 @@ namespace CouchDuck.Game.Ducks
 
         static Vector3 OnWater(Vector3 at) => new Vector3(at.x, Lake.WaterHeight, at.z);
 
-        void Crown(int count, Vector3 at, float wide, float speed)
+        void Crown(int count, Vector3 at, float wide, float speed, float bigger = 1f)
         {
+            var looks = drops.main;
             for (var i = 0; i < count; i++)
             {
                 var around = Quaternion.Euler(0f, 360f * (i + Random.value) / count, 0f) * Vector3.forward;
-                drops.Emit(new ParticleSystem.EmitParams
+                var drop = new ParticleSystem.EmitParams
                 {
                     position = at + around * (wide * Random.Range(0.4f, 1f)),
                     // The highest ones go nearly straight up.
                     velocity = (around * (Out * Random.Range(0.3f, 1f)) + Vector3.up * (Up * Random.Range(0.35f, 1f))) * speed,
-                }, 1);
+                };
+                if (bigger != 1f)
+                {
+                    drop.startSize = Random.Range(looks.startSize.constantMin, looks.startSize.constantMax) * bigger;
+                    // Thrown higher, so it needs longer to come down.
+                    drop.startLifetime = Random.Range(looks.startLifetime.constantMin, looks.startLifetime.constantMax) * speed;
+                }
+
+                drops.Emit(drop, 1);
             }
         }
     }

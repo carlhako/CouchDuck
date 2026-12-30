@@ -21,6 +21,10 @@ namespace CouchDuck.Core.Waves
         /// <summary>The kind of the bonus duck in this wave, or null.</summary>
         public string Bonus => WaveNumber > 0 && WaveNumber == bonusWave ? def.bonusDuck : null;
 
+        /// <summary>The boss of this wave comes again in a later one, so it cannot go down yet.</summary>
+        public bool BossReturns => WaveNumber > 0 && def.waves[WaveNumber - 1].HasBoss
+            && Array.FindIndex(def.waves, WaveNumber, wave => wave.boss == def.waves[WaveNumber - 1].boss) >= 0;
+
         public LevelRun(LevelDef def, ScoringDef scoring, int seed)
         {
             this.def = def;

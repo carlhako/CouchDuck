@@ -116,7 +116,7 @@ namespace CouchDuck.Editor
         }
 
         // Light, so they shoot off, stop in the air and flutter down.
-        static ParticleSystem Scraps(Transform parent)
+        public static ParticleSystem Scraps(Transform parent)
         {
             var scraps = Pieces("Balloon scraps", parent, 400, "Scrap", (1.2f, 2.2f), 0.35f, (0.2f, 0.5f), Shrink);
             BurstParts.Slow(scraps, 3f);

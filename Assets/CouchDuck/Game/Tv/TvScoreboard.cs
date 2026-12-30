@@ -11,6 +11,8 @@ namespace CouchDuck.Game.Tv
         string level = "";
         WaveStarted wave;
         int killed;
+        // Of the boss, if there is one in this wave.
+        int bossHealthLeft;
         int points;
         bool resting;
 
@@ -23,7 +25,9 @@ namespace CouchDuck.Game.Tv
             this.content = content;
             events.Subscribe<LevelStarted>(OnLevel);
             events.Subscribe<WaveStarted>(OnWave);
+            events.Subscribe<DuckHit>(OnHit);
             events.Subscribe<DuckKilled>(OnKill);
+            events.Subscribe<BossDrivenOff>(OnDrivenOff);
             events.Subscribe<WaveEnded>(OnWaveEnded);
         }
 
@@ -34,8 +38,17 @@ namespace CouchDuck.Game.Tv
             if (resting)
             {
                 page.Headline = $"Wave {wave.Wave} passed";
-                page.Detail = (LastWave.PerfectBonus > 0 ? $"Perfect! +{LastWave.PerfectBonus:N0}" : $"{LastWave.Killed} of {LastWave.DuckCount} ducks")
+                page.Detail = (LastWave.Boss != null ? "It got away, and it is angry now" : LastWave.PerfectBonus > 0 ? $"Perfect! +{LastWave.PerfectBonus:N0}" : $"{LastWave.Killed} of {LastWave.DuckCount} ducks")
                     + $"\n{total}, get ready for wave {wave.Wave + 1}";
+                return page;
+            }
+
+            if (wave.Boss != null)
+            {
+                var health = content.Duck(wave.Boss).health;
+                page.Headline = $"{health - bossHealthLeft} / {health}";
+                page.HugeHeadline = true;
+                page.Detail = (bossHealthLeft > 0 ? "Hit the targets on it!" : "You got it!") + $"\n{total}";
                 return page;
             }
 
@@ -51,12 +64,26 @@ namespace CouchDuck.Game.Tv
         void OnWave(WaveStarted started)
         {
             (wave, killed, resting) = (started, 0, false);
+            if (started.Boss != null) bossHealthLeft = content.Duck(started.Boss).health;
+            Changed?.Invoke();
+        }
+
+        void OnHit(DuckHit hit)
+        {
+            if (hit.DuckType != wave.Boss) return;
+            bossHealthLeft = hit.HealthLeft;
+            Changed?.Invoke();
+        }
+
+        void OnDrivenOff(BossDrivenOff off)
+        {
+            points += off.Points;
             Changed?.Invoke();
         }
 
         void OnKill(DuckKilled kill)
         {
-            if (!kill.Bonus) killed++;
+            if (kill.Counts) killed++;
             points += kill.Points;
             Changed?.Invoke();
         }
