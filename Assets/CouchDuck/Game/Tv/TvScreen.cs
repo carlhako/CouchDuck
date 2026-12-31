@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CouchDuck.Game.Weapons;
 using UnityEngine;
+using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 
 namespace CouchDuck.Game.Tv
@@ -52,6 +53,37 @@ namespace CouchDuck.Game.Tv
 
         /// <summary>The same page with other numbers. A lock goes on.</summary>
         public void Refresh(TvPage page) => waiting = page;
+
+        /// <summary>Builds the page again.</summary>
+        public void Redraw() => layout?.Redraw();
+
+        /// <summary>Throws away all that Unity made for this screen, and starts again with the same page.</summary>
+        public void Restart()
+        {
+            waiting ??= layout?.Shown;
+            layout = null;
+            dots.Clear();
+            document.enabled = false;
+            document.enabled = true;
+        }
+
+        /// <summary>From now on all text is in this font.</summary>
+        public void Use(FontAsset font)
+        {
+            document.rootVisualElement.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
+            Redraw();
+        }
+
+        /// <summary>What Unity knows about the title, for the log.</summary>
+        public string Describe()
+        {
+            var title = layout?.Title;
+            if (title == null) return "no page yet";
+            var needs = title.MeasureTextSize(title.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+            var style = title.resolvedStyle;
+            return $"Title '{title.text}' at {title.worldBound}, needs {needs}, {(title.panel == null ? "not on a panel" : "on a panel")}, "
+                + $"colour {style.color}, opacity {style.opacity}, {style.display}, {style.visibility}, size {style.fontSize}";
+        }
 
         void LateUpdate()
         {

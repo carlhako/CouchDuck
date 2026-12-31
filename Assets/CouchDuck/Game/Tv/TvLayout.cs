@@ -17,6 +17,10 @@ namespace CouchDuck.Game.Tv
 
         public List<(VisualElement element, TvChoice choice)> Buttons => buttons;
 
+        /// <summary>Every page has one. Null before the first page.</summary>
+        public Label Title => title;
+        public TvPage Shown => shown;
+
         /// <param name="glass">The page goes under everything else that is on it.</param>
         public TvLayout(VisualElement glass) => root = glass;
 
@@ -29,6 +33,14 @@ namespace CouchDuck.Game.Tv
             if (headline != null) headline.text = page.Headline;
             if (detail != null) detail.text = page.Detail;
             if (footer != null) footer.text = page.Footer;
+        }
+
+        /// <summary>The same page once more, with nothing kept from before.</summary>
+        public void Redraw()
+        {
+            var page = shown;
+            shown = null;
+            if (page != null) Show(page);
         }
 
         // Buttons do something else on every page, so a page that has any is always a new one.

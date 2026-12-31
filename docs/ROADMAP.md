@@ -81,7 +81,9 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
   Looked at again on 2026-12-31, cause still not found. In the pictures the background of the page is there and only the text is missing, both times in The Flock's level.
   52 more starts of the built game (alone, in groups, on one core, as a fresh copy, up to 30 seconds) and 2,592 rebuilds of the screen in the editor were all fine.
   Ruled out: the glass shader, the picture being blurred away, Unity clearing the font as unused, and a font file that cannot be read (that one writes errors in the log).
-  Good to know: the TV has no font of its own, it reads Arial from Windows at every start
+  Good to know: the TV has no font of its own, it reads Arial from Windows at every start.
+  Since then `TvWatch` looks for text on the TV once a second. If there is none it writes what it knows in the log and tries to bring it back.
+  When it happens again, search `Player.log` for `CouchDuck: the TV`: the cure that helped tells where to look. Only faked faults were seen so far
 - [x] Third boss: Mother Goose. Only shots into her open beak while she honks count, or an egg that explodes next to her. She flees once and comes back with a black eye. It is the new level `storm-5`, "The Goose". Her fight takes about 4 ms per frame, measured like the 60 ducks in M4
 - [x] 15 levels, on the TV one chapter at a time. New are `sunset-3`, `sunset-4` and `storm-1` to `storm-4`, see the list in DESIGN. `dawn-2` and `dawn-3` have the look `dawn` again
 - [x] Balance bot: `tools/balance.ps1` plays every level by the real rules in under a minute. It aims about like the owner

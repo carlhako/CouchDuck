@@ -39,6 +39,7 @@ namespace CouchDuck.Editor
             document.panelSettings = Panel(texture);
             var screen = root.gameObject.AddComponent<TvScreen>();
             screen.Configure(document, BuildGlass(body, texture), Pixels);
+            root.gameObject.AddComponent<TvWatch>().Configure(screen, texture);
 
             var speaker = root.gameObject.AddComponent<AudioSource>();
             speaker.playOnAwake = false;

@@ -52,6 +52,19 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void The_same_page_can_be_built_again_from_nothing()
+        {
+            layout.Redraw();
+            Assert.That(layout.Title, Is.Null);
+            layout.Show(Score("3 / 15"));
+            var (before, words) = (layout.Title, Words());
+            layout.Redraw();
+            Assert.That(layout.Title, Is.Not.SameAs(before));
+            Assert.That(Words(), Is.EqualTo(words));
+            Assert.That(glass.childCount, Is.EqualTo(1));
+        }
+
+        [Test]
         public void Buttons_always_belong_to_the_page_you_see()
         {
             layout.Show(Menu("Level 1"));

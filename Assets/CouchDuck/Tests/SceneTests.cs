@@ -116,6 +116,10 @@ namespace CouchDuck.Tests
                 Assert.That(part.bounds.max.y, Is.LessThan(SceneBuilder.EyePoint.y - 0.05f), part.name);
         });
 
+        [Test]
+        public void Somebody_watches_whether_the_tv_has_text() => WithScene(scene =>
+            Assert.That(Find<TvWatch>(scene).Picture, Is.EqualTo(Find<Tv>(scene).GetComponent<UnityEngine.UIElements.UIDocument>().panelSettings.targetTexture)));
+
         // The glass is placed by TvBuilder and the frame around it by art/models/tv.py, so one can move without the other.
         [Test]
         public void The_frame_of_the_tv_fits_around_the_glass() => WithScene(scene =>
