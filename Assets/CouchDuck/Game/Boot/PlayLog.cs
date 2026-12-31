@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using CouchDuck.Core;
+using CouchDuck.Core.Stats;
 using UnityEngine;
 
 namespace CouchDuck.Game.Boot
@@ -7,8 +9,9 @@ namespace CouchDuck.Game.Boot
     /// <summary>Writes down which level was played and how it went, so the log of the game can tell what a player saw. Lives as long as its Hunt.</summary>
     public static class PlayLog
     {
-        public static void Follow(EventBus events)
+        public static void Follow(Hunt hunt)
         {
+            var events = hunt.Events;
             string boss = null;
             var left = 0;
             var leaders = new HashSet<int>();
@@ -43,9 +46,17 @@ namespace CouchDuck.Game.Boot
                 if (honk.Phase == HonkPhase.Honk) Write($"{boss} honks{(left > 0 ? $", {left} health left" : "")}");
             });
             events.Subscribe<EggHatched>(_ => Write("an egg hatched"));
-            events.Subscribe<WaveEnded>(wave => Write($"wave {(wave.Passed ? "passed" : "failed")}, {wave.Killed} of {wave.PassMark}"));
-            events.Subscribe<LevelEnded>(level => Write($"level {level.Level} {(level.Passed ? "passed" : "failed")}, {level.Points} points"));
+            events.Subscribe<WaveEnded>(wave => Write($"wave {(wave.Passed ? "passed" : "failed")}, {wave.Killed} of {wave.PassMark}{Aim(hunt.Shots.Wave)}"));
+            events.Subscribe<LevelEnded>(level => Write($"level {level.Level} {(level.Passed ? "passed" : "failed")}, {level.Points} points{Aim(hunt.Shots.Level)}"));
+            events.Subscribe<AchievementEarned>(earned => Write($"achievement {earned.Achievement}"));
         }
+
+        // Says for each gun that was used what came of it.
+        static string Aim(ShotStats stats) => string.Concat(stats.Players.SelectMany(player => stats.Weapons(player).Select(weapon =>
+        {
+            var aim = stats.Of(player, weapon);
+            return $"; {player} {weapon}: {aim.Shots} shots, {aim.Hits} hit ({aim.Percent}%), {aim.Kills} ducks, {aim.Headshots} headshots";
+        })));
 
         // Without the list of who called it, which is long and takes time.
         static void Write(string what) => Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null, "CouchDuck: {0}", what);

@@ -29,8 +29,8 @@ art/                      models/ (one script per model, kit.py has the building
                           and sounds.py for the sounds (the guns are in gun_sounds.py). They are mixed from the real sounds in
                           recordings/. recorded.py, synth.py and gun_synth.py have the building blocks
 Assets/CouchDuck/
-  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json looks.json critters.json
-  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Critters/ Economy/ Save/ Content/
+  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json looks.json critters.json achievements.json
+  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Critters/ Economy/ Stats/ Achievements/ Save/ Content/
   Game/                   Ducks/ Critters/ Weapons/ Tv/ Couch/ World/ Effects/ Audio/ Save/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
   Models/ Audio/ Shaders/
@@ -49,7 +49,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled`. Later: `DuckLanded`
+Events now: `ShotFired ShotLanded DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled AchievementEarned`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -58,6 +58,16 @@ Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 ## What happened in a game
 `PlayLog` writes every level, wave and boss to the log of the game, `AppData/LocalLow/CouchDuck/CouchDuck/Player.log`. Look there first when the owner saw something odd: search for `CouchDuck:`.
 `CouchDuck.exe -mouse -level dawn-5 -wave 2` starts the built game right in that wave (`TestStart`). `tools/headset.ps1` does that for every boss after every build, to see that they come up outside the editor too.
+
+The end of every wave and level also says for each gun how many shots, hits, ducks and headshots there were.
+
+## Stats and achievements
+`ShotCounter` (Core) counts for the wave, the level and ever, in one `ShotStats` each: `Hunt.Shots.Wave`, `.Level` and `Hunt.Progress.Shots`. Shots and kills it gets from events.
+Hits only from `Hunt.HitDuck`, `HitFallingDuck` and `HitCritter`, because only those are bullets: a `DuckHit` can also be fire or an explosion, long after the shot. It publishes `ShotLanded` once per shot.
+`Referee` (Core) listens to events and moves the achievements on. It knows the kinds in `AchievementDef`, not the single ones, so another achievement is only a line in `achievements.json`. A new kind needs a line in `Referee`.
+Both subscribe when the `Hunt` is made, before anybody else, so the numbers are up to date for everyone who hears of a `WaveEnded` or `LevelEnded`.
+`AchievementBook` holds how far they are, in the save. What was earned is kept apart, so a higher goal never takes one away.
+`TvRecords` writes both pages, with a `TvPage.Table`. `AchievementRules` checks that the words fit.
 
 ## The balance bot
 `tools/balance.ps1` runs `Editor/Balance` in the editor, without playing the scene. `BotGame` plays one level with a real `Hunt`, the real `FlightPath` and `Crowd`, and the hit
@@ -216,7 +226,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 
 ## Save file
 `save.json` in `AppData/LocalLow/CouchDuck/CouchDuck`, with a version number. Written to a temporary file first, with one backup, so a crash cannot wipe progress.
-A damaged file is kept as `.broken`. `PointsChanged` (every purchase) and `CouchChanged` trigger a save. `BackgroundSaver` writes it beside the game, so the picture never waits for the disk, and closing the game waits for the last one. Mouse test runs use `save-mouse.json`, so they never touch real progress.
+A damaged file is kept as `.broken`. `PointsChanged` (every purchase), `CouchChanged`, `WaveEnded` and `AchievementEarned` trigger a save. `BackgroundSaver` writes it beside the game, so the picture never waits for the disk, and closing the game waits for the last one. Mouse test runs use `save-mouse.json`, so they never touch real progress.
 
 ## Ready for later, without building it now
 - **Multiplayer:** Core owns all game state, spawns come from a seed, events carry `PlayerId`, and the couch has two seat positions. No networking package until that milestone.

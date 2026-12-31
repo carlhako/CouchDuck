@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Content;
@@ -8,7 +9,9 @@ namespace CouchDuck.Game.Tv
     /// <summary>Follows the level and writes the page you see while shooting. Lives exactly as long as its Hunt.</summary>
     public sealed class TvScoreboard
     {
+        readonly Hunt hunt;
         readonly GameContent content;
+        readonly List<string> earned = new List<string>();
         string level = "";
         WaveStarted wave;
         int killed;
@@ -23,11 +26,14 @@ namespace CouchDuck.Game.Tv
 
         public int WaveNumber => wave.Wave;
         public WaveEnded LastWave { get; private set; }
+        /// <summary>New achievements since the level began.</summary>
+        public IReadOnlyList<string> Earned => earned;
         public event Action Changed;
 
-        public TvScoreboard(EventBus events, GameContent content)
+        public TvScoreboard(Hunt hunt, GameContent content)
         {
-            this.content = content;
+            (this.hunt, this.content) = (hunt, content);
+            var events = hunt.Events;
             events.Subscribe<LevelStarted>(OnLevel);
             events.Subscribe<WaveStarted>(OnWave);
             events.Subscribe<DuckHit>(OnHit);
@@ -37,6 +43,8 @@ namespace CouchDuck.Game.Tv
             events.Subscribe<DuckKilled>(OnKill);
             events.Subscribe<BossDrivenOff>(OnDrivenOff);
             events.Subscribe<WaveEnded>(OnWaveEnded);
+            // Shown in the next rest. A new line in the middle of a wave would only take your eyes off the ducks.
+            events.Subscribe<AchievementEarned>(e => earned.Add(e.Achievement));
         }
 
         public TvPage Page()
@@ -47,9 +55,11 @@ namespace CouchDuck.Game.Tv
             {
                 // Nothing comes after the last wave, and the TV asks for this page once before it shows the result.
                 var boss = content.Level(level).waves.ElementAtOrDefault(wave.Wave)?.boss;
+                var aim = TvRecords.Line(hunt.Shots.Wave, ducks: false);
+                page.Footer = TvRecords.News(content, earned);
                 page.Headline = string.IsNullOrEmpty(boss) ? $"Wave {wave.Wave} passed" : boss == LastWave.Boss ? "Boss again!" : "Boss!";
                 page.Detail = (LastWave.Boss != null ? "It got away, and it is angry now" : LastWave.PerfectBonus > 0 ? $"Perfect! +{LastWave.PerfectBonus:N0}" : $"{LastWave.Killed} of {LastWave.DuckCount} ducks")
-                    + $"\n{total}, get ready for wave {wave.Wave + 1}";
+                    + (aim != "" ? $"\n{aim}" : "") + $"\n{total}, get ready for wave {wave.Wave + 1}";
                 return page;
             }
 
@@ -90,7 +100,11 @@ namespace CouchDuck.Game.Tv
             Changed?.Invoke();
         }
 
-        void OnLevel(LevelStarted started) => (level, points) = (started.Level, 0);
+        void OnLevel(LevelStarted started)
+        {
+            (level, points) = (started.Level, 0);
+            earned.Clear();
+        }
 
         void OnWave(WaveStarted started)
         {

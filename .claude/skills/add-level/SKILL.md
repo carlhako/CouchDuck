@@ -35,7 +35,7 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 - Combos need kills within 2 seconds of each other, so long gaps between groups also mean fewer points.
 
 ## Steps
-1. Write the entry. Put it in the right place in the list, because the order is what unlocks.
+1. Write the entry. Put it in the right place in the list, because the order is what unlocks. Raise the goal of `couch-potato` in `achievements.json` too.
 2. `tools/check.ps1`. It catches misspelled fields and ducks, pass marks above the duck count and too little ammo.
    Then `tools/balance.ps1 -Level <id>`, and once without `-Level` to compare it with the levels around it.
 3. The TV fits 6 levels per chapter (2 rows of 3). Every chapter has 5, with the boss at the end. Putting a new one in the middle locks the levels after it

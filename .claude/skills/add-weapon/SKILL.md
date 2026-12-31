@@ -32,6 +32,7 @@ live in `controls.json`.
    - Smoke: call `SmokeBuilder.Add`. More than about ten puffs straight ahead hide what you aim at.
    - Keep it short and without a long stock: it must fit a holster and not poke the player.
    - Before the file passes 250 lines, split it.
+   - Achievements: add a "pro" one for it to `achievements.json`, and raise the goals of `full-couch` and `show-off`. A test reminds you.
 5. **Rebuild and check.** `tools/rebuild.ps1`, then `tools/check.ps1`. The tests cover the new gun by themselves:
    spelling, impossible numbers, that it waits in a slot, and that it has all its sounds.
 6. **Look at it** in the running game with `tools/shot.ps1`. The mouse run has its own save, `save-mouse.json` in

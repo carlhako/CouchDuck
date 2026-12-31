@@ -23,7 +23,9 @@ namespace CouchDuck.Game.Tv
         readonly System.Random seeds = new System.Random();
         TvScoreboard scoreboard;
         TvPages pages;
+        TvRecords records;
         Func<TvPage> current;
+        int unlockedInFrame = -1;
 
         public AudioClip[] Clips => new[] { select, denied, buy, unlock };
 
@@ -43,7 +45,7 @@ namespace CouchDuck.Game.Tv
         void Start()
         {
             var hunt = runner.Hunt;
-            scoreboard = new TvScoreboard(hunt.Events, runner.Content);
+            scoreboard = new TvScoreboard(hunt, runner.Content);
             scoreboard.Changed += () => screen.Show(scoreboard.Page());
             pages = new TvPages(hunt, runner.Content)
             {
@@ -54,10 +56,17 @@ namespace CouchDuck.Game.Tv
                 OpenSlot = slot => Open(() => pages.Slot(slot)),
                 OpenUpgrades = () => Open(pages.Upgrades),
                 OpenWeapon = weapon => Open(() => pages.Weapon(weapon)),
+                OpenStats = OpenStats,
+            };
+            records = new TvRecords(hunt, runner.Content)
+            {
+                OpenLevels = () => Open(pages.Levels),
+                OpenStats = OpenStats,
+                OpenAchievements = () => Open(records.Achievements),
             };
 
             hunt.Events.Subscribe<LevelEnded>(ended =>
-                Open(() => pages.Result(ended, scoreboard.LastWave, scoreboard.WaveNumber), LockAfterLevel));
+                Open(() => pages.Result(ended, scoreboard.LastWave, scoreboard.WaveNumber, scoreboard.Earned), LockAfterLevel));
             hunt.Events.Subscribe<ItemBought>(_ =>
             {
                 speaker.PlayOneShot(buy);
@@ -68,7 +77,8 @@ namespace CouchDuck.Game.Tv
                 speaker.PlayOneShot(buy);
                 Open(() => pages.Weapon(bought.WeaponType), LockAfterUpgrade);
             });
-            hunt.Events.Subscribe<SpecialUnlocked>(_ => speaker.PlayOneShot(unlock));
+            hunt.Events.Subscribe<AchievementEarned>(_ => PlayUnlock());
+            hunt.Events.Subscribe<SpecialUnlocked>(_ => PlayUnlock());
             screen.Pressed += works => speaker.PlayOneShot(works ? select : denied);
             // A little animal pays right away, also while you look at the shop.
             hunt.Events.Subscribe<CritterKilled>(_ =>
@@ -77,6 +87,17 @@ namespace CouchDuck.Game.Tv
             });
             Open(pages.Levels);
         }
+
+        // Once, however many come at the same moment. They would only add up to one very loud sound.
+        void PlayUnlock()
+        {
+            if (unlockedInFrame == Time.frameCount) return;
+            unlockedInFrame = Time.frameCount;
+            speaker.PlayOneShot(unlock);
+        }
+
+        // There is only one player in front of this TV.
+        void OpenStats() => Open(() => records.Stats(PlayerId.First));
 
         void Open(Func<TvPage> page, float lockSeconds = 0f)
         {

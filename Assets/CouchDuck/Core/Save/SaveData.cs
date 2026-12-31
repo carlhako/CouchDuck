@@ -1,4 +1,6 @@
 using System;
+using CouchDuck.Core.Achievements;
+using CouchDuck.Core.Stats;
 
 namespace CouchDuck.Core.Save
 {
@@ -17,6 +19,9 @@ namespace CouchDuck.Core.Save
         public SavedUpgrade[] upgrades = Array.Empty<SavedUpgrade>();
         /// <summary>The weapons that unlocked theirs. They keep it, even if a later version of the game adds more upgrades.</summary>
         public string[] specials = Array.Empty<string>();
+        /// <summary>Every shot since the game began to count them.</summary>
+        public SavedShots[] shots = Array.Empty<SavedShots>();
+        public SavedAchievement[] achievements = Array.Empty<SavedAchievement>();
     }
 
     [Serializable]

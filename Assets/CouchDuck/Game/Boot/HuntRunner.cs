@@ -23,6 +23,7 @@ namespace CouchDuck.Game.Boot
         [SerializeField] TextAsset specials;
         [SerializeField] TextAsset looks;
         [SerializeField] TextAsset critters;
+        [SerializeField] TextAsset achievements;
 
         // Null if the save could not be opened.
         BackgroundSaver saver;
@@ -34,7 +35,7 @@ namespace CouchDuck.Game.Boot
 
         public void Configure(TextAsset weaponsJson, TextAsset ducksJson, TextAsset levelsJson, TextAsset scoringJson,
             TextAsset shopJson, TextAsset controlsJson, TextAsset upgradesJson, TextAsset specialsJson, TextAsset looksJson,
-            TextAsset crittersJson)
+            TextAsset crittersJson, TextAsset achievementsJson)
         {
             weapons = weaponsJson;
             ducks = ducksJson;
@@ -46,22 +47,26 @@ namespace CouchDuck.Game.Boot
             specials = specialsJson;
             looks = looksJson;
             critters = crittersJson;
+            achievements = achievementsJson;
         }
 
         /// <summary>Also used by the scene builder, to know which guns to make.</summary>
         public GameContent ReadContent() =>
             ContentReader.Read(weapons.text, ducks.text, levels.text, scoring.text, shop.text, controls.text,
-                upgrades.text, specials.text, looks.text, critters.text);
+                upgrades.text, specials.text, looks.text, critters.text, achievements.text);
 
         void Awake()
         {
             Content = ReadContent();
             Hunt = new Hunt(Content, LoadSave(), Environment.TickCount);
-            PlayLog.Follow(Hunt.Events);
+            PlayLog.Follow(Hunt);
             testLevel = TestStart.From(Environment.GetCommandLineArgs(), Content);
             // Passing a level, shooting a little animal and buying anything change the points.
             Hunt.Events.Subscribe<PointsChanged>(_ => Save());
             Hunt.Events.Subscribe<CouchChanged>(_ => Save());
+            // Every shot is remembered, also in a level you fail or walk out of.
+            Hunt.Events.Subscribe<WaveEnded>(_ => Save());
+            Hunt.Events.Subscribe<AchievementEarned>(_ => Save());
         }
 
         void Update()

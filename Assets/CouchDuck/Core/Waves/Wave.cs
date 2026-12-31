@@ -217,7 +217,7 @@ namespace CouchDuck.Core.Waves
             }
 
             var burst = !duck.Def.StaysWhole && (weapon.Bursts || head || blownUp || duck.Def.Explodes || duck.Def.IsSwarm);
-            events.Publish(new DuckKilled(player, weapon.Id, duckId, duck.Type, points, combo, burst, head, duck.Bonus, duck.Counts));
+            events.Publish(new DuckKilled(player, weapon.Id, weapon.Type, duckId, duck.Type, points, combo, burst, head, duck.Bonus, duck.Counts));
             if (duck.Def.Explodes) events.Publish(new DuckExploded(player, weapon.Id, duckId, duck.Type, duck.Def.blastReach));
             if (Swarm?.IsLeader(duckId) == true) Swarm.LoseLeader(player, duckId, now);
             return true;

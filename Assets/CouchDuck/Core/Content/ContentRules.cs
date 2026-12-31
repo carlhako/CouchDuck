@@ -60,6 +60,7 @@ namespace CouchDuck.Core.Content
             UpgradeRules.Check(content, Need);
             LookRules.Check(content, Need);
             WildlifeRules.Check(content.Wildlife, Need);
+            AchievementRules.Check(content, Need);
             foreach (var special in content.Specials) CheckSpecial(content, special, Need);
             CheckControls(content.Controls, Need);
             return problems;

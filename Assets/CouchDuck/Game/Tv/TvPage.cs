@@ -21,10 +21,23 @@ namespace CouchDuck.Game.Tv
         /// <summary>Choices are flat and go two in a row, with the note beside the label.</summary>
         public bool InPairs;
         public readonly List<TvChoice> Choices = new List<TvChoice>();
+        /// <summary>Lines with columns, all with the same number of them. Only to read. Mostly empty.</summary>
+        public readonly List<TvRow> Table = new List<TvRow>();
         /// <summary>One small line under the choices.</summary>
         public string Footer = "";
         /// <summary>The row at the bottom, for going to other pages.</summary>
         public readonly List<TvChoice> Links = new List<TvChoice>();
+    }
+
+    public enum TvRowLook { Plain, Header, Bright }
+
+    /// <summary>One line of a table.</summary>
+    public sealed class TvRow
+    {
+        public readonly TvRowLook Look;
+        public readonly string[] Cells;
+
+        public TvRow(TvRowLook look, params string[] cells) => (Look, Cells) = (look, cells);
     }
 
     /// <summary>A button. Shoot it to choose it.</summary>

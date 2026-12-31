@@ -25,7 +25,7 @@ namespace CouchDuck.Tests
             hunt.AddWeapon("gun");
             log = new EventLog(hunt.Events);
             pages = new TvPages(hunt, content) { Play = level => played = level };
-            board = new TvScoreboard(hunt.Events, content);
+            board = new TvScoreboard(hunt, content);
             // As the TV does, so a page that cannot be written at some moment fails here.
             board.Changed += () => board.Page();
         }
@@ -38,7 +38,7 @@ namespace CouchDuck.Tests
             var ducks = log.Of<DuckSpawned>().Select(d => d.Duck).ToArray();
             foreach (var duck in ducks.Take(kills)) hunt.HitDuck(Me, 0, duck);
             foreach (var duck in ducks.Skip(kills)) hunt.DuckGotAway(duck);
-            return pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber);
+            return pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned);
         }
 
         [Test]
@@ -253,7 +253,7 @@ namespace CouchDuck.Tests
             hunt.Tick(0);
             Assert.That(board.Page().Headline, Is.EqualTo("0 / 3"));
             hunt.DuckGotAway(log.Of<DuckSpawned>().Last().Duck);
-            Assert.That(pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber).Detail, Is.EqualTo("Wave 2: it got away\n110 points lost"));
+            Assert.That(pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned).Detail, Is.EqualTo("Wave 2: it got away\n110 points lost"));
         }
 
         [Test]

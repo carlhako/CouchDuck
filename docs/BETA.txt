@@ -64,6 +64,9 @@ differently:
                   your other hand or it goes wild.
 - Sniper rifle    Use both hands and bring the scope to your eye.
 
+Stats on the TV shows how well you shoot with each gun. From there you
+get to the achievements.
+
 You can put guns in other places on the couch: let go of one close to a
 free spot.
 

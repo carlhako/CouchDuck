@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CouchDuck.Core.Achievements;
 using CouchDuck.Core.Economy;
+using CouchDuck.Core.Stats;
 
 namespace CouchDuck.Core.Save
 {
@@ -17,6 +19,9 @@ namespace CouchDuck.Core.Save
         public int Points { get; private set; }
         /// <summary>What you take into the next level.</summary>
         public Loadout Couch { get; } = new Loadout();
+        /// <summary>How well everyone shot, with every kind of gun.</summary>
+        public ShotStats Shots { get; }
+        public AchievementBook Achievements { get; }
 
         internal Progress(SaveData save)
         {
@@ -24,6 +29,8 @@ namespace CouchDuck.Core.Save
             passedLevels = new HashSet<string>(save.passedLevels ?? Array.Empty<string>());
             ownedItems = new HashSet<string>(save.ownedItems ?? Array.Empty<string>());
             specials = new HashSet<string>(save.specials ?? Array.Empty<string>());
+            Shots = new ShotStats(save.shots);
+            Achievements = new AchievementBook(save.achievements);
             foreach (var saved in save.upgrades ?? Array.Empty<SavedUpgrade>())
                 upgrades[(saved.weapon ?? "", saved.track ?? "")] = Math.Max(0, saved.steps);
         }
@@ -66,7 +73,7 @@ namespace CouchDuck.Core.Save
             points = Points, passedLevels = Sorted(passedLevels), ownedItems = Sorted(ownedItems), couch = Couch.ToSave(),
             upgrades = upgrades.OrderBy(u => u.Key.weapon, StringComparer.Ordinal).ThenBy(u => u.Key.track, StringComparer.Ordinal)
                 .Select(u => new SavedUpgrade { weapon = u.Key.weapon, track = u.Key.track, steps = u.Value }).ToArray(),
-            specials = Sorted(specials),
+            specials = Sorted(specials), shots = Shots.ToSave(), achievements = Achievements.ToSave(),
         };
 
         static string[] Sorted(IEnumerable<string> ids) => ids.OrderBy(id => id, StringComparer.Ordinal).ToArray();

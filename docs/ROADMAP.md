@@ -93,7 +93,15 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 
 **Try it:** play all 15 levels start to finish.
 
-## M7 Voices
+## M7 Stats and achievements
+The owner asked for this, before M6 was finished.
+- [x] Count shots, hits and ducks for each gun, and show them on the TV and in the log at the end of each wave and level
+- [x] Player stats: a page on the TV with how well you shoot with each gun, kept in the save file
+- [x] Achievements: a list on the TV with how far you are, and a sound when you get one. See DESIGN
+
+**Try it:** play a level with two different guns, then look at Stats and at Achievements on the TV.
+
+## M8 Voices
 One gruff, cocky action hero voice, made with AI, comments on how you shoot. See DESIGN.
 - [ ] Find an AI voice generator whose licence lets us put the sound files in a public repo. The owner picks the voice from a few samples
 - [ ] Write the lines, and a script that generates them all again when one changes. Log the voice in CREDITS
@@ -102,7 +110,7 @@ One gruff, cocky action hero voice, made with AI, comments on how you shoot. See
 
 **Try it:** play a few levels. The voice makes you laugh, and does not get on your nerves.
 
-## M8 Release 1.0
+## M9 Release 1.0
 - [ ] Settings: handedness, seat height, aim help, volume, blood on or off, voice on, clean or off
 - [ ] Short tutorial in level 1
 - [x] Windows build script: `tools/release.ps1`. Made early, for a beta test by a friend

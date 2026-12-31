@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Content;
@@ -26,6 +27,8 @@ namespace CouchDuck.Game.Tv
         public Action OpenUpgrades = () => { };
         /// <summary>Asks what to improve about this kind of gun.</summary>
         public Action<string> OpenWeapon = _ => { };
+
+        public Action OpenStats = () => { };
 
         public TvPages(Hunt hunt, GameContent content) => (this.hunt, this.content) = (hunt, content);
 
@@ -57,6 +60,7 @@ namespace CouchDuck.Game.Tv
             page.Links.Add(new TvChoice("Shop", "", OpenShop));
             page.Links.Add(new TvChoice("Upgrades", "", OpenUpgrades));
             page.Links.Add(new TvChoice("Guns", "", OpenGuns));
+            page.Links.Add(new TvChoice("Stats", "", OpenStats));
             return page;
         }
 
@@ -118,7 +122,7 @@ namespace CouchDuck.Game.Tv
             {
                 var upgrades = hunt.Upgrades.For(kind.Key).ToList();
                 if (upgrades.Count == 0) continue;
-                page.Choices.Add(new TvChoice(KindName(kind.Key), hunt.Upgrades.Special(kind.Key)?.name ?? $"{upgrades.Sum(hunt.Upgrades.Steps)} of {upgrades.Sum(u => u.prices.Length)}",
+                page.Choices.Add(new TvChoice(KindName(content, kind.Key), hunt.Upgrades.Special(kind.Key)?.name ?? $"{upgrades.Sum(hunt.Upgrades.Steps)} of {upgrades.Sum(u => u.prices.Length)}",
                     () => OpenWeapon(kind.Key)));
             }
 
@@ -130,7 +134,7 @@ namespace CouchDuck.Game.Tv
         /// <summary>What can be improved about one kind of gun.</summary>
         public TvPage Weapon(string weapon)
         {
-            var page = new TvPage { Title = $"{KindName(weapon)} upgrades", Corner = Bank(), Footer = SpecialLine(weapon) };
+            var page = new TvPage { Title = $"{KindName(content, weapon)} upgrades", Corner = Bank(), Footer = SpecialLine(weapon) };
             foreach (var upgrade in hunt.Upgrades.For(weapon))
             {
                 var finished = hunt.Upgrades.Finished(upgrade);
@@ -162,10 +166,12 @@ namespace CouchDuck.Game.Tv
         }
 
         // The first one in the shop, so Pistol and not Second pistol.
-        string KindName(string weapon) => content.Shop.First(i => i.weapon == weapon).name;
+        internal static string KindName(GameContent content, string weapon) => content.Shop.First(i => i.weapon == weapon).name;
 
-        public TvPage Result(LevelEnded ended, WaveEnded lastWave, int waveNumber)
+        /// <param name="earned">New achievements since the level began.</param>
+        public TvPage Result(LevelEnded ended, WaveEnded lastWave, int waveNumber, IReadOnlyCollection<string> earned)
         {
+            var aim = TvRecords.Line(hunt.Shots.Level, ducks: true);
             var level = content.Level(ended.Level);
             var page = new TvPage
             {
@@ -175,7 +181,10 @@ namespace CouchDuck.Game.Tv
                 Detail = ended.Passed
                     ? $"+{ended.Points:N0} points in the bank"
                     : $"Wave {waveNumber}: {WhyFailed(lastWave)}\n{ended.Points:N0} points lost",
+                Footer = TvRecords.News(content, earned),
             };
+
+            if (aim != "") page.Detail += $"\n{aim}";
 
             var next = content.Levels.SkipWhile(l => l.id != level.id).Skip(1).FirstOrDefault();
             // The list opens where you go on.

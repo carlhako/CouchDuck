@@ -1,0 +1,30 @@
+{
+  "achievements": [
+    { "id": "sharp-eye", "name": "Sharp eye", "task": "60% hit in a level you pass", "group": "Aim", "kind": "accuracy", "goal": 60 },
+    { "id": "dead-eye", "name": "Dead eye", "task": "85% hit in a level you pass", "group": "Aim", "kind": "accuracy", "goal": 85 },
+    { "id": "on-a-roll", "name": "On a roll", "task": "10 shots in a row without a miss", "group": "Aim", "kind": "inARow", "goal": 10 },
+    { "id": "cannot-miss", "name": "Cannot miss", "task": "25 shots in a row without a miss", "group": "Aim", "kind": "inARow", "goal": 25 },
+    { "id": "headhunter", "name": "Headhunter", "task": "Kill 50 ducks with a headshot", "group": "Aim", "kind": "headshots", "goal": 50 },
+    { "id": "package-deal", "name": "Package deal", "task": "Kill 3 ducks with one shot", "group": "Aim", "kind": "oneShot", "goal": 3 },
+
+    { "id": "first-feathers", "name": "First feathers", "task": "Shoot your first duck", "group": "Ducks", "kind": "kills", "goal": 1 },
+    { "id": "duck-season", "name": "Duck season", "task": "Shoot 500 ducks", "group": "Ducks", "kind": "kills", "goal": 500 },
+    { "id": "endangered", "name": "Endangered", "task": "Shoot 2,500 ducks", "group": "Ducks", "kind": "kills", "goal": 2500 },
+    { "id": "gold-rush", "name": "Gold rush", "task": "Shoot a golden duck", "group": "Ducks", "kind": "kills", "duck": "golden", "goal": 1 },
+    { "id": "overkill", "name": "Overkill", "task": "Shoot 25 ducks again as they fall", "group": "Ducks", "kind": "blownUp", "goal": 25 },
+    { "id": "pest-control", "name": "Pest control", "task": "Shoot 50 rabbits or squirrels", "group": "Ducks", "kind": "critters", "goal": 50 },
+
+    { "id": "pistol-pro", "name": "Pistol pro", "task": "Shoot 300 ducks with a pistol", "group": "Guns", "kind": "kills", "weapon": "pistol", "goal": 300 },
+    { "id": "shotgun-pro", "name": "Shotgun pro", "task": "Shoot 300 ducks with the shotgun", "group": "Guns", "kind": "kills", "weapon": "shotgun", "goal": 300 },
+    { "id": "rifle-pro", "name": "Rifle pro", "task": "Shoot 300 ducks with the rifle", "group": "Guns", "kind": "kills", "weapon": "rifle", "goal": 300 },
+    { "id": "sniper-pro", "name": "Sniper pro", "task": "Shoot 100 with the sniper rifle", "group": "Guns", "kind": "kills", "weapon": "sniper", "goal": 100 },
+    { "id": "full-couch", "name": "Full couch", "task": "Own every gun", "group": "Guns", "kind": "guns", "goal": 5 },
+    { "id": "show-off", "name": "Show-off", "task": "Unlock the special of every gun", "group": "Guns", "kind": "specials", "goal": 4 },
+
+    { "id": "hot-air", "name": "Hot air", "task": "Sink the Duck Blimp", "group": "Levels", "kind": "kills", "duck": "blimp", "goal": 1 },
+    { "id": "crowd-control", "name": "Crowd control", "task": "Beat The Flock", "group": "Levels", "kind": "kills", "duck": "flock", "goal": 1 },
+    { "id": "cooked-goose", "name": "Cooked goose", "task": "Beat Mother Goose", "group": "Levels", "kind": "kills", "duck": "goose", "goal": 1 },
+    { "id": "clean-sweep", "name": "Clean sweep", "task": "Hit every duck in 10 waves", "group": "Levels", "kind": "perfect", "goal": 10 },
+    { "id": "couch-potato", "name": "Couch potato", "task": "Pass every level", "group": "Levels", "kind": "levels", "goal": 15 }
+  ]
+}

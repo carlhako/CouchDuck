@@ -46,6 +46,7 @@ namespace CouchDuck.Game.Tv
         // Buttons do something else on every page, so a page that has any is always a new one.
         static bool OnlyWordsChanged(TvPage old, TvPage page) =>
             old.Choices.Count + old.Links.Count + page.Choices.Count + page.Links.Count == 0
+            && old.Table.Count + page.Table.Count == 0
             && old.HugeHeadline == page.HugeHeadline && (old.Headline == "") == (page.Headline == "")
             && (old.Detail == "") == (page.Detail == "") && (old.Footer == "") == (page.Footer == "");
 
@@ -70,8 +71,24 @@ namespace CouchDuck.Game.Tv
             var choices = Add(middle, "choices");
             choices.EnableInClassList("pairs", page.InPairs);
             AddButtons(choices, "choice", page.Choices);
+            AddTable(middle, page.Table);
             footer = page.Footer != "" ? Text(middle, "footer") : null;
             AddButtons(Add(screen, "links"), "link", page.Links);
+        }
+
+        // How wide the columns are is in Tv.tss, by how many there are.
+        static void AddTable(VisualElement parent, List<TvRow> rows)
+        {
+            if (rows.Count == 0) return;
+            var table = Add(parent, "table");
+            foreach (var row in rows)
+            {
+                var line = Add(table, "row");
+                line.AddToClassList($"of-{row.Cells.Length}");
+                line.EnableInClassList("header", row.Look == TvRowLook.Header);
+                line.EnableInClassList("bright", row.Look == TvRowLook.Bright);
+                for (var i = 0; i < row.Cells.Length; i++) Text(line, "cell", row.Cells[i]).AddToClassList($"cell-{i + 1}");
+            }
         }
 
         void AddButtons(VisualElement parent, string look, List<TvChoice> choices)

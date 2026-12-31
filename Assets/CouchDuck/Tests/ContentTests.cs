@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using CouchDuck.Core.Achievements;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
@@ -43,6 +44,7 @@ namespace CouchDuck.Tests
         [TestCase("specials", typeof(SpecialDef))]
         [TestCase("levels", typeof(LevelDef), typeof(WaveDef))]
         [TestCase("looks", typeof(LookDef))]
+        [TestCase("achievements", typeof(AchievementDef))]
         [TestCase("critters", typeof(WildlifeDef), typeof(CritterDef), typeof(RangeDef))]
         public void Every_name_in_the_json_is_spelled_right(string file, params Type[] types)
         {

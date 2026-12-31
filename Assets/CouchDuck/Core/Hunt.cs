@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CouchDuck.Core.Achievements;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
 using CouchDuck.Core.Save;
+using CouchDuck.Core.Stats;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
 
@@ -26,6 +28,7 @@ namespace CouchDuck.Core
         public EventBus Events { get; } = new EventBus();
         public Progress Progress { get; }
         public Upgrades Upgrades { get; }
+        public ShotCounter Shots { get; }
         /// <summary>From the first wave to the last, including the rests in between.</summary>
         public bool InLevel => level != null;
         public bool InWave => wave != null;
@@ -41,6 +44,9 @@ namespace CouchDuck.Core
             FillCouch(save.couch ?? Array.Empty<string>());
             // For a gun that was finished before it had a special.
             foreach (var weapon in content.Weapons) UnlockSpecial(weapon.id);
+            // Both only listen. They come before anyone outside, so the numbers are there when others hear of it.
+            Shots = new ShotCounter(Progress.Shots, Events);
+            new Referee(content, Progress, Shots, Events);
         }
 
         /// <summary>Makes the gun of a shop item usable. Its Id is what every other command and event uses.</summary>
@@ -175,12 +181,18 @@ namespace CouchDuck.Core
         public bool HitDuck(PlayerId player, int weaponId, int duckId, bool head = false)
         {
             if (wave == null || !wave.Shoot(player, weapons[weaponId], duckId, head, now)) return false;
+            Shots.Reached(player, weapons[weaponId]);
             EndWaveIfOver();
             return true;
         }
 
         /// <summary>A bullet or pellet reached a dropped duck on its way down. False if it has landed or is blown up already.</summary>
-        public bool HitFallingDuck(PlayerId player, int weaponId, int duckId) => falling.Shoot(player, weaponId, duckId);
+        public bool HitFallingDuck(PlayerId player, int weaponId, int duckId)
+        {
+            if (!falling.Shoot(player, weaponId, duckId)) return false;
+            Shots.Reached(player, weapons[weaponId]);
+            return true;
+        }
 
         /// <summary>A dropped duck hit the ground. From now on it is left in peace.</summary>
         public void DuckLanded(int duckId) => falling.Land(duckId);
@@ -190,6 +202,7 @@ namespace CouchDuck.Core
         {
             var critter = wildlife.Remove(critterId);
             if (critter == null) return false;
+            Shots.Reached(player, weapons[weaponId]);
             Progress.Earn(critter.points);
             Events.Publish(new CritterKilled(player, weaponId, critterId, critter.id, critter.points, weapons[weaponId].Bursts));
             Events.Publish(new PointsChanged(Progress.Points));

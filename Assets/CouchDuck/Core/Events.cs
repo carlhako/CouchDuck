@@ -11,6 +11,21 @@ namespace CouchDuck.Core
             (Player, Weapon, WeaponType) = (player, weapon, weaponType);
     }
 
+    /// <summary>
+    /// A shot reached something: a duck, a falling one, a little animal, or a boss it bounced off. Once per shot, whatever else it hits, and only during a wave.
+    /// A shot is a miss if the next ShotFired of this player comes without one of these in between.
+    /// </summary>
+    public readonly struct ShotLanded
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        /// <summary>How many shots of this player landed without a miss, this one included.</summary>
+        public readonly int InARow;
+        public ShotLanded(PlayerId player, int weapon, string weaponType, int inARow) =>
+            (Player, Weapon, WeaponType, InARow) = (player, weapon, weaponType, inARow);
+    }
+
     /// <summary>The trigger was pulled on an empty magazine, or on a gun that still has to be pumped.</summary>
     public readonly struct DryFired
     {
@@ -137,6 +152,7 @@ namespace CouchDuck.Core
     {
         public readonly PlayerId Player;
         public readonly int Weapon;
+        public readonly string WeaponType;
         public readonly int Duck;
         public readonly string DuckType;
         /// <summary>What this kill paid, headshot bonus and combo included.</summary>
@@ -151,8 +167,8 @@ namespace CouchDuck.Core
         public readonly bool Bonus;
         /// <summary>For the pass mark. False for the bonus duck, and for everything that comes along with a boss.</summary>
         public readonly bool Counts;
-        public DuckKilled(PlayerId player, int weapon, int duck, string duckType, int points, int combo, bool burst, bool headshot, bool bonus, bool counts) =>
-            (Player, Weapon, Duck, DuckType, Points, Combo, Burst, Headshot, Bonus, Counts) = (player, weapon, duck, duckType, points, combo, burst, headshot, bonus, counts);
+        public DuckKilled(PlayerId player, int weapon, string weaponType, int duck, string duckType, int points, int combo, bool burst, bool headshot, bool bonus, bool counts) =>
+            (Player, Weapon, WeaponType, Duck, DuckType, Points, Combo, Burst, Headshot, Bonus, Counts) = (player, weapon, weaponType, duck, duckType, points, combo, burst, headshot, bonus, counts);
     }
 
     /// <summary>Comes instead of DuckKilled when the boss is beaten, but will be back in a later wave. It flees, and nothing can hit it any more.</summary>
@@ -309,6 +325,13 @@ namespace CouchDuck.Core
     {
         public readonly string WeaponType;
         public SpecialUnlocked(string weaponType) => WeaponType = weaponType;
+    }
+
+    /// <summary>One of achievements.json, for everyone on the couch. Can come at any time, but only once for each.</summary>
+    public readonly struct AchievementEarned
+    {
+        public readonly string Achievement;
+        public AchievementEarned(string achievement) => Achievement = achievement;
     }
 
     /// <summary>Guns moved to other slots, on to the couch or off it. Hunt.Progress.Couch says what is where now.</summary>

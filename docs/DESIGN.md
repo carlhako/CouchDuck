@@ -215,6 +215,22 @@ The freeze shot was not unlocked yet. The owner checked it off for now and will 
 - A special needs a hit, a miss does nothing. Its kills count for the pass mark and the combo.
 - **Reach:** ducks fly far apart. In the test levels a hit has another duck within 4 m less than half the time, and within 8 m 30 to 80% of the time.
 
+## Stats
+The owner asked for this. The game counts, for each kind of gun: shots, how many of them hit, ducks, and headshots.
+- **After a wave** the TV says how many shots you needed and how many percent hit. After a level it says shots, ducks and percent for the whole level, also when you failed.
+- **Stats page**, from the levels page: a line for each gun you own, and one for all of them together. It counts for ever, failed levels included.
+- **A hit** is a shot that reaches anything: a duck, a falling duck, a little animal, or a boss it bounces off (proposed). One pellet is enough, and a shot that gets three ducks is still one hit.
+  What a special or an explosion does afterwards adds ducks, never hits. So a good shotgun can have more ducks than shots.
+- Only shots during a wave count, so buttons on the TV and shooting around in the rest cost you nothing (proposed). Percent is rounded down: 100% means not one miss.
+- Counting started on 2026-12-31. What was shot before that is not in it.
+
+## Achievements
+23 of them, all proposed, in four groups with a tab each: Aim, Ducks, Guns and Levels. They are in `achievements.json`, the TV shows how far you are with each one.
+- A new one plays the sound of a special being unlocked, at once. Its name comes on the TV in the next rest and at the end of the level, never during a wave.
+- They pay nothing (proposed), so they do not change how long the guns take to earn.
+- What you already have counts at once: levels passed, guns, specials. Everything else starts at zero.
+- Everyone on the couch works on the same list, but accuracy and shots in a row are looked at for each player.
+
 ## Comfort and controls
 - Seated only. No movement or turning by stick.
 - Ducks stay within about 80 degrees left or right of centre, and never fly straight overhead.
@@ -222,7 +238,7 @@ The freeze shot was not unlocked yet. The owner checked it off for now and will 
 - Left-handed play supported from the start.
 
 ## Voice
-Not in the game yet, it comes in M7. One gruff, cocky action hero, made with an AI voice.
+Not in the game yet, it comes in M8. One gruff, cocky action hero, made with an AI voice.
 - **Our own character:** in the style of 90s shooters, but never a copy of a real actor's voice, and no clips or catchphrases from another game.
 - **Kill streaks:** kills in a row without a missed shot: "Double kill!", "Triple kill!" and up. A miss starts the count again. A shot that hits any duck is not a miss,
   so one shotgun pellet is enough (proposed). This is not the combo, which goes by time and multiplies points. A streak pays nothing extra (proposed).

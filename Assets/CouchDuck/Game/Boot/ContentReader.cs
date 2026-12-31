@@ -1,4 +1,5 @@
 using System;
+using CouchDuck.Core.Achievements;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
@@ -19,10 +20,11 @@ namespace CouchDuck.Game.Boot
         [Serializable] sealed class UpgradeFile { public UpgradeDef[] upgrades; }
         [Serializable] sealed class SpecialFile { public SpecialDef[] specials; }
         [Serializable] sealed class LookFile { public LookDef[] looks; }
+        [Serializable] sealed class AchievementFile { public AchievementDef[] achievements; }
 
         public static GameContent Read(string weaponsJson, string ducksJson, string levelsJson, string scoringJson,
             string shopJson, string controlsJson, string upgradesJson, string specialsJson, string looksJson,
-            string crittersJson) => new GameContent(
+            string crittersJson, string achievementsJson) => new GameContent(
             JsonUtility.FromJson<WeaponFile>(weaponsJson).weapons,
             JsonUtility.FromJson<DuckFile>(ducksJson).ducks,
             JsonUtility.FromJson<LevelFile>(levelsJson).levels,
@@ -32,6 +34,7 @@ namespace CouchDuck.Game.Boot
             JsonUtility.FromJson<UpgradeFile>(upgradesJson).upgrades,
             JsonUtility.FromJson<SpecialFile>(specialsJson).specials,
             JsonUtility.FromJson<LookFile>(looksJson).looks,
-            JsonUtility.FromJson<WildlifeDef>(crittersJson));
+            JsonUtility.FromJson<WildlifeDef>(crittersJson),
+            JsonUtility.FromJson<AchievementFile>(achievementsJson).achievements);
     }
 }

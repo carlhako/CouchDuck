@@ -1,5 +1,7 @@
 using System.IO;
+using CouchDuck.Core.Achievements;
 using CouchDuck.Core.Save;
+using CouchDuck.Core.Stats;
 using CouchDuck.Game.Save;
 using NUnit.Framework;
 
@@ -51,6 +53,21 @@ namespace CouchDuck.Tests
             Assert.That((saved.weapon, saved.track, saved.steps), Is.EqualTo(("gun", "ammo", 2)));
             File.WriteAllText(path, "{ \"version\": 1, \"points\": 7 }");
             Assert.That((file.Load().points, file.Load().upgrades.Length), Is.EqualTo((7, 0)));
+        }
+
+        [Test]
+        public void Stats_and_achievements_come_back_and_an_old_save_has_none()
+        {
+            file.Write(new SaveData
+            {
+                shots = new[] { new SavedShots { seat = 1, weapon = "gun", shots = 4, hits = 3, kills = 2, headshots = 1 } },
+                achievements = new[] { new SavedAchievement { id = "first", progress = 5, earned = true } },
+            });
+            var (shots, achievement) = (file.Load().shots[0], file.Load().achievements[0]);
+            Assert.That((shots.seat, shots.weapon, shots.shots, shots.hits, shots.kills, shots.headshots), Is.EqualTo((1, "gun", 4, 3, 2, 1)));
+            Assert.That((achievement.id, achievement.progress, achievement.earned), Is.EqualTo(("first", 5, true)));
+            File.WriteAllText(path, "{ \"version\": 1, \"points\": 7 }");
+            Assert.That((file.Load().shots.Length, file.Load().achievements.Length), Is.EqualTo((0, 0)));
         }
 
         [TestCase("")]

@@ -14,7 +14,7 @@
 .corner { font-size: 48px; color: rgb(255, 200, 80); }
 
 .middle { flex-grow: 1; align-items: center; justify-content: center; }
-.headline { font-size: 130px; -unity-font-style: bold; }
+.headline { font-size: 118px; -unity-font-style: bold; }
 .huge { font-size: 260px; -unity-font-style: bold; margin: -40px 0; }
 .detail { font-size: 54px; -unity-text-align: upper-center; color: rgb(190, 205, 190); }
 
@@ -57,6 +57,20 @@
 
 .aimed { border-color: rgb(255, 150, 50); background-color: rgb(58, 92, 94); }
 .off.aimed { border-color: rgb(120, 90, 60); background-color: rgb(24, 40, 43); }
+
+/* Six lines and a row of tabs just fit. */
+.table { width: 944px; }
+.row { flex-direction: row; align-items: center; height: 52px; border-bottom-width: 2px; border-color: rgb(34, 62, 66); }
+.cell { margin: 0; padding: 0; font-size: 30px; white-space: nowrap; }
+.cell-1 { font-size: 32px; -unity-font-style: bold; }
+.header .cell { color: rgb(190, 205, 190); }
+.bright .cell { color: rgb(255, 200, 80); }
+.of-3 .cell-1 { width: 270px; }
+.of-3 .cell-2 { width: 499px; }
+.of-3 .cell-3 { width: 175px; -unity-text-align: middle-right; }
+.of-5 { height: 60px; }
+.of-5 .cell { width: 160px; font-size: 38px; -unity-text-align: middle-right; }
+.of-5 .cell-1 { width: 304px; -unity-text-align: middle-left; }
 
 /* Where a gun points. Pulled back by half its size, so the middle is the exact spot. */
 .dot {
