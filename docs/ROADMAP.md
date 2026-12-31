@@ -77,7 +77,11 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
 - [x] Golden duck: rare and very fast, on top of the other ducks. It shows up in about one of three tries, in every level. It has no level of its own
 - [x] First boss: the Duck Blimp. Only hits on its targets count, it flees once and comes back with plasters. It is the new level `dawn-5`, "Duck Blimp"
 - [x] Second boss: The Flock, 300 birds moving as one shape. Shoot a glowing leader to break it apart. It is the new level `sunset-5`, "The Flock". Measured like the 60 ducks in M4, the birds take about 0.3 ms per frame
-- [ ] Find out why the TV sometimes stays empty for a whole run. Seen in two pictures made in mouse mode, once in the editor and once in the built game, with no error in the log. 16 more starts of the built game were all fine
+- [ ] Find out why the TV sometimes stays empty for a whole run. Seen in two pictures made in mouse mode, once in the editor and once in the built game, with no error in the log. 16 more starts of the built game were all fine.
+  Looked at again on 2026-12-31, cause still not found. In the pictures the background of the page is there and only the text is missing, both times in The Flock's level.
+  52 more starts of the built game (alone, in groups, on one core, as a fresh copy, up to 30 seconds) and 2,592 rebuilds of the screen in the editor were all fine.
+  Ruled out: the glass shader, the picture being blurred away, Unity clearing the font as unused, and a font file that cannot be read (that one writes errors in the log).
+  Good to know: the TV has no font of its own, it reads Arial from Windows at every start
 - [x] Third boss: Mother Goose. Only shots into her open beak while she honks count, or an egg that explodes next to her. She flees once and comes back with a black eye. It is the new level `storm-5`, "The Goose". Her fight takes about 4 ms per frame, measured like the 60 ducks in M4
 - [x] 15 levels, on the TV one chapter at a time. New are `sunset-3`, `sunset-4` and `storm-1` to `storm-4`, see the list in DESIGN. `dawn-2` and `dawn-3` have the look `dawn` again
 - [x] Balance bot: `tools/balance.ps1` plays every level by the real rules in under a minute. It aims about like the owner
