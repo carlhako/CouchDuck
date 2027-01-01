@@ -91,6 +91,7 @@ Guns and empty hands (`HandPointer`) press buttons through `ShotPanel`. Anything
 The levels page shows one chapter at a time. A chapter is all levels with the same look, and its tab is called like the `name` of that look.
 `TvBuilder` places the glass, `art/models/tv.py` has everything around it. Both have the tilt and the size of the glass, `SceneTests` checks that they match.
 `TvWatch` looks for the title in the picture once a second, because the TV was empty for a whole run twice and nobody knows why. `TvHealth` picks what to try: a new page, a new screen, a new font.
+`TvStart` makes `UIDocument` register its style name before the scene loads, because Unity's list of those names breaks when two threads add to it. Anything else from UI Toolkit in the scene with a name of its own needs the same.
 It needs every page to have a title in the top left corner, and no button there. It is all in the log.
 `Shaders/TvGlass.shader` makes the picture look like an old tube: scanlines, glow and dark edges. It never bends the picture, or buttons would not be where you point.
 
