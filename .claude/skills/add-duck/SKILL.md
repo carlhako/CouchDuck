@@ -17,6 +17,7 @@ To make one wave easier or harder, change `duckSpeed` for that wave in `levels.j
    explained in `Core/Ducks/FlightDef.cs`. The mallard flies at 9 m/s, which players found slightly hard.
 2. **Voice.** In `art/sounds.py` add the functions `<id>_quack_1(rng)` to `<id>_quack_4(rng)` and list them in `SOUNDS` with their loudness.
    `quack()` plays a real mallard: a higher speed sounds smaller. `art/recordings/README.md` says where to get other birds. Run `python art/sounds.py`. Existing files must not change.
+   A boss also needs `boss_...` lines for the hero in `voice.json`, a test checks that. Then run `python art/voices.py --check`.
 3. **Looks.** Make the model with the make-model skill, starting from `art/models/mallard.py`. It needs the parts `Body`, `Left wing`
    and `Right wing`, wings lying flat. Give it an outline you can tell from the other ducks at 20 metres.
    Its feathers are a second model, `<id>_feathers`: copy `art/models/mallard_feathers.py` and change the colours.

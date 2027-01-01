@@ -24,6 +24,7 @@ namespace CouchDuck.Game.Boot
         [SerializeField] TextAsset looks;
         [SerializeField] TextAsset critters;
         [SerializeField] TextAsset achievements;
+        [SerializeField] TextAsset voice;
 
         // Null if the save could not be opened.
         BackgroundSaver saver;
@@ -35,7 +36,7 @@ namespace CouchDuck.Game.Boot
 
         public void Configure(TextAsset weaponsJson, TextAsset ducksJson, TextAsset levelsJson, TextAsset scoringJson,
             TextAsset shopJson, TextAsset controlsJson, TextAsset upgradesJson, TextAsset specialsJson, TextAsset looksJson,
-            TextAsset crittersJson, TextAsset achievementsJson)
+            TextAsset crittersJson, TextAsset achievementsJson, TextAsset voiceJson)
         {
             weapons = weaponsJson;
             ducks = ducksJson;
@@ -48,12 +49,13 @@ namespace CouchDuck.Game.Boot
             looks = looksJson;
             critters = crittersJson;
             achievements = achievementsJson;
+            voice = voiceJson;
         }
 
         /// <summary>Also used by the scene builder, to know which guns to make.</summary>
         public GameContent ReadContent() =>
             ContentReader.Read(weapons.text, ducks.text, levels.text, scoring.text, shop.text, controls.text,
-                upgrades.text, specials.text, looks.text, critters.text, achievements.text);
+                upgrades.text, specials.text, looks.text, critters.text, achievements.text, voice.text);
 
         void Awake()
         {

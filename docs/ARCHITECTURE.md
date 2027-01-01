@@ -27,10 +27,11 @@ docs/                     design, architecture, roadmap
 tools/                    check, rebuild, model, shot, play, release, balance scripts
 art/                      models/ (one script per model, kit.py has the building blocks), palette.py (all colours), make_model.py (runs in Blender),
                           and sounds.py for the sounds (the guns are in gun_sounds.py). They are mixed from the real sounds in
-                          recordings/. recorded.py, synth.py and gun_synth.py have the building blocks
+                          recordings/. recorded.py, synth.py and gun_synth.py have the building blocks.
+                          voices.py makes the voice lines
 Assets/CouchDuck/
-  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json looks.json critters.json achievements.json
-  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Critters/ Economy/ Stats/ Achievements/ Save/ Content/
+  Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json looks.json critters.json achievements.json voice.json
+  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Critters/ Economy/ Stats/ Achievements/ Voice/ Save/ Content/
   Game/                   Ducks/ Critters/ Weapons/ Tv/ Couch/ World/ Effects/ Audio/ Save/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
   Models/ Audio/ Shaders/
@@ -49,7 +50,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired ShotLanded DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled AchievementEarned`. Later: `DuckLanded`
+Events now: `ShotFired ShotLanded KillStreak DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled AchievementEarned`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -68,6 +69,14 @@ Hits only from `Hunt.HitDuck`, `HitFallingDuck` and `HitCritter`, because only t
 Both subscribe when the `Hunt` is made, before anybody else, so the numbers are up to date for everyone who hears of a `WaveEnded` or `LevelEnded`.
 `AchievementBook` holds how far they are, in the save. What was earned is kept apart, so a higher goal never takes one away.
 `TvRecords` writes both pages, with a `TvPage.Table`. `AchievementRules` checks that the words fit.
+
+## The voice
+`voice.json` has a list of moments, each with its lines, how often he says one, and how important it is. `Announcer` (Core) turns events into moments, `Speaker` (Core) decides what gets said and when, `VoiceSounds` (Game) only plays it.
+Another line, or a boss with its own lines, is only text in `voice.json`. A new kind of moment needs a name in `MomentDef` and a line in `Announcer`. `VoiceRules` finds mistakes.
+The sounds are `Audio/voice_<id>.wav`. `python art/voices.py --check` makes the ones that are new or changed, and reports where it heard other words than you wrote. Then rebuild. `art/voices_made.json` remembers what each was made from.
+It costs about a fifth of a cent per line and needs a key for OpenRouter in the environment variable `OPENROUTER_API_KEY`, which must never end up in this public repo. The voice and how he acts are at the top of `voices.py`, `mood` says how one moment is acted.
+Adding or changing a line, its acting or the whole voice: follow the skill `add-voice`, which also says how the voice was made and where the key goes.
+What he said is in the log: search for `CouchDuck: voice`.
 
 ## The balance bot
 `tools/balance.ps1` runs `Editor/Balance` in the editor, without playing the scene. `BotGame` plays one level with a real `Hunt`, the real `FlightPath` and `Crowd`, and the hit

@@ -26,6 +26,15 @@ namespace CouchDuck.Core
             (Player, Weapon, WeaponType, InARow) = (player, weapon, weaponType, inARow);
     }
 
+    /// <summary>Another duck without a missed shot in between. Comes for every duck, also for those a special or an explosion took along, right before its DuckKilled.</summary>
+    public readonly struct KillStreak
+    {
+        public readonly PlayerId Player;
+        /// <summary>How many it are now, this one included.</summary>
+        public readonly int Kills;
+        public KillStreak(PlayerId player, int kills) => (Player, Kills) = (player, kills);
+    }
+
     /// <summary>The trigger was pulled on an empty magazine, or on a gun that still has to be pumped.</summary>
     public readonly struct DryFired
     {

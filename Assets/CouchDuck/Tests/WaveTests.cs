@@ -202,7 +202,7 @@ namespace CouchDuck.Tests
             Assert.That(log.Order, Is.EqualTo(new[]
             {
                 typeof(LevelStarted), typeof(WaveStarted), typeof(DuckSpawned), typeof(ShotFired),
-                typeof(DuckHit), typeof(DuckKilled), typeof(ShotLanded), typeof(WaveEnded), typeof(LevelEnded), typeof(PointsChanged),
+                typeof(DuckHit), typeof(KillStreak), typeof(DuckKilled), typeof(ShotLanded), typeof(WaveEnded), typeof(LevelEnded), typeof(PointsChanged),
             }));
         }
 

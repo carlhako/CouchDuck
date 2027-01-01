@@ -286,6 +286,8 @@ namespace CouchDuck.Tests
             Assert.That(Find<WaveSounds>(scene).Clips, Has.All.Not.Null);
             Assert.That(Find<ComboSounds>(scene).Bell, Is.Not.Null);
             Assert.That(Find<BonusSounds>(scene).Hit, Is.Not.Null);
+            Assert.That(Find<VoiceSounds>(scene).Clips.Select(clip => clip ? clip.name : null),
+                Is.EqualTo(TestContent.Real().Voice.moments.SelectMany(m => m.lines).Select(line => VoiceSounds.ClipName(line.id))));
         });
 
         [Test]

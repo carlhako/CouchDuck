@@ -5,6 +5,7 @@ using CouchDuck.Core.Achievements;
 using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
+using CouchDuck.Core.Voice;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
 
@@ -24,10 +25,11 @@ namespace CouchDuck.Core.Content
         public IReadOnlyList<LookDef> Looks { get; }
         public WildlifeDef Wildlife { get; }
         public IReadOnlyList<AchievementDef> Achievements { get; }
+        public VoiceDef Voice { get; }
 
         public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels, ScoringDef scoring, ItemDef[] shop,
             ControlsDef controls, UpgradeDef[] upgrades, SpecialDef[] specials, LookDef[] looks,
-            WildlifeDef wildlife = null, AchievementDef[] achievements = null)
+            WildlifeDef wildlife = null, AchievementDef[] achievements = null, VoiceDef voice = null)
         {
             Weapons = weapons ?? Array.Empty<WeaponDef>();
             Ducks = ducks ?? Array.Empty<DuckDef>();
@@ -40,6 +42,7 @@ namespace CouchDuck.Core.Content
             Looks = looks ?? Array.Empty<LookDef>();
             Wildlife = wildlife ?? new WildlifeDef();
             Achievements = achievements ?? Array.Empty<AchievementDef>();
+            Voice = voice ?? new VoiceDef();
         }
 
         public WeaponDef Weapon(string id) => Find(Weapons, w => w.id, id, "weapon");

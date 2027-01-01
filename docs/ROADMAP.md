@@ -103,10 +103,11 @@ The owner asked for this, before M6 was finished.
 
 ## M8 Voices
 One gruff, cocky action hero voice, made with AI, comments on how you shoot. See DESIGN.
-- [ ] Find an AI voice generator whose licence lets us put the sound files in a public repo. The owner picks the voice from a few samples
-- [ ] Write the lines, and a script that generates them all again when one changes. Log the voice in CREDITS
-- [ ] Kill streaks: kills in a row without a miss are called out, "Double kill!", "Triple kill!" and up
-- [ ] Trash talk: sweary one-liners like "Fuck these ducks!", above all when you fail. Never two lines at once, and not the same one again soon
+- [x] Find an AI voice generator whose licence lets us put the sound files in a public repo. It is Gemini through OpenRouter, and the owner picked the voice Alnilam out of six
+- [x] Write the lines, and a script that generates them all again when one changes. Log the voice in CREDITS
+- [x] Kill streaks: kills in a row without a miss are called out, "Double kill!", "Triple kill!" and up
+- [x] Lines for the bosses, headshots and other things that happen, and some about how much he hates ducks when the game starts. The owner asked for these
+- [x] Trash talk: sweary one-liners like "Fuck these ducks!", above all when you fail. Never two lines at once, and not the same one again soon
 
 **Try it:** play a few levels. The voice makes you laugh, and does not get on your nerves.
 

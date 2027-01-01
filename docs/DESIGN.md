@@ -238,12 +238,18 @@ The owner asked for this. The game counts, for each kind of gun: shots, how many
 - Left-handed play supported from the start.
 
 ## Voice
-Not in the game yet, it comes in M8. One gruff, cocky action hero, made with an AI voice.
+A gruff, cocky action hero who hates ducks and swears in nearly every line. An AI voice called Alnilam, picked by the owner out of six. 143 lines, all in `voice.json`. The lines and all numbers are proposed.
 - **Our own character:** in the style of 90s shooters, but never a copy of a real actor's voice, and no clips or catchphrases from another game.
-- **Kill streaks:** kills in a row without a missed shot: "Double kill!", "Triple kill!" and up. A miss starts the count again. A shot that hits any duck is not a miss,
-  so one shotgun pellet is enough (proposed). This is not the combo, which goes by time and multiplies points. A streak pays nothing extra (proposed).
-- **Trash talk:** funny, sweary, adult one-liners like "Fuck these ducks!", above all when you fail.
-- **Settings:** on, clean (no swearing) or off (proposed).
+- **When the game starts** he grumbles about ducks, after 4 seconds, unless you start a level before that.
+- **Kill streaks:** kills in a row without a missed shot: 2, 3, 4, 5, 7, 10, 15, 20, 30 and 50. "Double kill!" only comes about one time in three, or you hear it all day, from 5 on he always says it. A miss starts the count again.
+  A shot that hits anything is not a miss, so one shotgun pellet is enough. This is not the combo, which goes by time and multiplies points. A streak pays nothing extra.
+- **During a wave** he also comments on headshots, six misses in a row, empty guns, the golden duck, a shot on a bucket, explosions, falling ducks you shoot again, hatched eggs, rabbits and squirrels.
+  These are short, come only some of the time, and only after he has been quiet for a few seconds.
+- **Around a wave:** when a level starts, when you pass a wave, hit every duck, pass the level, or fail. He always has something to say when you fail.
+- **Bosses:** each has its own lines for when it comes, comes back, flees, is beaten and beats you. Hits on the targets of the blimp and in the beak of Mother Goose get one too, and he tells you when The Flock breaks apart and when Mother Goose takes a breath.
+- **The TV:** a new gun, an upgrade, a special.
+- He never says two things at once, the more important one wins, and a line only comes back when the others for that moment had their turn.
+- **Settings:** on, clean (no swearing) or off (proposed). Not there yet, it comes in M9.
 
 ## Later layers
 1. **Power-ups.** Some ducks carry one: slow motion, infinite ammo, giant ducks, feather nuke.

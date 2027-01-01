@@ -53,7 +53,7 @@ namespace CouchDuck.Editor
             TextAsset Json(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/CouchDuck/Content/{file}.json");
             var runner = owner.AddComponent<HuntRunner>();
             runner.Configure(Json("weapons"), Json("ducks"), Json("levels"), Json("scoring"), Json("shop"), Json("controls"),
-                Json("upgrades"), Json("specials"), Json("looks"), Json("critters"), Json("achievements"));
+                Json("upgrades"), Json("specials"), Json("looks"), Json("critters"), Json("achievements"), Json("voice"));
 
             var speaker = owner.AddComponent<AudioSource>();
             speaker.playOnAwake = false;
@@ -66,6 +66,12 @@ namespace CouchDuck.Editor
             var bell = owner.AddComponent<AudioSource>();
             bell.playOnAwake = false;
             owner.AddComponent<ComboSounds>().Configure(runner, bell, BuildParts.Sound("combo_bell"));
+
+            // Its own speaker too, so no other sound cuts him off.
+            var hero = owner.AddComponent<AudioSource>();
+            hero.playOnAwake = false;
+            owner.AddComponent<VoiceSounds>().Configure(runner, hero,
+                runner.ReadContent().Voice.moments.SelectMany(m => m.lines).Select(line => BuildParts.Sound(VoiceSounds.ClipName(line.id))).ToArray());
             return runner;
         }
 

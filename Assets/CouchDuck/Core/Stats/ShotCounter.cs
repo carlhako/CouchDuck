@@ -13,6 +13,8 @@ namespace CouchDuck.Core.Stats
         // The last shot of each player, for as long as it has not reached anything. Bullets need no time, so when the next shot comes it was a miss.
         readonly Dictionary<PlayerId, int> open = new Dictionary<PlayerId, int>();
         readonly Dictionary<PlayerId, int> inARow = new Dictionary<PlayerId, int>();
+        // Ducks since the last miss.
+        readonly Dictionary<PlayerId, int> streaks = new Dictionary<PlayerId, int>();
         bool inWave;
 
         /// <summary>The wave that is going on, or the last one.</summary>
@@ -34,7 +36,13 @@ namespace CouchDuck.Core.Stats
             });
             events.Subscribe<WaveEnded>(_ => inWave = false);
             events.Subscribe<ShotFired>(OnShot);
-            events.Subscribe<DuckKilled>(kill => Add(kill.Player, kill.WeaponType, new ShotTally(0, 0, 1, kill.Headshot ? 1 : 0)));
+            events.Subscribe<DuckKilled>(kill =>
+            {
+                Add(kill.Player, kill.WeaponType, new ShotTally(0, 0, 1, kill.Headshot ? 1 : 0));
+                streaks.TryGetValue(kill.Player, out var before);
+                streaks[kill.Player] = before + 1;
+                events.Publish(new KillStreak(kill.Player, before + 1));
+            });
         }
 
         /// <summary>A bullet or pellet reached something. Not for what a special does afterwards, that says nothing about the aim.</summary>
@@ -52,7 +60,7 @@ namespace CouchDuck.Core.Stats
 
         void OnShot(ShotFired shot)
         {
-            if (open.Remove(shot.Player)) inARow[shot.Player] = 0;
+            if (open.Remove(shot.Player)) inARow[shot.Player] = streaks[shot.Player] = 0;
             if (!inWave) return;
             open[shot.Player] = shot.Weapon;
             Add(shot.Player, shot.WeaponType, new ShotTally(1, 0, 0, 0));

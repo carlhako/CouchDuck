@@ -61,6 +61,7 @@ namespace CouchDuck.Core.Content
             LookRules.Check(content, Need);
             WildlifeRules.Check(content.Wildlife, Need);
             AchievementRules.Check(content, Need);
+            VoiceRules.Check(content, Need);
             foreach (var special in content.Specials) CheckSpecial(content, special, Need);
             CheckControls(content.Controls, Need);
             return problems;

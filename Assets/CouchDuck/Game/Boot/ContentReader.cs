@@ -4,6 +4,7 @@ using CouchDuck.Core.Content;
 using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
+using CouchDuck.Core.Voice;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
 using UnityEngine;
@@ -24,7 +25,7 @@ namespace CouchDuck.Game.Boot
 
         public static GameContent Read(string weaponsJson, string ducksJson, string levelsJson, string scoringJson,
             string shopJson, string controlsJson, string upgradesJson, string specialsJson, string looksJson,
-            string crittersJson, string achievementsJson) => new GameContent(
+            string crittersJson, string achievementsJson, string voiceJson) => new GameContent(
             JsonUtility.FromJson<WeaponFile>(weaponsJson).weapons,
             JsonUtility.FromJson<DuckFile>(ducksJson).ducks,
             JsonUtility.FromJson<LevelFile>(levelsJson).levels,
@@ -35,6 +36,7 @@ namespace CouchDuck.Game.Boot
             JsonUtility.FromJson<SpecialFile>(specialsJson).specials,
             JsonUtility.FromJson<LookFile>(looksJson).looks,
             JsonUtility.FromJson<WildlifeDef>(crittersJson),
-            JsonUtility.FromJson<AchievementFile>(achievementsJson).achievements);
+            JsonUtility.FromJson<AchievementFile>(achievementsJson).achievements,
+            JsonUtility.FromJson<VoiceDef>(voiceJson));
     }
 }
