@@ -132,7 +132,7 @@ A new gun goes in an empty slot. On a full couch it takes the place of another g
 | Rifle | 12,000 | 1 | 30 | 90 | Automatic. Second hand steadies it, wild with one hand |
 | Sniper rifle | 20,000 | 5 | 5 | 15 | Two hands, working scope, passes through ducks in a line |
 
-The owner finds the sniper rifle hard to use on normal levels. So ducks now stay in view longer (see Leaving, under Ducks). Leave the gun itself as it is: long-range duck shooting modes come later.
+The owner finds the sniper rifle hard to use on normal levels. So ducks now stay in view longer (see Leaving, under Ducks). Leave the gun itself as it is: a long-range mode comes in M9, see Replay.
 
 - **Prices:** new guns are expensive on purpose, the owner wants a bit of a grind. With two pistols they earned about 1,300 points per
   passed level, so these take roughly 5, 9 and 15 passed levels (proposed). Price upgrades by the same yardstick.
@@ -231,6 +231,29 @@ The owner asked for this. The game counts, for each kind of gun: shots, how many
 - What you already have counts at once: levels passed, guns, specials. Everything else starts at zero.
 - Everyone on the couch works on the same list, but accuracy and shots in a row are looked at for each player.
 
+## Replay
+Planned for M9, nothing of it is built. The owner picked these four, the details are proposed.
+
+**Stars:** up to three per level, and nightmare levels have their own.
+- One for passing, one for accuracy, one for a challenge of that level, like "pistols only" or "no reloads in wave 2". Each can be earned in a different try, but only in one that passes.
+- The TV shows the stars in the list of levels, and the challenge before you start. The accuracy is the one from Stats, with a mark per level.
+- Levels you already passed have their first star at once. The other two start at zero, because the save file does not know how well you shot in each level.
+- A challenge never needs a gun that a new player cannot have yet.
+
+**Nightmare mode:** beat the boss of a chapter and its five levels can be played in a harder version.
+- Faster ducks, nastier mixes and higher pass marks. The normal levels do not change.
+- It is made for finished guns, and pays more than the normal level. How much is decided with the balance bot, so that it does not spoil the prices.
+- Every boss gets a new trick. The targets of the Duck Blimp open and close. The Flock has false leaders, and shooting one makes the birds close up. Mother Goose sometimes takes a deep breath and does not honk.
+
+**Endless mode:** one wave after the other, each harder than the last, until you miss a pass mark. Opens when you beat the first chapter.
+- Ammo refills with every wave, like in a level. The best score and the wave you reached are on the TV and in the save file.
+- It always ends with a failed wave, so the rule that a failed level pays nothing cannot count here: the waves you passed are paid.
+
+**Long-range mode:** tiny ducks far away, for the sniper rifle only. Opens when you own one.
+- Wind pushes the bullet to the side, more the further it goes. The shot is still instant. You see the wind before you shoot, by a flag and the plants.
+- How far away the ducks can be depends on what you can still see through the scope in the headset, so try that first.
+- The sniper rifle itself and the normal levels stay as they are.
+
 ## Comfort and controls
 - Seated only. No movement or turning by stick.
 - Ducks stay within about 80 degrees left or right of centre, and never fly straight overhead.
@@ -250,7 +273,7 @@ A gruff, cocky action hero who hates ducks and swears in nearly every line. An A
 - **The TV:** a new gun, an upgrade, a special.
 - **Taking a gun** of another kind than the one you held last, most of the time. The rifle has DF47 on its side: "Shit yeah! The Duck Fucker forty-seven!" Not when you pick up the same gun or its twin again.
 - He never says two things at once, the more important one wins, and a line only comes back when the others for that moment had their turn.
-- **Settings:** on, clean (no swearing) or off (proposed). Not there yet, it comes in M9.
+- **Settings:** on, clean (no swearing) or off (proposed). Not there yet, it comes in M10.
 
 ## Later layers
 1. **Power-ups.** Some ducks carry one: slow motion, infinite ammo, giant ducks, feather nuke.

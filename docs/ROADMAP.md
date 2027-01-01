@@ -118,7 +118,18 @@ One gruff, cocky action hero voice, made with AI, comments on how you shoot. See
 
 **Try it:** play a few levels. The voice makes you laugh, and does not get on your nerves.
 
-## M9 Release 1.0
+## M9 Harder and longer
+Planned on 2027-01-01, not begun. Start it only when the owner says so. Something to do with finished guns, and reasons to play a level again. Rules in DESIGN under "Replay".
+The normal levels and bosses stay as they are for the testers, so everything harder goes in here.
+- [ ] Stars: up to three per level, for passing, for accuracy and for a challenge of that level, like "pistols only". Shown on the TV and kept in the save file
+- [ ] Nightmare mode: beat a chapter to unlock a harder version of its levels, with faster ducks, nastier mixes and higher pass marks. The balance bot plays them too
+- [ ] Nightmare bosses: each of the three gets a new trick. Made to be hard with fully upgraded guns
+- [ ] Endless mode: waves get harder until you fail, with your best score on the TV
+- [ ] Long-range mode: tiny ducks far away and wind, made for the sniper rifle
+
+**Try it:** with every gun finished, lose a nightmare level, and want to try again at once.
+
+## M10 Release 1.0
 - [ ] Settings: handedness, seat height, aim help, volume, blood on or off, voice on, clean or off
 - [ ] Short tutorial in level 1
 - [x] Windows build script: `tools/release.ps1`. Made early, for a beta test by a friend
@@ -132,5 +143,4 @@ One gruff, cocky action hero voice, made with AI, comments on how you shoot. See
 - [ ] **Two players on one couch:** pick the networking package at this point
 
 ## Ideas, not promised
-**Long-range duck shooting modes,** made for the sniper rifle. It is hard to use on normal levels, although ducks now stay in view longer to give it a chance.
-New places, endless mode, passthrough, more weapons, leaderboards.
+New places, passthrough, more weapons, leaderboards.
