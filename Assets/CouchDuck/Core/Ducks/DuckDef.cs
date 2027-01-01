@@ -30,13 +30,23 @@ namespace CouchDuck.Core.Ducks
         public HonkDef honk;
         /// <summary>Only for an egg.</summary>
         public HatchDef hatch;
+        /// <summary>Only for a duck that drops eggs at the guns on the couch.</summary>
+        public DropDef drop;
+        /// <summary>
+        /// Only for what such a duck drops. It flies at a gun, and jams it if nobody shoots it on the way. It never counts for the pass mark,
+        /// and of its flight only the speeds matter.
+        /// </summary>
+        public bool splats;
 
         public bool Explodes => blastReach > 0;
         public bool IsSwarm => swarm != null && swarm.birds > 0;
         public bool Honks => honk != null && honk.honkSeconds > 0;
         public bool IsEgg => hatch != null && hatch.ducks > 0;
+        public bool Drops => drop != null && drop.most > 0;
+        /// <summary>All of it is head, or nothing is. So there are no headshots.</summary>
+        public bool HasNoHead => IsEgg || splats;
         /// <summary>No gun can tear it apart, so it always falls down in one piece.</summary>
         public bool StaysWhole => airship || Honks;
-        public bool Bleeds => !airship && !IsEgg;
+        public bool Bleeds => !airship && !HasNoHead;
     }
 }

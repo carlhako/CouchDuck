@@ -8,7 +8,7 @@ namespace CouchDuck.Editor
     /// Puts the couch in the scene, and the places on it where guns wait: one on each armrest, and three holsters on the outside of each.
     /// The stands and holsters you see are in art/models/couch.py. Move a place here and there.
     /// </summary>
-    static class CouchBuilder
+    public static class CouchBuilder
     {
         // Metres. The player faces +Z and the origin is the floor under the middle of the seat.
         const float Width = 0.864f;

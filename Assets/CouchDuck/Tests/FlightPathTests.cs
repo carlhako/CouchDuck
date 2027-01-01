@@ -11,7 +11,7 @@ namespace CouchDuck.Tests
     public class FlightPathTests
     {
         static readonly FlightDef[] RealFlights =
-            TestContent.Real().Ducks.Select(d => d.flight).ToArray();
+            TestContent.Real().Ducks.Where(d => !d.splats).Select(d => d.flight).ToArray();
 
         /// <summary>Runs the check at many points along many flights of every real duck.</summary>
         static void Everywhere(Action<Vector3> check)

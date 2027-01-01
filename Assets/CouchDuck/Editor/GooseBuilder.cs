@@ -53,7 +53,7 @@ namespace CouchDuck.Editor
         }
 
         // The puff is ten centimetres across.
-        static Renderer Glow(string name, Transform parent, string material, Color colour)
+        public static Renderer Glow(string name, Transform parent, string material, Color colour)
         {
             var ball = BuildParts.Child(name, parent).gameObject;
             ball.AddComponent<MeshFilter>().sharedMesh = BuildParts.Part("smoke", "Puff");

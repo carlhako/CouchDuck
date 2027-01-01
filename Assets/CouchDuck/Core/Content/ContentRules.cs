@@ -32,7 +32,9 @@ namespace CouchDuck.Core.Content
                 Need(d.blastReach >= 0, $"duck {d.id}: blastReach must not be negative");
                 Need(d.Explodes == d.blastDamage > 0, $"duck {d.id}: a duck that explodes needs both blastReach and blastDamage");
                 Need(d.blastSeconds >= 0 && d.blastSeconds <= 1, $"duck {d.id}: blastSeconds must be from 0 to 1");
-                CheckFlight(d.flight, $"duck {d.id}", Need);
+                if (d.splats) DropRules.CheckSplatter(d, Need);
+                else CheckFlight(d.flight, $"duck {d.id}", Need);
+                if (d.Drops) DropRules.CheckDropper(content, d, Need);
                 if (d.IsSwarm) SwarmRules.Check(content, d, Need);
                 if (d.Honks) HonkRules.CheckHonk(d, Need);
                 if (d.IsEgg) HonkRules.CheckEgg(content, d, Need);
@@ -42,6 +44,7 @@ namespace CouchDuck.Core.Content
             {
                 Need(!string.IsNullOrWhiteSpace(level.name), $"level {level.id}: has no name");
                 Need(level.restSeconds >= 0, $"level {level.id}: restSeconds must not be negative");
+                foreach (var egg in content.Ducks.Where(d => d.splats && level.Kinds.Contains(d.id))) Need(false, $"level {level.id}: a '{egg.id}' needs a duck that drops it");
                 Need(!level.HasBonus || content.Ducks.Any(d => d.id == level.bonusDuck), $"level {level.id}: there is no duck called '{level.bonusDuck}'");
                 Need(level.HasBonus == level.bonusChance > 0, $"level {level.id}: bonusDuck and bonusChance only work together");
                 Need(level.bonusChance >= 0 && level.bonusChance <= 1, $"level {level.id}: bonusChance must be from 0 to 1");
@@ -145,6 +148,9 @@ namespace CouchDuck.Core.Content
             need(c.reloadFlickSeconds > 0, "controls: reloadFlickSeconds must be above 0");
             need(c.pumpPullDistance > 0, "controls: pumpPullDistance must be above 0");
             need(c.pumpPushDistance > 0, "controls: pumpPushDistance must be above 0");
+            need(c.shakeStrokes > 0, "controls: shakeStrokes must be above 0");
+            need(c.shakeSpeed > 0, "controls: shakeSpeed must be above 0");
+            need(c.shakePauseSeconds > 0, "controls: shakePauseSeconds must be above 0");
             need(c.scopeReach > 0, "controls: scopeReach must be above 0");
             need(IsShare(c.lowAmmoShare), "controls: lowAmmoShare must be from 0 to 1");
             need(IsShare(c.clickVibration), "controls: clickVibration must be from 0 to 1");

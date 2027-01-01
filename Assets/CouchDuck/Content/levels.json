@@ -268,7 +268,7 @@
       "waves": [
         { "duck": "mallard", "guest": "teal", "guestEvery": 5, "count": 26, "passMark": 17, "groupSize": 1, "secondsBetweenGroups": 0.85, "duckSpeed": 1.25 },
         { "duck": "mallard", "guest": "teal", "guestEvery": 3, "count": 26, "passMark": 16, "groupSize": 4, "secondsBetweenGroups": 3.2, "duckSpeed": 1.2 },
-        { "duck": "mallard", "guest": "bucket", "guestEvery": 6, "count": 32, "passMark": 21, "groupSize": 5, "secondsBetweenGroups": 3.8, "duckSpeed": 1.25 }
+        { "duck": "mallard", "guest": "bomber", "guestEvery": 9, "count": 30, "passMark": 17, "groupSize": 5, "secondsBetweenGroups": 3.8, "duckSpeed": 1.25 }
       ]
     },
     {
@@ -345,7 +345,7 @@
       "challenge": { "task": "Hit every duck in one wave", "kind": "perfect", "goal": 1 },
       "waves": [
         { "duck": "mallard", "guest": "teal", "guestEvery": 4, "count": 28, "passMark": 17, "groupSize": 7, "secondsBetweenGroups": 6.5, "duckSpeed": 1.15 },
-        { "duck": "mallard", "guest": "bucket", "guestEvery": 5, "count": 34, "passMark": 20, "groupSize": 8, "secondsBetweenGroups": 7.5, "duckSpeed": 1.15 },
+        { "duck": "mallard", "guest": "bomber", "guestEvery": 11, "count": 34, "passMark": 18, "groupSize": 8, "secondsBetweenGroups": 7.5, "duckSpeed": 1.15 },
         { "duck": "teal", "guest": "balloon", "guestEvery": 5, "count": 42, "passMark": 23, "groupSize": 10, "secondsBetweenGroups": 9, "duckSpeed": 1.05 }
       ]
     },
@@ -391,7 +391,7 @@
       "challenge": { "task": "20 shots in a row without a miss", "kind": "inARow", "goal": 20 },
       "waves": [
         { "duck": "mallard", "guest": "teal", "guestEvery": 3, "count": 30, "passMark": 19, "groupSize": 1, "secondsBetweenGroups": 0.85, "duckSpeed": 1.2 },
-        { "duck": "mallard", "guest": "teal", "guestEvery": 2, "count": 32, "passMark": 20, "groupSize": 1, "secondsBetweenGroups": 0.82, "duckSpeed": 1.2 },
+        { "duck": "mallard", "guest": "bomber", "guestEvery": 10, "count": 32, "passMark": 16, "groupSize": 1, "secondsBetweenGroups": 0.82, "duckSpeed": 1.2 },
         { "duck": "teal", "guest": "bucket", "guestEvery": 4, "count": 36, "passMark": 21, "groupSize": 1, "secondsBetweenGroups": 0.82, "duckSpeed": 1.15 }
       ]
     },

@@ -38,8 +38,8 @@ namespace CouchDuck.Editor
             boot.Configure(vr, mouse);
             var runner = BuildRunner(boot.gameObject);
             var weather = WeatherBuilder.Build(runner);
-            BuildWeapons(runner, vr, mouse);
-            DuckBuilder.Build(runner, lake, CritterBuilder.Build(runner, lake, solid), weather);
+            var armoury = BuildWeapons(runner, vr, mouse);
+            DuckBuilder.Build(runner, lake, CritterBuilder.Build(runner, lake, solid), weather, armoury);
             TvBuilder.Build(runner);
 
             BuildParts.EnsureFolder("Assets/CouchDuck/Scenes");
@@ -75,7 +75,7 @@ namespace CouchDuck.Editor
             return runner;
         }
 
-        static void BuildWeapons(HuntRunner runner, params GameObject[] rigs)
+        static Armoury BuildWeapons(HuntRunner runner, params GameObject[] rigs)
         {
             var armoury = new GameObject("Weapons").AddComponent<Armoury>();
             var slots = ItemDef.Slots.Select(name => CouchBuilder.Slot(name, armoury.transform)).ToArray();
@@ -84,6 +84,8 @@ namespace CouchDuck.Editor
                 .Select(item => GunBuilder.Build(runner, item, slots[Array.IndexOf(ItemDef.Slots, item.slot)], shells)).ToArray();
             var hands = rigs.SelectMany(rig => rig.GetComponentsInChildren<Hand>(true)).ToArray();
             armoury.Configure(runner, hands, guns, slots);
+            EggBuilder.AddEffects(runner, armoury);
+            return armoury;
         }
     }
 }

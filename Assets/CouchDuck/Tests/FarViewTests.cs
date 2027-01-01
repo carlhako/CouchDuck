@@ -72,7 +72,7 @@ namespace CouchDuck.Tests
         [Test]
         public void No_duck_ever_flies_into_the_haze()
         {
-            foreach (var duck in TestContent.Real().Ducks)
+            foreach (var duck in TestContent.Real().Ducks.Where(d => !d.splats))
                 for (var seed = 0; seed < 300; seed++)
                 {
                     var path = new FlightPath(duck.flight, seed);

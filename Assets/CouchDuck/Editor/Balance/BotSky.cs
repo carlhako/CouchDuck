@@ -14,6 +14,9 @@ namespace CouchDuck.Editor.Balance
     /// </summary>
     public sealed class BotSky
     {
+        // In the hands of somebody who aims.
+        static readonly Vector3 Guns = new Vector3(0f, 1f, 0.5f);
+
         readonly Hunt hunt;
         readonly GameContent content;
         readonly Dictionary<string, BotShape> shapes;
@@ -37,6 +40,7 @@ namespace CouchDuck.Editor.Balance
             events.Subscribe<DuckKilled>(killed => Leave(killed.Duck));
             events.Subscribe<DuckEscaped>(escaped => Leave(escaped.Duck));
             events.Subscribe<EggHatched>(hatched => Leave(hatched.Duck));
+            events.Subscribe<WeaponSplatted>(splat => Leave(splat.Duck));
             events.Subscribe<BossDrivenOff>(off => Leave(off.Duck));
             events.Subscribe<DucksFled>(_ => flying.ForEach(duck => duck.Flee()));
             events.Subscribe<DuckFrozen>(frozen => known[frozen.Duck].Freeze(frozen.Seconds, frozen.SlowTo));
@@ -64,7 +68,8 @@ namespace CouchDuck.Editor.Balance
         {
             var def = content.Duck(spawned.DuckType);
             var from = spawned.From >= 0 ? known[spawned.From].Hatch : (Vector3?)null;
-            var duck = new BotDuck(spawned.Duck, def, shapes[def.id], new FlightPath(def.flight, spawned.PathSeed, from), spawned.Speed);
+            var route = spawned.Target < 0 ? (IRoute)new FlightPath(def.flight, spawned.PathSeed, from) : new EggDrop(from.Value, () => Guns);
+            var duck = new BotDuck(spawned.Duck, def, shapes[def.id], route, spawned.Speed) { Target = spawned.Target };
             flying.Add(duck);
             known.Add(duck.Id, duck);
             if (def.IsSwarm)

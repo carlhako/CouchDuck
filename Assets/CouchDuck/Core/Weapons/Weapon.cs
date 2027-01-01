@@ -2,7 +2,7 @@ using System;
 
 namespace CouchDuck.Core.Weapons
 {
-    enum TriggerResult { Fired, Empty, NotPumped, Ignored }
+    enum TriggerResult { Fired, Empty, NotPumped, Jammed, Ignored }
 
     /// <summary>One gun on the couch and the rounds it has left. Only Hunt changes it, anyone may read it.</summary>
     public sealed class Weapon
@@ -32,6 +32,8 @@ namespace CouchDuck.Core.Weapons
         public bool InHand { get; internal set; }
         /// <summary>Fired, and it will not fire again until it is pumped. Reloading does not help.</summary>
         public bool NeedsPump { get; private set; }
+        /// <summary>Full of egg. It does not fire or reload until somebody shakes it clean. It still has its rounds, so it is not spent.</summary>
+        public bool Jammed { get; private set; }
         /// <summary>Not a single round left for this wave.</summary>
         public bool Spent => Loaded == 0 && Reserve == 0;
 
@@ -51,10 +53,11 @@ namespace CouchDuck.Core.Weapons
         internal TriggerResult PullTrigger(double now, bool held)
         {
             if (now + Slack < nextShotAt || (held && !Stats.automatic)) return TriggerResult.Ignored;
-            if (Loaded == 0 || NeedsPump)
+            if (Loaded == 0 || NeedsPump || Jammed)
             {
                 if (held && clicked) return TriggerResult.Ignored;
                 clicked = true;
+                if (Jammed) return TriggerResult.Jammed;
                 return Loaded == 0 ? TriggerResult.Empty : TriggerResult.NotPumped;
             }
 
@@ -63,6 +66,16 @@ namespace CouchDuck.Core.Weapons
             NeedsPump = Stats.pump;
             nextShotAt = now + 1.0 / Stats.shotsPerSecond;
             return TriggerResult.Fired;
+        }
+
+        internal void Jam() => Jammed = true;
+
+        /// <summary>False if there was no need to.</summary>
+        internal bool Clean()
+        {
+            var needed = Jammed;
+            Jammed = false;
+            return needed;
         }
 
         /// <summary>False if there was no need to.</summary>

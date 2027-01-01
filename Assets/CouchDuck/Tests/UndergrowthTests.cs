@@ -74,7 +74,7 @@ namespace CouchDuck.Tests
         {
             // Ducks fly higher than your eyes, so you look over everything lower than those.
             var tall = undergrowth.Plants.Select(Room).Where(room => room.max.y > SceneBuilder.EyePoint.y).ToArray();
-            foreach (var duck in TestContent.Real().Ducks)
+            foreach (var duck in TestContent.Real().Ducks.Where(d => !d.splats))
                 for (var seed = 0; seed < 300; seed++)
                 {
                     var path = new FlightPath(duck.flight, seed);

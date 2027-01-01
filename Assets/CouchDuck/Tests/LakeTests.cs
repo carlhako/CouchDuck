@@ -24,7 +24,7 @@ namespace CouchDuck.Tests
         /// <summary>Every real duck, shot at many points along many flights.</summary>
         IEnumerable<Tumble> Drops()
         {
-            foreach (var duck in TestContent.Real().Ducks)
+            foreach (var duck in TestContent.Real().Ducks.Where(d => !d.splats))
                 for (var seed = 0; seed < 60; seed++)
                 {
                     var path = new FlightPath(duck.flight, seed);

@@ -27,6 +27,7 @@ namespace CouchDuck.Game.Weapons
         readonly List<(DuckTarget duck, bool head, bool falling, Ray aim)> hits = new List<(DuckTarget, bool, bool, Ray)>();
         readonly List<CritterTarget> critters = new List<CritterTarget>();
         ReloadGesture gesture;
+        ShakeGesture shake;
         WildAim wild;
         HeavyAim heavy;
         Pose droppedAt;
@@ -45,6 +46,11 @@ namespace CouchDuck.Game.Weapons
         public Hand Holder { get; private set; }
         /// <summary>The second hand, on the foregrip. Null if there is none.</summary>
         public Hand Support { get; private set; }
+
+        /// <summary>Halfway along the barrel, where an egg lands on it.</summary>
+        public Vector3 Middle => Vector3.Lerp(transform.position, muzzle.position, 0.55f);
+        /// <summary>How much of the egg on it is shaken off, from 0 to 1. Starts again after a pause.</summary>
+        public float Shaken => shake.Done;
 
         /// <summary>Which way the hand flicked for the last reload.</summary>
         public bool FlickedDown => gesture.FlickedDown;
@@ -65,6 +71,7 @@ namespace CouchDuck.Game.Weapons
         {
             Weapon = runner.Hunt.AddWeapon(item);
             gesture = new ReloadGesture(runner.Content.Controls);
+            shake = new ShakeGesture(runner.Content.Controls);
             FitAim();
             // The Hunt goes away together with the scene, and so does this gun.
             runner.Hunt.Events.Subscribe<UpgradeBought>(_ => FitAim());
@@ -94,6 +101,7 @@ namespace CouchDuck.Game.Weapons
             Holder = hand;
             runner.Hunt.PickUp(hand.Player, Weapon.Id);
             gesture.Reset();
+            shake.Reset();
             wild.Steady();
             heavy.Steady();
             // As a child it follows the hand's last-moment tracking update, so it never lags behind.
@@ -170,8 +178,19 @@ namespace CouchDuck.Game.Weapons
             }
             else if (Holder.TriggerHeld) Fire(true);
 
-            if (gesture.Step(ReloadGesture.PitchOf(transform.forward), Time.deltaTime))
+            // Shaking would be a reload too, so it is one or the other.
+            if (Weapon.Jammed) Shake();
+            else if (gesture.Step(ReloadGesture.PitchOf(transform.forward), Time.deltaTime))
                 runner.Hunt.Reload(Holder.Player, Weapon.Id);
+        }
+
+        void Shake()
+        {
+            var clean = shake.Step(muzzle.position, Time.deltaTime);
+            if (shake.Stroked) Vibrate(runner.Content.Controls.reloadVibration, 0.04f);
+            if (!clean) return;
+            runner.Hunt.Shake(Holder.Player, Weapon.Id);
+            gesture.Reset();
         }
 
         void Wander()

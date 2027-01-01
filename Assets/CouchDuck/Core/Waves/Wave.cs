@@ -24,6 +24,7 @@ namespace CouchDuck.Core.Waves
         readonly Dictionary<int, Duck> flying = new Dictionary<int, Duck>();
         readonly Fires fires = new Fires();
         readonly Blasts blasts = new Blasts();
+        readonly Bombs bombs;
         // On its way, and when it comes. Null if there is none, or once it is up.
         string bonus;
         readonly double bonusAt;
@@ -46,8 +47,9 @@ namespace CouchDuck.Core.Waves
         /// <param name="kinds">Finds a duck in ducks.json.</param>
         /// <param name="bonus">The kind of a duck that comes on top of the others, or null.</param>
         /// <param name="bossReturns">The boss gets driven off instead of killed.</param>
-        public Wave(WaveDef def, string bonus, bool bossReturns, Func<string, DuckDef> kinds, int seed, LevelScore score, EventBus events, Func<int> nextDuckId)
+        public Wave(WaveDef def, string bonus, bool bossReturns, Func<string, DuckDef> kinds, int seed, LevelScore score, Bombs bombs, EventBus events, Func<int> nextDuckId)
         {
+            this.bombs = bombs;
             this.def = def;
             this.bossReturns = bossReturns;
             this.kinds = kinds;
@@ -73,6 +75,7 @@ namespace CouchDuck.Core.Waves
             // One that flees has no time for shapes or songs.
             if (RulesApply && !fled) bossRules.Tick(now);
             if (!NoMoreToCome) HatchEggs();
+            if (!NoMoreToCome) DropEggs();
             // Before the others, so the wave cannot be over while it is still on its way.
             if (bonus != null && !fled && bonusAt <= elapsed)
             {
@@ -113,14 +116,21 @@ namespace CouchDuck.Core.Waves
             }
         }
 
-        /// <param name="from">The boss or the egg it comes out of.</param>
+        void DropEggs()
+        {
+            foreach (var duck in flying.Values.Where(duck => duck.DropsEgg(elapsed)).ToList()) SendUp(duck.Def.drop.duck, duck.Id, counts: false);
+        }
+
+        /// <param name="from">The boss or the egg it comes out of, or the duck that drops it.</param>
         /// <param name="counts">For the pass mark.</param>
         /// <returns>Its number.</returns>
         int SendUp(string kind, int from, bool counts, bool isBonus = false, bool leads = false)
         {
             var duck = new Duck(nextDuckId(), kinds(kind), isBonus, counts, elapsed);
             flying.Add(duck.Id, duck);
-            events.Publish(new DuckSpawned(duck.Id, duck.Type, random.Next(), duck.Def.flight.speed * def.duckSpeed, from, leads));
+            var path = random.Next();
+            var target = duck.Def.splats ? bombs.Aim(duck.Id, random) : Nobody;
+            events.Publish(new DuckSpawned(duck.Id, duck.Type, path, duck.Def.flight.speed * def.duckSpeed, from, leads, target));
             return duck.Id;
         }
 
@@ -142,8 +152,7 @@ namespace CouchDuck.Core.Waves
                 return true;
             }
 
-            // An egg is all head, or has none.
-            if (flying.TryGetValue(duckId, out var duck) && duck.Def.IsEgg) head = false;
+            if (flying.TryGetValue(duckId, out var duck) && duck.Def.HasNoHead) head = false;
             if (duck != null && duck.Def.airship)
             {
                 if (!head)
@@ -173,6 +182,7 @@ namespace CouchDuck.Core.Waves
                     events.Publish(new DuckIgnited(player, weapon.Id, duckId, duck.Type));
                     return true;
                 case SpecialDef.Freeze:
+                    duck.HoldEggs(elapsed + weapon.Special.seconds);
                     events.Publish(new DuckFrozen(player, weapon.Id, duckId, duck.Type, weapon.Special.seconds, weapon.Special.slowTo));
                     return true;
                 default:
@@ -204,6 +214,7 @@ namespace CouchDuck.Core.Waves
             if (duck.Dead)
             {
                 Remove(duckId);
+                bombs.Forget(duckId);
                 if (duck.Counts) killed++;
             }
 
@@ -216,17 +227,24 @@ namespace CouchDuck.Core.Waves
                 return true;
             }
 
-            var burst = !duck.Def.StaysWhole && (weapon.Bursts || head || blownUp || duck.Def.Explodes || duck.Def.IsSwarm);
+            var burst = !duck.Def.StaysWhole && (weapon.Bursts || head || blownUp || duck.Def.Explodes || duck.Def.IsSwarm || duck.Def.splats);
             events.Publish(new DuckKilled(player, weapon.Id, weapon.Type, duckId, duck.Type, points, combo, burst, head, duck.Bonus, duck.Counts));
             if (duck.Def.Explodes) events.Publish(new DuckExploded(player, weapon.Id, duckId, duck.Type, duck.Def.blastReach));
             if (Swarm?.IsLeader(duckId) == true) Swarm.LoseLeader(player, duckId, now);
             return true;
         }
 
+        /// <summary>It reached the end of its flight. For an egg that somebody dropped that is a gun.</summary>
         public bool Escape(int duckId)
         {
             if (!flying.TryGetValue(duckId, out var duck)) return false;
             Remove(duckId);
+            if (duck.Def.splats)
+            {
+                bombs.Splat(duckId, duck.Type);
+                return true;
+            }
+
             Swarm?.Forget(duckId);
             events.Publish(new DuckEscaped(duckId, duck.Type));
             return true;

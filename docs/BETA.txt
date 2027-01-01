@@ -66,7 +66,9 @@ starts over. Pass a level and you keep the points, and the next level
 opens.
 
 Beat the boss of a chapter and its Nightmare button opens: the same five
-levels, but much harder. Come back with better guns.
+levels, but much harder. Come back with better guns. Some ducks there
+throw rotten eggs at your guns. Shoot the eggs, or shake the gun hard to
+get it clean again.
 
 Level 5 ends with a boss, an airship. Only shots on its targets hurt it.
 Level 10 ends with another one, a huge flock. Shoot a glowing leader to
@@ -111,7 +113,8 @@ NO HEADSET AT HAND?
 Start the game without one and it runs on the screen with the mouse. It
 is only meant for a quick look.
   Left click shoots, R reloads, right click pumps the shotgun and
-  steadies a gun, E drops or takes the gun, F aims.
+  steadies a gun, E drops or takes the gun, F aims. Press R twice to
+  shake egg off a gun.
 
 
 WHAT WE WOULD LOVE TO KNOW

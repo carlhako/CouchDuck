@@ -46,6 +46,8 @@ namespace CouchDuck.Game.Boot
                 if (honk.Phase == HonkPhase.Honk) Write($"{boss} honks{(left > 0 ? $", {left} health left" : "")}");
             });
             events.Subscribe<EggHatched>(_ => Write("an egg hatched"));
+            events.Subscribe<WeaponSplatted>(splat => Write($"an egg landed on the {splat.WeaponType}"));
+            events.Subscribe<WeaponCleaned>(gun => Write($"the {gun.WeaponType} is clean again"));
             events.Subscribe<WaveEnded>(wave => Write($"wave {(wave.Passed ? "passed" : "failed")}, {wave.Killed} of {wave.PassMark}{Aim(hunt.Shots.Wave)}"));
             events.Subscribe<LevelEnded>(level => Write($"level {level.Level} {(level.Passed ? "passed" : "failed")}, {level.Points} points{Aim(hunt.Shots.Level)}"));
             events.Subscribe<AchievementEarned>(earned => Write($"achievement {earned.Achievement}"));

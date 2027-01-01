@@ -514,6 +514,90 @@ def egg_bang(rng):
     return press(track, 5)
 
 
+def on_the_radio(name, speed):
+    """A pilot who reports to nobody: all the low notes are gone, the rest is far too loud, and the button clicks before and after."""
+    voice = press(thin(cut(name, speed=speed), 750), 3)
+    track = silence(len(voice) / RATE + 0.16)
+    add(track, cut("light_switch", 0.0, 0.05, 1.6), gain=0.4)
+    add(track, voice, at=0.05, gain=0.9)
+    add(track, cut("light_switch", 0.0, 0.05, 1.3), at=len(voice) / RATE + 0.07, gain=0.5)
+    return track
+
+
+def bomber_quack_1(rng):
+    return on_the_radio("quack_1", 0.8)
+
+
+def bomber_quack_2(rng):
+    return on_the_radio("quack_2", 0.76)
+
+
+def bomber_quack_3(rng):
+    return on_the_radio("quack_3", 0.82)
+
+
+def bomber_quack_4(rng):
+    """He finds this funny."""
+    return on_the_radio("quack_laugh", 0.9)
+
+
+def falling(high, low):
+    """The whistle of a bomb in an old cartoon: it slides down, and trembles more the lower it gets."""
+    track, phase, seconds = silence(1.5), 0.0, 1.5
+    for i in range(len(track)):
+        t = i / RATE
+        hertz = high + (low - high) * (t / seconds) ** 1.3
+        phase += 2 * math.pi * hertz * (1 + 0.012 * t * math.sin(2 * math.pi * 7 * t)) / RATE
+        # Comes in quickly and is gone at the end.
+        loud = min(1, t / 0.04) * min(1, (seconds - t) / 0.25)
+        track[i] = (math.sin(phase) + 0.25 * math.sin(2 * phase)) * loud * 0.7
+    add(track, thin(cut("whoosh", speed=0.7), 900), gain=0.15)
+    return track
+
+
+def rotten_quack_1(rng):
+    return falling(2100, 760)
+
+
+def rotten_quack_2(rng):
+    return falling(2250, 800)
+
+
+def rotten_quack_3(rng):
+    return falling(1980, 700)
+
+
+def rotten_quack_4(rng):
+    return falling(2160, 840)
+
+
+def gun_splat(rng):
+    """A rotten egg meets a gun: a knock on metal, and then far more slime than fits in an egg."""
+    track = silence(1.1)
+    add(track, tone(0.2, 0.05, 210, 60, 0.03), gain=0.9)
+    add(track, cut("reload_rifle", 0.05, 0.08, 0.8), gain=0.35)
+    add(track, cut("splat_heavy", 0.0, 0.7), gain=0.9)
+    add(track, cut("splat_wet", 0.1, 0.6, 0.85), at=0.06, gain=0.8)
+    return press(track, 3)
+
+
+def gun_stuck(rng):
+    """The trigger of a gun that is full of egg."""
+    track = silence(0.3)
+    add(track, cut("mud", 0.1, 0.2, 1.5), gain=0.8)
+    add(track, cut("light_switch", 0.0, 0.08, 0.7), at=0.01, gain=0.5)
+    return track
+
+
+def gun_clean(rng):
+    """The egg lets go: a swish, a slap on the ground, and the gun is as good as new."""
+    track = silence(0.9)
+    add(track, cut("whoosh", 0.0, 0.3, 1.3), gain=0.5)
+    add(track, cut("splat_wet", 0.1, 0.35, 1.2), at=0.1, gain=0.8)
+    add(track, thin(cut("counter_bell", 0.0, 0.5, 1.5), 900), at=0.24, gain=0.35)
+    return track
+
+
 def duck_pop(rng):
     """Bursts: a thump, feathers and wet bits, and half a quack that never gets finished."""
     track = silence(0.8)
@@ -747,6 +831,9 @@ SOUNDS = {
     goose_quack_1: 0.5, goose_quack_2: 0.5, goose_quack_3: 0.5, goose_quack_4: 0.5,
     goose_breath: 0.6, goose_honk: 0.7, goose_pomf: 0.5, goose_ouch: 0.65, goose_flee: 0.62, goose_strike: 0.8,
     egg_quack_1: 0.42, egg_quack_2: 0.42, egg_quack_3: 0.42, egg_quack_4: 0.42, egg_hatch: 0.55, egg_bang: 0.62,
+    bomber_quack_1: 0.52, bomber_quack_2: 0.52, bomber_quack_3: 0.52, bomber_quack_4: 0.52,
+    rotten_quack_1: 0.4, rotten_quack_2: 0.4, rotten_quack_3: 0.4, rotten_quack_4: 0.4,
+    gun_splat: 0.68, gun_stuck: 0.5, gun_clean: 0.55,
     duck_clang: 0.6, duck_bang: 0.65, bonus_hit: 0.55,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     critter_hit: 0.6,

@@ -50,11 +50,17 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired ShotLanded KillStreak DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled AchievementEarned StarEarned`. Later: `DuckLanded`
+Events now: `ShotFired ShotLanded KillStreak DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled AchievementEarned StarEarned WeaponSplatted WeaponStuck WeaponCleaned`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
 `LevelScore` counts the points of one attempt. Only a passed level moves them into `Progress`, which is what gets saved.
+
+## Eggs that jam a gun
+A rotten egg is a small duck with `splats` in `ducks.json`, so aiming, aim help, specials and the shot counters work on it without extra code. A duck with `drop` lets them fall.
+`Bombs` (Core) picks the gun when the egg is dropped, and `DuckSpawned` carries it as `Target`. `EggDrop` is its way there, an `IRoute` like `FlightPath`, and follows the gun when it moves.
+When it arrives, the flock calls `Hunt.DuckGotAway` like for any duck. Core then jams the gun and says `WeaponSplatted` in place of `DuckEscaped`.
+`ShakeGesture` watches the tip of a jammed gun and ends in `Hunt.Shake`. With the mouse, press R twice. `GunEgg` shows the egg, `EggSplats` does the slime, the noise and the vibration.
 
 ## What happened in a game
 `PlayLog` writes every level, wave and boss to the log of the game, `AppData/LocalLow/CouchDuck/CouchDuck/Player.log`. Look there first when the owner saw something odd: search for `CouchDuck:`.
@@ -234,7 +240,7 @@ One scene for the whole game. Lobby and levels only change lighting, weather and
 
 ## VR
 - Unity OpenXR and XR Interaction Toolkit. No Meta SDK, so it also works on other PC VR headsets and keeps licensing simple.
-- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks. Left click fires, right click pumps and held down it steadies the gun like a second hand, R reloads, E drops or takes the gun, F holds it up to the eye or lowers it.
+- The Mouse rig plays the full game on a flat screen. Claude uses it for screenshots and checks. Left click fires, right click pumps and held down it steadies the gun like a second hand, R reloads and pressed twice shakes a jammed gun clean, E drops or takes the gun, F holds it up to the eye or lowers it.
 - Target 90 fps on an RTX 4060, about 11 ms per frame, with 60 ducks on screen.
 - Wing flapping happens in a small shader, not with skeletons. It is fast, and Blender models need no rigging.
 - Ducks, feathers and tracers are pooled and reused.

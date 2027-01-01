@@ -29,7 +29,7 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] float bulk = 1f;
         [SerializeField] Vector3 hatch;
 
-        FlightPath path;
+        IRoute path;
         // Where it is in a swarm. Null for a duck that flies its own way.
         Func<(Vector3 at, Quaternion facing, float size)> place;
         float speed;
@@ -107,15 +107,15 @@ namespace CouchDuck.Game.Ducks
         public void SetIce(Renderer block) => iceBlock = block;
 
         /// <param name="timesLonger">Than a real duck.</param>
-        /// <param name="hatchPlace">Where the ducks inside it come out.</param>
+        /// <param name="hatchPlace">Where the ducks inside it come out, or what it drops.</param>
         public void SetBulk(float timesLonger, Vector3 hatchPlace) => (bulk, hatch) = (timesLonger, hatchPlace);
 
-        public void Launch(int duck, FlightPath flightPath, float metresPerSecond)
+        public void Launch(int duck, IRoute route, float metresPerSecond)
         {
             target.Duck = duck;
             target.Solid = true;
             target.Falling = Dropped = false;
-            path = flightPath;
+            path = route;
             place = null;
             speed = metresPerSecond;
             flown = 0f;
@@ -165,6 +165,9 @@ namespace CouchDuck.Game.Ducks
             flinch = FlinchSeconds;
             nextQuack = 0f;
         }
+
+        /// <summary>Makes itself heard right away.</summary>
+        public void Call() => nextQuack = 0f;
 
         /// <summary>No quacks for this long, because it has something else to say.</summary>
         public void Hush(float seconds) => nextQuack = Mathf.Max(nextQuack, seconds);

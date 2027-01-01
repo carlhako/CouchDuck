@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Game.Boot;
+using CouchDuck.Game.Weapons;
 using CouchDuck.Game.World;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace CouchDuck.Game.Ducks
         [SerializeField] HuntRunner runner;
         [SerializeField] Lake lake;
         [SerializeField] DuckView[] templates;
+        [SerializeField] Armoury armoury;
 
         readonly List<DuckView> flying = new List<DuckView>();
         // Shot down. They stay on the ground or in the water until the next level starts.
@@ -45,8 +47,10 @@ namespace CouchDuck.Game.Ducks
         /// <summary>The ice around this duck is gone: it melted, hit the ground, or was blown up with the duck.</summary>
         public event Action<DuckView> IceBroke;
 
-        public void Configure(HuntRunner huntRunner, Lake ground, DuckView[] duckTemplates)
+        /// <param name="guns">What eggs are dropped at.</param>
+        public void Configure(HuntRunner huntRunner, Lake ground, Armoury guns, DuckView[] duckTemplates)
         {
+            armoury = guns;
             runner = huntRunner;
             lake = ground;
             templates = duckTemplates;
@@ -62,6 +66,7 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<BossDrivenOff>(OnDrivenOff);
             events.Subscribe<DuckEscaped>(OnEscaped);
             events.Subscribe<EggHatched>(OnHatched);
+            events.Subscribe<WeaponSplatted>(OnSplatted);
             events.Subscribe<DucksFled>(OnFled);
             events.Subscribe<DuckIgnited>(OnIgnited);
             events.Subscribe<DuckFrozen>(OnFrozen);
@@ -78,6 +83,7 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<BossDrivenOff>(OnDrivenOff);
             events.Unsubscribe<DuckEscaped>(OnEscaped);
             events.Unsubscribe<EggHatched>(OnHatched);
+            events.Unsubscribe<WeaponSplatted>(OnSplatted);
             events.Unsubscribe<DucksFled>(OnFled);
             events.Unsubscribe<DuckIgnited>(OnIgnited);
             events.Unsubscribe<DuckFrozen>(OnFrozen);
@@ -136,13 +142,21 @@ namespace CouchDuck.Game.Ducks
 
         void OnSpawned(DuckSpawned spawned)
         {
-            var flight = runner.Content.Duck(spawned.DuckType).flight;
-            var boss = spawned.From >= 0 ? Find(spawned.From) : null;
+            var mother = spawned.From >= 0 ? Find(spawned.From) : null;
             var view = Rested(spawned.DuckType);
             flying.Add(view);
             view.Leads = spawned.Leads;
-            view.Launch(spawned.Duck, new FlightPath(flight, spawned.PathSeed, boss != null ? boss.Hatch : (Vector3?)null), spawned.Speed);
+            view.Launch(spawned.Duck, Route(spawned, mother != null ? mother.Hatch : (Vector3?)null), spawned.Speed);
+            // You have to hear that it let go of something.
+            if (spawned.Target >= 0) view.Call();
             Launched?.Invoke(view);
+        }
+
+        IRoute Route(DuckSpawned spawned, Vector3? from)
+        {
+            if (spawned.Target < 0) return new FlightPath(runner.Content.Duck(spawned.DuckType).flight, spawned.PathSeed, from);
+            var gun = armoury.Find(spawned.Target);
+            return new EggDrop(from.Value, () => gun.Middle);
         }
 
         void OnHit(DuckHit hit)
@@ -192,6 +206,7 @@ namespace CouchDuck.Game.Ducks
 
         void OnEscaped(DuckEscaped escaped) => Leave(escaped.Duck);
         void OnHatched(EggHatched hatched) => Leave(hatched.Duck);
+        void OnSplatted(WeaponSplatted splat) => Leave(splat.Duck);
 
         void Leave(int duck)
         {

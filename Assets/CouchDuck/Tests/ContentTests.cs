@@ -38,7 +38,7 @@ namespace CouchDuck.Tests
 
         // Unity's JSON reader skips names it does not know, so a typo would otherwise go unnoticed.
         [TestCase("weapons", typeof(WeaponDef))]
-        [TestCase("ducks", typeof(DuckDef), typeof(FlightDef), typeof(RangeDef), typeof(SwarmDef), typeof(SwarmShapeDef), typeof(HonkDef), typeof(HatchDef))]
+        [TestCase("ducks", typeof(DuckDef), typeof(FlightDef), typeof(RangeDef), typeof(SwarmDef), typeof(SwarmShapeDef), typeof(HonkDef), typeof(HatchDef), typeof(DropDef))]
         [TestCase("controls", typeof(ControlsDef))]
         [TestCase("scoring", typeof(ScoringDef))]
         [TestCase("shop", typeof(ItemDef))]

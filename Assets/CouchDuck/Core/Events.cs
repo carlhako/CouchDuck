@@ -57,6 +57,38 @@ namespace CouchDuck.Core
             (Player, Weapon, WeaponType) = (player, weapon, weaponType);
     }
 
+    /// <summary>Nobody shot this egg in time, so it is gone and the gun is jammed. Also for a gun that nobody holds.</summary>
+    public readonly struct WeaponSplatted
+    {
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        /// <summary>The egg, which has a number like every duck.</summary>
+        public readonly int Duck;
+        public readonly string DuckType;
+        public WeaponSplatted(int weapon, string weaponType, int duck, string duckType) =>
+            (Weapon, WeaponType, Duck, DuckType) = (weapon, weaponType, duck, duckType);
+    }
+
+    /// <summary>The trigger was pulled on a gun that is jammed.</summary>
+    public readonly struct WeaponStuck
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        public WeaponStuck(PlayerId player, int weapon, string weaponType) =>
+            (Player, Weapon, WeaponType) = (player, weapon, weaponType);
+    }
+
+    /// <summary>Somebody shook the egg off a gun, so it works again.</summary>
+    public readonly struct WeaponCleaned
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        public WeaponCleaned(PlayerId player, int weapon, string weaponType) =>
+            (Player, Weapon, WeaponType) = (player, weapon, weaponType);
+    }
+
     /// <summary>Ready for the next shot, if there is a round left in it.</summary>
     public readonly struct WeaponPumped
     {
@@ -94,12 +126,14 @@ namespace CouchDuck.Core
         public readonly int PathSeed;
         /// <summary>Metres per second, after the wave has sped it up or slowed it down.</summary>
         public readonly float Speed;
-        /// <summary>The boss it comes out of, or -1 if it flies in by itself.</summary>
+        /// <summary>The boss or egg it comes out of, or the duck that dropped it. -1 if it flies in by itself.</summary>
         public readonly int From;
         /// <summary>It does not fly its own way, but leads the swarm it comes out of.</summary>
         public readonly bool Leads;
-        public DuckSpawned(int duck, string duckType, int pathSeed, float speed, int from, bool leads) =>
-            (Duck, DuckType, PathSeed, Speed, From, Leads) = (duck, duckType, pathSeed, speed, from, leads);
+        /// <summary>The gun that this egg was dropped at, or -1 for everything that does not fly at a gun.</summary>
+        public readonly int Target;
+        public DuckSpawned(int duck, string duckType, int pathSeed, float speed, int from, bool leads, int target) =>
+            (Duck, DuckType, PathSeed, Speed, From, Leads, Target) = (duck, duckType, pathSeed, speed, from, leads, target);
     }
 
     /// <summary>A swarm turns into this shape, also when it first comes up. Its new leaders follow.</summary>

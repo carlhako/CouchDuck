@@ -22,6 +22,7 @@ namespace CouchDuck.Core
         readonly FallingDucks falling;
         readonly Wildlife wildlife;
         readonly StarJudge stars;
+        readonly Bombs bombs;
         LevelRun level;
         Wave wave;
         double now;
@@ -41,6 +42,7 @@ namespace CouchDuck.Core
             this.content = content;
             falling = new FallingDucks(Events, content.Duck);
             wildlife = new Wildlife(content.Wildlife, wildSeed, Events);
+            bombs = new Bombs(() => weapons.Where(OnCouch), Events);
             Progress = new Progress(save);
             Upgrades = new Upgrades(content, Progress);
             FillCouch(save.couch ?? Array.Empty<string>());
@@ -122,6 +124,7 @@ namespace CouchDuck.Core
             if (InLevel) throw new InvalidOperationException("The last level is still going");
             level = new LevelRun(def, content.Scoring, seed);
             stars.Begin(def);
+            foreach (var weapon in weapons) weapon.Clean();
             Events.Publish(new LevelStarted(def.id, level.WaveCount));
             StartNextWave();
         }
@@ -143,6 +146,7 @@ namespace CouchDuck.Core
             var result = weapon.PullTrigger(now, held);
             if (result == TriggerResult.Fired) Events.Publish(new ShotFired(player, weaponId, weapon.Type));
             if (result == TriggerResult.Empty || result == TriggerResult.NotPumped) Events.Publish(new DryFired(player, weaponId, weapon.Type));
+            if (result == TriggerResult.Jammed) Events.Publish(new WeaponStuck(player, weaponId, weapon.Type));
             return result == TriggerResult.Fired;
         }
 
@@ -155,10 +159,20 @@ namespace CouchDuck.Core
             return true;
         }
 
-        /// <summary>False if the magazine is already full or there is nothing left to load.</summary>
+        /// <summary>Somebody shook the gun well. False if there is no egg on it.</summary>
+        public bool Shake(PlayerId player, int weaponId)
+        {
+            var weapon = weapons[weaponId];
+            if (!weapon.Clean()) return false;
+            Events.Publish(new WeaponCleaned(player, weaponId, weapon.Type));
+            return true;
+        }
+
+        /// <summary>False if the magazine is already full, there is nothing left to load, or the gun is jammed.</summary>
         public bool Reload(PlayerId player, int weaponId)
         {
             var weapon = weapons[weaponId];
+            if (weapon.Jammed) return false;
             if (!weapon.Reload())
             {
                 if (weapon.Loaded < weapon.Magazine) Events.Publish(new OutOfAmmo(player, weaponId, weapon.Type));
@@ -234,7 +248,7 @@ namespace CouchDuck.Core
         public bool BlastReached(DuckExploded blast, int duckId) =>
             wave != null && wave.BlastReached(blast, weapons[blast.Weapon], duckId, now);
 
-        /// <summary>A duck reached the end of its flight path. False if it was already dead or gone.</summary>
+        /// <summary>A duck reached the end of its flight path, or an egg the gun it was dropped at. False if it was already dead or gone.</summary>
         public bool DuckGotAway(int duckId)
         {
             if (wave == null || !wave.Escape(duckId)) return false;
@@ -267,7 +281,7 @@ namespace CouchDuck.Core
         void StartNextWave()
         {
             var def = level.NextWave(out var seed);
-            wave = new Wave(def, level.Bonus, level.BossReturns, content.Duck, seed, level.Score, Events, () => ducksSoFar++);
+            wave = new Wave(def, level.Bonus, level.BossReturns, content.Duck, seed, level.Score, bombs, Events, () => ducksSoFar++);
             foreach (var weapon in weapons) weapon.Refill();
             Events.Publish(new WaveStarted(level.WaveNumber, level.WaveCount, wave.DuckCount, wave.PassMark, def.HasBoss ? def.boss : null));
         }

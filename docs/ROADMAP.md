@@ -125,7 +125,8 @@ The normal levels and bosses stay as they are for the testers, so everything har
   The marks for accuracy are a bit above what the owner hit in the logged games of 2027-01-01, or what the bot does where there was no game
 - [x] Nightmare mode: beat a chapter to unlock a harder version of its levels, with faster ducks, nastier mixes and higher pass marks. The balance bot plays them too
   Built on 2027-01-01, not tried in the headset yet. With everything the bot passes 25 to 70% of them
-- [ ] Bomber: a duck that drops eggs at the couch. Shoot them in the air, or they splat on a gun and jam it until you shake it clean
+- [x] Bomber: a duck that drops eggs at the couch. Shoot them in the air, or they splat on a gun and jam it until you shake it clean
+  Built on 2027-01-01, not tried in the headset yet. It comes in the nightmares of levels 3, 8 and 11
 - [ ] Thief: a duck that grabs a gun off the couch. Shoot it before it gets away, or that gun is gone for the wave
 - [ ] Nightmare bosses: each of the three gets a new trick. Made to be hard with fully upgraded guns
 - [ ] Endless mode: waves get harder until you fail, with your best score on the TV

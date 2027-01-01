@@ -38,6 +38,8 @@ COLOURS = {
     "meadow": "5c683d",
     # Trees
     "leaf": "47632f", "pine dark": "1a3226", "driftwood": "81776a",
+    # Rotten eggs
+    "slime": "b4d22e", "slime dark": "6f8f1c",
 }
 
 

@@ -182,6 +182,19 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void Every_gun_can_be_full_of_egg_and_starts_clean() => WithScene(scene =>
+        {
+            foreach (var gun in Find<Armoury>(scene).Guns)
+            {
+                var egg = gun.GetComponent<GunEgg>().Egg;
+                Assert.That(egg.gameObject.activeSelf, Is.False, gun.Item);
+                Assert.That(egg.GetComponent<MeshFilter>().sharedMesh, Is.Not.Null, gun.Item);
+            }
+
+            Assert.That(Find<EggSplats>(scene).Sounds, Has.All.Not.Null);
+        });
+
+        [Test]
         public void Only_the_pistols_spin_on_a_finger() => WithScene(scene =>
         {
             var content = TestContent.Real();

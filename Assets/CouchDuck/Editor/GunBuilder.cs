@@ -172,6 +172,7 @@ namespace CouchDuck.Editor
             root.gameObject.AddComponent<MuzzleFlash>().Configure(gun, BuildFlash(item.weapon, model, muzzleAt));
             AddTracers(gun, runner.ReadContent(), item.weapon, tracer);
             AddSounds(root.gameObject, gun, item.weapon);
+            EggBuilder.AddTo(gun, model, muzzleAt);
             return gun;
         }
 

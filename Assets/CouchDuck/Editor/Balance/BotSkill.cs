@@ -13,6 +13,8 @@ namespace CouchDuck.Editor.Balance
         /// <summary>Between two shots of the same gun, and of two pistols that take turns. An automatic gun goes by its own speed.</summary>
         public float ShotSeconds = 0.36f, TwoGunsSeconds = 0.25f;
         public float ReloadSeconds = 0.8f, PumpSeconds = 0.45f, SwapSeconds = 1.4f;
+        /// <summary>To see that a gun is full of egg, and to shake it clean.</summary>
+        public float ShakeSeconds = 1.5f;
         /// <summary>How far off a shot is: always, and on top of that for how fast the duck crosses your view.</summary>
         public float WobbleDegrees = 0.7f, BehindSeconds = 0.05f;
         /// <summary>Nobody plays the same every time. The aim gets better or worse by up to this share for a whole wave.</summary>

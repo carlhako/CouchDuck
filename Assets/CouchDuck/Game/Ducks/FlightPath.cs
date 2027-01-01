@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CouchDuck.Game.Ducks
 {
     /// <summary>One smooth curve across the sky at a steady speed, with or without a zigzag around it. The same seed always gives the same flight.</summary>
-    public sealed class FlightPath
+    public sealed class FlightPath : IRoute
     {
         // Enough for a few on every swerve.
         const int Steps = 240;

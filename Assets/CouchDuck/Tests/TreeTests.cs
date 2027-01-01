@@ -52,7 +52,7 @@ namespace CouchDuck.Tests
         public void No_tree_ever_hides_a_duck()
         {
             var shapes = trees.Select(tree => tree.bounds).ToArray();
-            foreach (var duck in TestContent.Real().Ducks)
+            foreach (var duck in TestContent.Real().Ducks.Where(d => !d.splats))
                 for (var seed = 0; seed < 300; seed++)
                 {
                     var path = new FlightPath(duck.flight, seed);

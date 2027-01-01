@@ -28,6 +28,9 @@ namespace CouchDuck.Game.Weapons
         /// <summary>In the order of ItemDef.Slots.</summary>
         public Transform[] Slots => slots;
 
+        /// <param name="weapon">Its number in Core.</param>
+        public Gun Find(int weapon) => Array.Find(guns, gun => gun.Weapon != null && gun.Weapon.Id == weapon);
+
         public void Configure(HuntRunner huntRunner, Hand[] allHands, Gun[] allGuns, Transform[] couchSlots)
         {
             runner = huntRunner;

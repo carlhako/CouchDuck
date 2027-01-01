@@ -45,6 +45,14 @@ namespace CouchDuck.Editor.Balance
         {
             busy -= seconds;
             if (busy > 0f || !hunt.InWave) return;
+            var stuck = Hands.FirstOrDefault(gun => gun.Jammed);
+            if (stuck != null)
+            {
+                hunt.Shake(PlayerId.First, stuck.Id);
+                busy = skill.ShakeSeconds;
+                return;
+            }
+
             var (duck, at, shoot) = Choose();
             if (duck == null || NoLoadLeft())
             {
@@ -118,6 +126,8 @@ namespace CouchDuck.Editor.Balance
             // Nobody else but them can break up the swarm.
             if (duck.Place != null) return sky.Crowd.Apart ? 0f : 6f;
             if (duck.Def.IsEgg) return boss != null && Vector3.Distance(duck.At, boss.At) < duck.Def.blastReach ? 4f : 1f;
+            // An egg for a gun on the couch can wait until that gun is needed.
+            if (duck.Def.splats) return Hands.Any(gun => gun.Id == duck.Target) ? 1f : -100f;
             // The others pay, but only the boss counts.
             if (boss != null && AmmoLeft() < 0.5f) return -100f;
             return duck.Def.points >= 100 ? 1f : duck.Def.Explodes ? 0.3f : 0f;

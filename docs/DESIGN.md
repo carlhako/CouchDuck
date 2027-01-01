@@ -60,6 +60,8 @@ One idea per level. The six that came last, all of it proposed:
 | Leader | 1 | 40 | Holds The Flock together. Dressed as the head of a marching band, with a light around it. Only comes with that boss |
 | Mother Goose | 12 | 600 each time | The third boss, a goose of six metres in a bonnet. See Bosses |
 | Egg | 1 | 20 | Has wings and glows. Explodes when it dies, or three teals hatch from it after 4 seconds. Comes in level 14, and with Mother Goose |
+| Bomber | 2 | 40 | A pilot with goggles and a red scarf. Drops two rotten eggs at the couch, the first after 2.5 seconds. Only in nightmares |
+| Rotten egg | 1 | 5 | Green, glows and whistles. Flies to one of your guns and jams it. Does not count for the pass mark |
 | Golden duck | 1 | 150 | Rare, very fast, not counted in the pass mark. Slim, with a crown and long tail feathers. Little bells ring in its quack |
 
 Leaving: a duck that got past you flies on to 60 to 70 metres and shrinks away over the last 15. That keeps it in view for about 7 seconds after it passed,
@@ -270,15 +272,15 @@ This is M9. The owner picked all of these, the details are proposed. The stars a
 |---|---|---|---|
 | 1. First light | Pairs, and teals among the mallards | 60% | Hit every duck in one wave |
 | 2. Double up | Every second duck is a teal, and bucket ducks in wave 3 | 60% | 15 shots in a row without a miss |
-| 3. Rush hour | The same rush with teals and bucket ducks in it | 60% | Kill 6 ducks with a headshot |
+| 3. Rush hour | The same rush with teals in it, and bombers in wave 3 | 60% | Kill 6 ducks with a headshot |
 | 4. Small fry | Bucket ducks between the teals | 50% | Shoot 30 teals |
 | 5. Duck Blimp | Teals and bucket ducks come out of it, and it is in a hurry | 70% | Pistols only |
 | 6. Hard hats | More buckets, and teals around them | 60% | No reload in wave 1 |
 | 7. Big bang | Teals carry the balloon ducks along | 60% | Kill 5 ducks with one shot |
-| 8. Migration | Flocks of 7, 8 and 10. The last one is teals with balloon ducks | 60% | Hit every duck in one wave |
+| 8. Migration | Flocks of 7, 8 and 10, with bombers in the second wave. The last one is teals with balloon ducks | 60% | Hit every duck in one wave |
 | 9. Odd couple | The same couples, in fours | 55% | Kill 6 ducks with a headshot |
 | 10. The Flock | Bucket ducks and teals in front of the flock | 65% | Pistols only |
-| 11. Downpour | More and more teals, and bucket ducks in wave 3 | 55% | 20 shots in a row without a miss |
+| 11. Downpour | Bombers in wave 2, and more teals and bucket ducks in wave 3 | 55% | 20 shots in a row without a miss |
 | 12. Fast food | More teals, and all of them faster | 50% | Pistols only |
 | 13. Iron rain | Four waves of buckets with fast company | 60% | Kill 4 ducks with one shot |
 | 14. Egg hunt | More eggs, and bucket ducks between them in wave 3 | 55% | Let no more than 3 eggs hatch |
@@ -288,6 +290,9 @@ This is M9. The owner picked all of these, the details are proposed. The stars a
 
 **Ducks that fight back:** the first ducks that do something to you. They come in nightmare levels and in endless mode, not in the normal levels.
 - **Bomber:** drops eggs at the couch. Shoot an egg in the air and it is gone. Otherwise it splats on a gun, in your hand or on the couch, and that gun is jammed until you shake it clean. Its eggs look different from those of Mother Goose, which hatch.
+  - An egg goes for a gun that is clean and that no other egg is after, if there is one. You can see which one it flies to.
+  - A jammed gun does not shoot or reload, the trigger only squelches. Four quick strokes up and down clean it, and the egg gets smaller with every stroke.
+  - The egg stays on into the next wave, and a new level starts with clean guns. A frozen bomber drops nothing, and nothing falls once the ducks flee.
 - **Thief:** grabs a gun off the couch and flies away with it. Shoot it before it gets away and the gun goes back to its slot. Otherwise that gun is gone until the wave ends, with the rounds in it.
 - The thief never takes a gun you hold, and never your last one, so you can always go on shooting. A jammed gun does not count as empty.
 - You hear and see both coming, from the front like every duck. An egg never splats on your face or hides the view.

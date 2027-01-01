@@ -14,9 +14,11 @@ namespace CouchDuck.Editor.Balance
         /// <summary>Where it is in a swarm. Null for a duck that flies its own way.</summary>
         public Func<(Vector3 at, Quaternion facing, float size)> Place;
         public bool Burning;
+        /// <summary>The gun that this egg was dropped at, or -1.</summary>
+        public int Target = -1;
         /// <summary>Where the last bullet got a crowd.</summary>
         public Vector3 HitAt;
-        FlightPath path;
+        IRoute path;
         float speed, flown, frozenFor, slowTo;
 
         public Vector3 At { get; private set; }
@@ -26,7 +28,7 @@ namespace CouchDuck.Editor.Balance
         public bool Gone => Place == null && flown >= path.Length;
         public Vector3 Hatch => World(Shape.Hatch);
 
-        public BotDuck(int id, DuckDef def, BotShape shape, FlightPath flight, float metresPerSecond)
+        public BotDuck(int id, DuckDef def, BotShape shape, IRoute flight, float metresPerSecond)
         {
             (Id, Def, Shape, path, speed) = (id, def, shape, flight, metresPerSecond);
             Pose();
