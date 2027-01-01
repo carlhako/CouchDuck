@@ -82,6 +82,8 @@ namespace CouchDuck.Game.Ducks
         public float Bulk => bulk;
         /// <summary>Where the ducks inside a boss come out, in the world.</summary>
         public Vector3 Hatch => transform.TransformPoint(hatch);
+        /// <summary>On its way to a gun it wants to steal.</summary>
+        public bool SwoopsIn => path is Swoop;
         bool Huge => bulk > 2f;
         /// <summary>Which way it moves and how fast, in metres per second.</summary>
         public Vector3 Speed { get; private set; }
@@ -141,6 +143,13 @@ namespace CouchDuck.Game.Ducks
         {
             place = null;
             path = new FlightPath(flight, Duck, transform.position, grown: true);
+            flown = 0f;
+        }
+
+        /// <summary>A thief is done here, with a gun or without.</summary>
+        public void GetAway(FlightDef flight)
+        {
+            path = new Getaway(flight, Duck, path.At(flown), path.SizeAt(flown));
             flown = 0f;
         }
 

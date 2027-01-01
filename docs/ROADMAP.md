@@ -127,7 +127,8 @@ The normal levels and bosses stay as they are for the testers, so everything har
   Built on 2027-01-01, not tried in the headset yet. With everything the bot passes 25 to 70% of them
 - [x] Bomber: a duck that drops eggs at the couch. Shoot them in the air, or they splat on a gun and jam it until you shake it clean
   Built on 2027-01-01, not tried in the headset yet. It comes in the nightmares of levels 3, 8 and 11
-- [ ] Thief: a duck that grabs a gun off the couch. Shoot it before it gets away, or that gun is gone for the wave
+- [x] Thief: a duck that grabs a gun off the couch. Shoot it before it gets away, or that gun is gone for the wave
+  Built on 2027-01-02, not tried in the headset yet. It comes in the nightmares of levels 2, 9 and 13
 - [ ] Nightmare bosses: each of the three gets a new trick. Made to be hard with fully upgraded guns
 - [ ] Endless mode: waves get harder until you fail, with your best score on the TV
 - [ ] Long-range mode: tiny ducks far away and wind, made for the sniper rifle

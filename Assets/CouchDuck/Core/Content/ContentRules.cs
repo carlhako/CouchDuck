@@ -35,6 +35,7 @@ namespace CouchDuck.Core.Content
                 if (d.splats) DropRules.CheckSplatter(d, Need);
                 else CheckFlight(d.flight, $"duck {d.id}", Need);
                 if (d.Drops) DropRules.CheckDropper(content, d, Need);
+                if (d.steals) DropRules.CheckThief(content, d, Need);
                 if (d.IsSwarm) SwarmRules.Check(content, d, Need);
                 if (d.Honks) HonkRules.CheckHonk(d, Need);
                 if (d.IsEgg) HonkRules.CheckEgg(content, d, Need);
@@ -140,6 +141,7 @@ namespace CouchDuck.Core.Content
             need(c.grabReach > 0, "controls: grabReach must be above 0");
             need(c.placeReach > 0, "controls: placeReach must be above 0");
             need(c.returnSeconds > 0, "controls: returnSeconds must be above 0");
+            need(c.rescueSeconds > 0, "controls: rescueSeconds must be above 0");
             need(c.aimHelpRadius > 0, "controls: aimHelpRadius must be above 0");
             need(c.headHelpRadius >= 0 && c.headHelpRadius <= c.aimHelpRadius, "controls: headHelpRadius must be from 0 to aimHelpRadius");
             need(c.shotRange > 0, "controls: shotRange must be above 0");

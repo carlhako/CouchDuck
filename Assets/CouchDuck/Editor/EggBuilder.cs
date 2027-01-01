@@ -53,7 +53,7 @@ namespace CouchDuck.Editor
         }
 
         // Like the sounds of the gun itself: from where it is, but never all in one ear.
-        static AudioSource Speaker(GameObject owner)
+        public static AudioSource Speaker(GameObject owner)
         {
             var source = owner.AddComponent<AudioSource>();
             source.playOnAwake = false;

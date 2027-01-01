@@ -14,7 +14,9 @@ namespace CouchDuck.Editor.Balance
         /// <summary>Where it is in a swarm. Null for a duck that flies its own way.</summary>
         public Func<(Vector3 at, Quaternion facing, float size)> Place;
         public bool Burning;
-        /// <summary>The gun that this egg was dropped at, or -1.</summary>
+        /// <summary>It has a gun in its claws.</summary>
+        public bool Robber;
+        /// <summary>The gun that this egg was dropped at, or that this thief is after. Or -1.</summary>
         public int Target = -1;
         /// <summary>Where the last bullet got a crowd.</summary>
         public Vector3 HitAt;
@@ -59,7 +61,14 @@ namespace CouchDuck.Editor.Balance
         }
 
         public void Freeze(float seconds, float shareOfSpeed) => (frozenFor, slowTo) = (seconds, shareOfSpeed);
-        public void Flee() => speed = Mathf.Max(speed, Def.flight.fleeSpeed);
+        public void Flee()
+        {
+            if (path is Swoop) GetAway();
+            speed = Mathf.Max(speed, Def.flight.fleeSpeed);
+        }
+
+        /// <summary>A thief is done here, with a gun or without.</summary>
+        public void GetAway() => (path, flown) = (new Getaway(Def.flight, Id, path.At(flown), path.SizeAt(flown)), 0f);
 
         /// <summary>Leaves the swarm, and goes its own way from where it is.</summary>
         public void FlyOff()

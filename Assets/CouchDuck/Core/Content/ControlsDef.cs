@@ -12,6 +12,8 @@ namespace CouchDuck.Core.Content
         public float placeReach;
         /// <summary>How long a dropped gun takes to fly back to its slot.</summary>
         public float returnSeconds;
+        /// <summary>How long a gun takes to fall back into its slot when you shoot the thief that had it.</summary>
+        public float rescueSeconds;
         /// <summary>Metres. How much wider than a real bullet a shot is.</summary>
         public float aimHelpRadius;
         /// <summary>The same for the head of a duck. Much smaller, or every hit would be a headshot.</summary>

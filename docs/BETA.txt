@@ -68,7 +68,8 @@ opens.
 Beat the boss of a chapter and its Nightmare button opens: the same five
 levels, but much harder. Come back with better guns. Some ducks there
 throw rotten eggs at your guns. Shoot the eggs, or shake the gun hard to
-get it clean again.
+get it clean again. Others steal a gun off the couch. Shoot the thief and
+you get it back, or hold on to the gun before he is there.
 
 Level 5 ends with a boss, an airship. Only shots on its targets hurt it.
 Level 10 ends with another one, a huge flock. Shoot a glowing leader to

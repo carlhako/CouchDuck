@@ -26,6 +26,9 @@ namespace CouchDuck.Tests
             Record<WeaponSplatted>();
             Record<WeaponStuck>();
             Record<WeaponCleaned>();
+            Record<WeaponStolen>();
+            Record<TheftFailed>();
+            Record<WeaponReturned>();
             Record<DuckSpawned>();
             Record<DuckHit>();
             Record<DuckKilled>();
@@ -109,6 +112,7 @@ namespace CouchDuck.Tests
                     drop = new Core.Ducks.DropDef { duck = "stinker", most = 2, firstSeconds = 2f, everySeconds = 3f },
                 },
                 new Core.Ducks.DuckDef { id = "stinker", health = 1, points = 5, splats = true, flight = new Core.Ducks.FlightDef { speed = 8f, fleeSpeed = 20f } },
+                new Core.Ducks.DuckDef { id = "crook", health = 2, points = 50, steals = true, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "guide", health = 1, points = 20, flight = Flight() },
                 new Core.Ducks.DuckDef { id = "prize", health = 1, points = 100, flight = Flight() },
             },
@@ -126,7 +130,7 @@ namespace CouchDuck.Tests
             },
             new Core.Content.ControlsDef
             {
-                grabReach = 0.2f, placeReach = 0.15f, returnSeconds = 0.2f, aimHelpRadius = 0.2f, headHelpRadius = 0.05f, shotRange = 100f,
+                grabReach = 0.2f, placeReach = 0.15f, returnSeconds = 0.2f, rescueSeconds = 0.5f, aimHelpRadius = 0.2f, headHelpRadius = 0.05f, shotRange = 100f,
                 reloadDipDegrees = -40f, reloadRaiseDegrees = 0f, reloadFlickSeconds = 0.3f,
                 pumpPullDistance = 0.06f, pumpPushDistance = 0.04f, scopeReach = 0.4f,
                 shakeStrokes = 4, shakeSpeed = 1f, shakePauseSeconds = 0.5f,

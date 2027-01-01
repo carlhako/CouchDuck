@@ -249,9 +249,10 @@ namespace CouchDuck.Tests
         public void Ducks_that_fight_back_only_come_in_nightmares()
         {
             var real = TestContent.Real();
-            bool FightsBack(string kind) => real.Duck(kind).Drops;
+            bool FightsBack(string kind) => real.Duck(kind).Drops || real.Duck(kind).steals;
             Assert.That(real.Levels.Where(level => level.Kinds.Any(FightsBack)).Select(level => level.id), Is.Empty);
-            Assert.That(real.Nightmares.Where(level => level.Kinds.Any(FightsBack)).Select(level => level.look).Distinct().Count(), Is.EqualTo(3));
+            Assert.That(real.Nightmares.Where(level => level.Kinds.Any(kind => real.Duck(kind).Drops)).Select(level => level.look).Distinct().Count(), Is.EqualTo(3));
+            Assert.That(real.Nightmares.Where(level => level.Kinds.Any(kind => real.Duck(kind).steals)).Select(level => level.look).Distinct().Count(), Is.EqualTo(3));
         }
     }
 }

@@ -47,6 +47,9 @@ namespace CouchDuck.Game.Boot
             });
             events.Subscribe<EggHatched>(_ => Write("an egg hatched"));
             events.Subscribe<WeaponSplatted>(splat => Write($"an egg landed on the {splat.WeaponType}"));
+            events.Subscribe<WeaponStolen>(theft => Write($"a thief took the {theft.WeaponType}"));
+            events.Subscribe<TheftFailed>(theft => Write($"a thief did not get the {theft.WeaponType}"));
+            events.Subscribe<WeaponReturned>(gun => Write($"the {gun.WeaponType} is back{(gun.Duck < 0 ? ", the thief got away" : "")}"));
             events.Subscribe<WeaponCleaned>(gun => Write($"the {gun.WeaponType} is clean again"));
             events.Subscribe<WaveEnded>(wave => Write($"wave {(wave.Passed ? "passed" : "failed")}, {wave.Killed} of {wave.PassMark}{Aim(hunt.Shots.Wave)}"));
             events.Subscribe<LevelEnded>(level => Write($"level {level.Level} {(level.Passed ? "passed" : "failed")}, {level.Points} points{Aim(hunt.Shots.Level)}"));

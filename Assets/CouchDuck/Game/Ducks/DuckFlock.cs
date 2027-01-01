@@ -47,7 +47,7 @@ namespace CouchDuck.Game.Ducks
         /// <summary>The ice around this duck is gone: it melted, hit the ground, or was blown up with the duck.</summary>
         public event Action<DuckView> IceBroke;
 
-        /// <param name="guns">What eggs are dropped at.</param>
+        /// <param name="guns">What eggs are dropped at, and thieves are after.</param>
         public void Configure(HuntRunner huntRunner, Lake ground, Armoury guns, DuckView[] duckTemplates)
         {
             armoury = guns;
@@ -67,6 +67,8 @@ namespace CouchDuck.Game.Ducks
             events.Subscribe<DuckEscaped>(OnEscaped);
             events.Subscribe<EggHatched>(OnHatched);
             events.Subscribe<WeaponSplatted>(OnSplatted);
+            events.Subscribe<WeaponStolen>(OnStolen);
+            events.Subscribe<TheftFailed>(OnTheftFailed);
             events.Subscribe<DucksFled>(OnFled);
             events.Subscribe<DuckIgnited>(OnIgnited);
             events.Subscribe<DuckFrozen>(OnFrozen);
@@ -84,6 +86,8 @@ namespace CouchDuck.Game.Ducks
             events.Unsubscribe<DuckEscaped>(OnEscaped);
             events.Unsubscribe<EggHatched>(OnHatched);
             events.Unsubscribe<WeaponSplatted>(OnSplatted);
+            events.Unsubscribe<WeaponStolen>(OnStolen);
+            events.Unsubscribe<TheftFailed>(OnTheftFailed);
             events.Unsubscribe<DucksFled>(OnFled);
             events.Unsubscribe<DuckIgnited>(OnIgnited);
             events.Unsubscribe<DuckFrozen>(OnFrozen);
@@ -147,16 +151,19 @@ namespace CouchDuck.Game.Ducks
             flying.Add(view);
             view.Leads = spawned.Leads;
             view.Launch(spawned.Duck, Route(spawned, mother != null ? mother.Hatch : (Vector3?)null), spawned.Speed);
-            // You have to hear that it let go of something.
+            // You have to hear that it let go of something, or that it is after something.
             if (spawned.Target >= 0) view.Call();
             Launched?.Invoke(view);
         }
 
         IRoute Route(DuckSpawned spawned, Vector3? from)
         {
-            if (spawned.Target < 0) return new FlightPath(runner.Content.Duck(spawned.DuckType).flight, spawned.PathSeed, from);
+            var kind = runner.Content.Duck(spawned.DuckType);
+            if (spawned.Target < 0) return new FlightPath(kind.flight, spawned.PathSeed, from);
             var gun = armoury.Find(spawned.Target);
-            return new EggDrop(from.Value, () => gun.Middle);
+            if (kind.splats) return new EggDrop(from.Value, () => gun.Middle);
+            // To the slot, so it never comes for your hands.
+            return new Swoop(new FlightPath(kind.flight, spawned.PathSeed, from).At(0f).position, () => gun.StealPlace);
         }
 
         void OnHit(DuckHit hit)
@@ -207,6 +214,17 @@ namespace CouchDuck.Game.Ducks
         void OnEscaped(DuckEscaped escaped) => Leave(escaped.Duck);
         void OnHatched(EggHatched hatched) => Leave(hatched.Duck);
         void OnSplatted(WeaponSplatted splat) => Leave(splat.Duck);
+        void OnStolen(WeaponStolen theft) => GetAway(Find(theft.Duck));
+
+        void OnTheftFailed(TheftFailed theft)
+        {
+            var view = Find(theft.Duck);
+            GetAway(view);
+            // That makes it angry.
+            view.Flinch();
+        }
+
+        void GetAway(DuckView view) => view.GetAway(runner.Content.Duck(view.Type).flight);
 
         void Leave(int duck)
         {
@@ -216,7 +234,11 @@ namespace CouchDuck.Game.Ducks
 
         void OnFled(DucksFled _)
         {
-            foreach (var view in flying) view.Flee(runner.Content.Duck(view.Type).flight.fleeSpeed);
+            foreach (var view in flying)
+            {
+                if (view.SwoopsIn) GetAway(view);
+                view.Flee(runner.Content.Duck(view.Type).flight.fleeSpeed);
+            }
         }
 
         // Until now you could admire the mess.

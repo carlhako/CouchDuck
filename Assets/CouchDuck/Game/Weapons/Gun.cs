@@ -31,7 +31,7 @@ namespace CouchDuck.Game.Weapons
         WildAim wild;
         HeavyAim heavy;
         Pose droppedAt;
-        float returned = 1f;
+        float returned = 1f, droppedSize = 1f, homeSeconds;
 
         public HuntRunner Runner => runner;
         /// <summary>Its entry in shop.json. The gun is switched off until you own it.</summary>
@@ -49,6 +49,10 @@ namespace CouchDuck.Game.Weapons
 
         /// <summary>Halfway along the barrel, where an egg lands on it.</summary>
         public Vector3 Middle => Vector3.Lerp(transform.position, muzzle.position, 0.55f);
+        /// <summary>Where a thief comes for it, also while the gun is not in its slot.</summary>
+        public Vector3 StealPlace => Swoop.Above(slot.position, slot.TransformPoint(transform.InverseTransformPoint(Middle)));
+        /// <summary>A thief has it.</summary>
+        public bool Away => Weapon != null && Weapon.Away;
         /// <summary>How much of the egg on it is shaken off, from 0 to 1. Starts again after a pause.</summary>
         public float Shaken => shake.Done;
 
@@ -91,7 +95,7 @@ namespace CouchDuck.Game.Weapons
         {
             if (slot == newSlot) return;
             slot = newSlot;
-            if (Holder != null) return;
+            if (Holder != null || Away) return;
             FlyFromHere();
             if (!gameObject.activeSelf) Land();
         }
@@ -107,6 +111,8 @@ namespace CouchDuck.Game.Weapons
             // As a child it follows the hand's last-moment tracking update, so it never lags behind.
             transform.SetParent(hand.transform, false);
             transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            // Caught on its way down from a thief.
+            transform.localScale = Vector3.one;
             Close(hand);
         }
 
@@ -133,6 +139,25 @@ namespace CouchDuck.Game.Weapons
             Holder = null;
             FlyFromHere();
             runner.Hunt.PutAway(Weapon.Id);
+        }
+
+        /// <summary>A thief has it in its claws.</summary>
+        /// <param name="middle">Where the middle of the gun goes.</param>
+        public void Carry(Vector3 middle, Quaternion facing, float size)
+        {
+            returned = 1f;
+            transform.rotation = facing;
+            transform.localScale = Vector3.one * size;
+            transform.position += middle - Middle;
+        }
+
+        /// <summary>The thief lost it, so it falls back into its slot. If nobody saw where the thief went, it is just there again.</summary>
+        public void ComeBack()
+        {
+            FlyFromHere();
+            homeSeconds = runner.Content.Controls.rescueSeconds;
+            if (!gameObject.activeSelf) Land();
+            gameObject.SetActive(true);
         }
 
         /// <summary>Shakes every hand that holds the gun. Strength from 0 to 1.</summary>
@@ -255,6 +280,8 @@ namespace CouchDuck.Game.Weapons
         {
             transform.SetParent(slot, true);
             droppedAt = new Pose(transform.localPosition, transform.localRotation);
+            droppedSize = transform.localScale.x;
+            homeSeconds = runner.Content.Controls.returnSeconds;
             returned = 0f;
         }
 
@@ -262,16 +289,18 @@ namespace CouchDuck.Game.Weapons
         {
             returned = 1f;
             transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            transform.localScale = Vector3.one;
         }
 
         void FlyHome()
         {
             if (returned >= 1f) return;
-            returned = Mathf.Min(1f, returned + Time.deltaTime / runner.Content.Controls.returnSeconds);
+            returned = Mathf.Min(1f, returned + Time.deltaTime / homeSeconds);
             var eased = Mathf.SmoothStep(0f, 1f, returned);
             transform.SetLocalPositionAndRotation(
                 Vector3.Lerp(droppedAt.position, Vector3.zero, eased),
                 Quaternion.Slerp(droppedAt.rotation, Quaternion.identity, eased));
+            transform.localScale = Vector3.one * Mathf.Lerp(droppedSize, 1f, eased);
         }
     }
 }

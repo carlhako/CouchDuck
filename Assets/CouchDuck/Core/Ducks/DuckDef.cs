@@ -37,6 +37,8 @@ namespace CouchDuck.Core.Ducks
         /// and of its flight only the speeds matter.
         /// </summary>
         public bool splats;
+        /// <summary>Flies to a gun on the couch and carries it off. Shoot it and the gun comes back.</summary>
+        public bool steals;
 
         public bool Explodes => blastReach > 0;
         public bool IsSwarm => swarm != null && swarm.birds > 0;

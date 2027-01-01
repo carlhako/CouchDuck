@@ -63,7 +63,8 @@ namespace CouchDuck.Game.Weapons
                 }
 
                 gun.MoveTo(slots[Array.IndexOf(ItemDef.Slots, slot)]);
-                gun.gameObject.SetActive(true);
+                // A stolen one comes back by itself.
+                if (!gun.Away) gun.gameObject.SetActive(true);
             }
         }
 
@@ -134,7 +135,7 @@ namespace CouchDuck.Game.Weapons
             foreach (var gun in guns)
             {
                 var grip = gun.Holder == null ? gun.transform : gun.Support == null ? gun.Foregrip : null;
-                if (!gun.isActiveAndEnabled || grip == null) continue;
+                if (!gun.isActiveAndEnabled || gun.Away || grip == null) continue;
                 var distance = Vector3.Distance(grip.position, hand.transform.position);
                 if (distance > reach) continue;
                 nearest = gun;

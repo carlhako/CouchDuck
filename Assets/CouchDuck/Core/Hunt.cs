@@ -23,6 +23,7 @@ namespace CouchDuck.Core
         readonly Wildlife wildlife;
         readonly StarJudge stars;
         readonly Bombs bombs;
+        readonly Thieves thieves;
         LevelRun level;
         Wave wave;
         double now;
@@ -42,7 +43,8 @@ namespace CouchDuck.Core
             this.content = content;
             falling = new FallingDucks(Events, content.Duck);
             wildlife = new Wildlife(content.Wildlife, wildSeed, Events);
-            bombs = new Bombs(() => weapons.Where(OnCouch), Events);
+            bombs = new Bombs(() => weapons.Where(gun => OnCouch(gun) && !gun.Away), Events);
+            thieves = new Thieves(() => weapons.Where(OnCouch), Events);
             Progress = new Progress(save);
             Upgrades = new Upgrades(content, Progress);
             FillCouch(save.couch ?? Array.Empty<string>());
@@ -172,7 +174,7 @@ namespace CouchDuck.Core
         public bool Reload(PlayerId player, int weaponId)
         {
             var weapon = weapons[weaponId];
-            if (weapon.Jammed) return false;
+            if (weapon.Jammed || weapon.Away) return false;
             if (!weapon.Reload())
             {
                 if (weapon.Loaded < weapon.Magazine) Events.Publish(new OutOfAmmo(player, weaponId, weapon.Type));
@@ -248,7 +250,7 @@ namespace CouchDuck.Core
         public bool BlastReached(DuckExploded blast, int duckId) =>
             wave != null && wave.BlastReached(blast, weapons[blast.Weapon], duckId, now);
 
-        /// <summary>A duck reached the end of its flight path, or an egg the gun it was dropped at. False if it was already dead or gone.</summary>
+        /// <summary>A duck reached the end of its flight path, or an egg or a thief its gun. A thief then goes on, and calls this again when it is out of sight. False if it was already dead or gone.</summary>
         public bool DuckGotAway(int duckId)
         {
             if (wave == null || !wave.Escape(duckId)) return false;
@@ -281,7 +283,7 @@ namespace CouchDuck.Core
         void StartNextWave()
         {
             var def = level.NextWave(out var seed);
-            wave = new Wave(def, level.Bonus, level.BossReturns, content.Duck, seed, level.Score, bombs, Events, () => ducksSoFar++);
+            wave = new Wave(def, level.Bonus, level.BossReturns, content.Duck, seed, level.Score, bombs, thieves, Events, () => ducksSoFar++);
             foreach (var weapon in weapons) weapon.Refill();
             Events.Publish(new WaveStarted(level.WaveNumber, level.WaveCount, wave.DuckCount, wave.PassMark, def.HasBoss ? def.boss : null));
         }
@@ -289,8 +291,8 @@ namespace CouchDuck.Core
         void TickWave(double seconds)
         {
             // Checked here and not in Fire, so the very last bullet still gets to hit something.
-            // Guns that stayed at home do not count.
-            if (weapons.TrueForAll(weapon => weapon.Spent || !OnCouch(weapon))) wave.Flee();
+            // Guns that stayed at home or that a thief has do not count.
+            if (weapons.TrueForAll(weapon => weapon.Spent || weapon.Away || !OnCouch(weapon))) wave.Flee();
             // A listener may already have cleared the sky.
             wave?.Tick(seconds, now);
             EndWaveIfOver();
@@ -301,6 +303,7 @@ namespace CouchDuck.Core
             if (wave == null || !wave.Over) return;
             var result = wave.Finish();
             wave = null;
+            thieves.EndWave();
             Events.Publish(result);
 
             if (result.Passed && !level.OnLastWave)

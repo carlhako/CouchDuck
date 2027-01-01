@@ -43,6 +43,7 @@ A duck that only differs in numbers, looks and sound needs no other code. Otherw
 | Turns into other ducks if nobody shoots it | `hatch` in `ducks.json`, no code. See the egg |
 | Drops something while it flies | `drop` in `ducks.json`, no code. See the bomber |
 | Flies at a gun and jams it | `splats` in `ducks.json`, no code. Only a `drop` can bring it, never a wave. See the rotten egg |
+| Steals a gun off the couch | `steals` in `ducks.json`, no code. Its feet should be where `Swoop.ClawsBelow` says. See the thief |
 | Much bigger than a duck | `SetBulk` in the builder, and `growDistance` in its flight, or it pops up out of nowhere |
 | A zigzag | `zigzagWidth`, `zigzagHeight` and `zigzagLength` in `ducks.json`, no code. See the teal |
 | Something hard on its head, so no headshots | `hardHead` in `ducks.json`, no code. See the bucket duck |

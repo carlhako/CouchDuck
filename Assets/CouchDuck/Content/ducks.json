@@ -109,6 +109,25 @@
       "flight": { "speed": 7.5, "fleeSpeed": 20 }
     },
     {
+      "id": "thief",
+      "health": 2,
+      "points": 50,
+      "steals": true,
+      "flight": {
+        "speed": 8,
+        "fleeSpeed": 30,
+        "sideDegrees": { "min": 45, "max": 60 },
+        "startDistance": { "min": 32, "max": 38 },
+        "startHeight": { "min": 7, "max": 11 },
+        "bendDegrees": { "min": -20, "max": 20 },
+        "bendDistance": { "min": 15, "max": 20 },
+        "bendHeight": { "min": 10, "max": 12 },
+        "endDistance": { "min": 60, "max": 70 },
+        "endHeight": { "min": 12, "max": 20 },
+        "shrinkDistance": 15
+      }
+    },
+    {
       "id": "golden",
       "health": 1,
       "points": 150,

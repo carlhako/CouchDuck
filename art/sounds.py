@@ -598,6 +598,52 @@ def gun_clean(rng):
     return track
 
 
+def sneaky(name, speed):
+    """Through clenched teeth: a quack that is trying to be quiet, and then a second one that does not."""
+    voice = thin(cut(name, speed=speed), 520)
+    track = silence(len(voice) / RATE + 0.2)
+    add(track, voice, gain=0.45)
+    add(track, press(voice, 2), at=0.17, gain=0.85)
+    return track
+
+
+def thief_quack_1(rng):
+    return sneaky("quack_1", 1.22)
+
+
+def thief_quack_2(rng):
+    return sneaky("quack_2", 1.27)
+
+
+def thief_quack_3(rng):
+    return sneaky("quack_3", 1.2)
+
+
+def thief_quack_4(rng):
+    """It knows what it is going to do."""
+    return thin(cut("quack_laugh", speed=1.25), 420)
+
+
+def gun_stolen(rng):
+    """Claws on metal, a yank out of the slot, and a laugh."""
+    track = silence(1.7)
+    add(track, cut("reload_rifle", 0.05, 0.14, 1.25), gain=0.8)
+    add(track, cut("pump", 0.045, 0.1, 1.5), at=0.1, gain=0.6)
+    add(track, cut("whoosh", 0.0, 0.4, 1.1), at=0.16, gain=0.6)
+    add(track, press(thin(cut("quack_laugh", speed=1.25), 420), 2), at=0.3, gain=0.85)
+    return track
+
+
+def gun_back(rng):
+    """Home again: a swish, a solid clunk in the slot, and a small bell, like for a gun that is clean again."""
+    track = silence(1.0)
+    add(track, cut("whoosh", 0.0, 0.3, 1.2), gain=0.5)
+    add(track, tone(0.15, 0.04, 190, 70, 0.03), at=0.2, gain=0.8)
+    add(track, cut("reload_rifle", 0.05, 0.12, 0.9), at=0.2, gain=0.8)
+    add(track, thin(cut("counter_bell", 0.0, 0.5, 1.5), 900), at=0.32, gain=0.35)
+    return track
+
+
 def duck_pop(rng):
     """Bursts: a thump, feathers and wet bits, and half a quack that never gets finished."""
     track = silence(0.8)
@@ -834,6 +880,7 @@ SOUNDS = {
     bomber_quack_1: 0.52, bomber_quack_2: 0.52, bomber_quack_3: 0.52, bomber_quack_4: 0.52,
     rotten_quack_1: 0.4, rotten_quack_2: 0.4, rotten_quack_3: 0.4, rotten_quack_4: 0.4,
     gun_splat: 0.68, gun_stuck: 0.5, gun_clean: 0.55,
+    thief_quack_1: 0.5, thief_quack_2: 0.5, thief_quack_3: 0.5, thief_quack_4: 0.5, gun_stolen: 0.62, gun_back: 0.58,
     duck_clang: 0.6, duck_bang: 0.65, bonus_hit: 0.55,
     duck_pop: 0.55, duck_drop: 0.6, duck_thud: 0.65, duck_splash: 0.6, duck_splat: 0.68,
     critter_hit: 0.6,

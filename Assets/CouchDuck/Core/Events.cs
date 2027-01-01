@@ -89,6 +89,39 @@ namespace CouchDuck.Core
             (Player, Weapon, WeaponType) = (player, weapon, weaponType);
     }
 
+    /// <summary>A thief took this gun off the couch. It is gone until WeaponReturned.</summary>
+    public readonly struct WeaponStolen
+    {
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        /// <summary>Who has it.</summary>
+        public readonly int Duck;
+        public readonly string DuckType;
+        public WeaponStolen(int weapon, string weaponType, int duck, string duckType) =>
+            (Weapon, WeaponType, Duck, DuckType) = (weapon, weaponType, duck, duckType);
+    }
+
+    /// <summary>A thief came for this gun, but somebody holds it, or it is the last one. The thief leaves with nothing.</summary>
+    public readonly struct TheftFailed
+    {
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        public readonly int Duck;
+        public readonly string DuckType;
+        public TheftFailed(int weapon, string weaponType, int duck, string duckType) =>
+            (Weapon, WeaponType, Duck, DuckType) = (weapon, weaponType, duck, duckType);
+    }
+
+    /// <summary>A stolen gun is back in its slot, with the rounds that were in it.</summary>
+    public readonly struct WeaponReturned
+    {
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        /// <summary>The thief that was shot, or -1 if it got away and the wave is over.</summary>
+        public readonly int Duck;
+        public WeaponReturned(int weapon, string weaponType, int duck) => (Weapon, WeaponType, Duck) = (weapon, weaponType, duck);
+    }
+
     /// <summary>Ready for the next shot, if there is a round left in it.</summary>
     public readonly struct WeaponPumped
     {
@@ -130,7 +163,7 @@ namespace CouchDuck.Core
         public readonly int From;
         /// <summary>It does not fly its own way, but leads the swarm it comes out of.</summary>
         public readonly bool Leads;
-        /// <summary>The gun that this egg was dropped at, or -1 for everything that does not fly at a gun.</summary>
+        /// <summary>The gun that this egg was dropped at, or that this thief is after. -1 for everything that does not fly at a gun.</summary>
         public readonly int Target;
         public DuckSpawned(int duck, string duckType, int pathSeed, float speed, int from, bool leads, int target) =>
             (Duck, DuckType, PathSeed, Speed, From, Leads, Target) = (duck, duckType, pathSeed, speed, from, leads, target);

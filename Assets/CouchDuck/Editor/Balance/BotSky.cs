@@ -16,6 +16,8 @@ namespace CouchDuck.Editor.Balance
     {
         // In the hands of somebody who aims.
         static readonly Vector3 Guns = new Vector3(0f, 1f, 0.5f);
+        // On the couch, between the armrest and the holsters.
+        static readonly Vector3 Slot = new Vector3(0.4f, 0.9f, 0.3f);
 
         readonly Hunt hunt;
         readonly GameContent content;
@@ -41,6 +43,12 @@ namespace CouchDuck.Editor.Balance
             events.Subscribe<DuckEscaped>(escaped => Leave(escaped.Duck));
             events.Subscribe<EggHatched>(hatched => Leave(hatched.Duck));
             events.Subscribe<WeaponSplatted>(splat => Leave(splat.Duck));
+            events.Subscribe<WeaponStolen>(theft =>
+            {
+                known[theft.Duck].Robber = true;
+                known[theft.Duck].GetAway();
+            });
+            events.Subscribe<TheftFailed>(theft => known[theft.Duck].GetAway());
             events.Subscribe<BossDrivenOff>(off => Leave(off.Duck));
             events.Subscribe<DucksFled>(_ => flying.ForEach(duck => duck.Flee()));
             events.Subscribe<DuckFrozen>(frozen => known[frozen.Duck].Freeze(frozen.Seconds, frozen.SlowTo));
@@ -68,7 +76,9 @@ namespace CouchDuck.Editor.Balance
         {
             var def = content.Duck(spawned.DuckType);
             var from = spawned.From >= 0 ? known[spawned.From].Hatch : (Vector3?)null;
-            var route = spawned.Target < 0 ? (IRoute)new FlightPath(def.flight, spawned.PathSeed, from) : new EggDrop(from.Value, () => Guns);
+            IRoute route = null;
+            if (!def.splats) route = new FlightPath(def.flight, spawned.PathSeed, from);
+            if (spawned.Target >= 0) route = def.splats ? (IRoute)new EggDrop(from.Value, () => Guns) : new Swoop(route.At(0f).position, () => Slot);
             var duck = new BotDuck(spawned.Duck, def, shapes[def.id], route, spawned.Speed) { Target = spawned.Target };
             flying.Add(duck);
             known.Add(duck.Id, duck);

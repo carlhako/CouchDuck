@@ -50,7 +50,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired ShotLanded KillStreak DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled AchievementEarned StarEarned WeaponSplatted WeaponStuck WeaponCleaned`. Later: `DuckLanded`
+Events now: `ShotFired ShotLanded KillStreak DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled AchievementEarned StarEarned WeaponSplatted WeaponStuck WeaponCleaned WeaponStolen TheftFailed WeaponReturned`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -61,6 +61,12 @@ A rotten egg is a small duck with `splats` in `ducks.json`, so aiming, aim help,
 `Bombs` (Core) picks the gun when the egg is dropped, and `DuckSpawned` carries it as `Target`. `EggDrop` is its way there, an `IRoute` like `FlightPath`, and follows the gun when it moves.
 When it arrives, the flock calls `Hunt.DuckGotAway` like for any duck. Core then jams the gun and says `WeaponSplatted` in place of `DuckEscaped`.
 `ShakeGesture` watches the tip of a jammed gun and ends in `Hunt.Shake`. With the mouse, press R twice. `GunEgg` shows the egg, `EggSplats` does the slime, the noise and the vibration.
+
+## Ducks that steal a gun
+A duck with `steals` in `ducks.json`. `Thieves` (Core) picks the gun when it comes up, and `DuckSpawned` carries it as `Target`. -1 means there is none to get, and then it flies like any duck.
+It has two ways, both an `IRoute`: `Swoop` to the slot, and `Getaway` out again. At the end of the first one the flock calls `Hunt.DuckGotAway` like for an egg. Core answers with `WeaponStolen` or `TheftFailed`, and the duck goes on.
+The second time it really got away. `WeaponReturned` comes when it is shot, or when the wave is over. Meanwhile `Weapon.Away` is true, and the gun does nothing, also not for its twins.
+`StolenGuns` hangs the gun under the duck and plays the sounds. The gun never becomes a child of the duck, because ice and soot paint everything in there.
 
 ## What happened in a game
 `PlayLog` writes every level, wave and boss to the log of the game, `AppData/LocalLow/CouchDuck/CouchDuck/Player.log`. Look there first when the owner saw something odd: search for `CouchDuck:`.
@@ -99,7 +105,7 @@ What he said is in the log: search for `CouchDuck: voice`.
 ## The balance bot
 `tools/balance.ps1` runs `Editor/Balance` in the editor, without playing the scene. `BotGame` plays one level with a real `Hunt`, the real `FlightPath` and `Crowd`, and the hit
 shapes out of the scene. `BotSky` and `BotGun` do again what `DuckFlock`, `DuckSpecials`, `Explosions`, `CrowdBoss`, `Gun` and `ShotCaster` do in the scene, so change them together.
-`BotPlayer` decides what to shoot at, and has to learn every boss with rules of its own. `BotSkill` says how good it is, set by the logged games of the owner.
+`BotPlayer` decides what to shoot at, and has to learn every boss with rules of its own. It only holds the kind of gun it shoots with, so thieves can get the others. `BotSkill` says how good it is, set by the logged games of the owner.
 `BotCareer` plays from the first level to the last and buys guns on the way, for the prices.
 `-Level nightmare` shows how hard the nightmares are with everything, `-Level nightmare-new` what somebody earns there who just beat the boss of that chapter.
 

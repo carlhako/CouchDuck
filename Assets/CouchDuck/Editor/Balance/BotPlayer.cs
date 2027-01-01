@@ -30,16 +30,26 @@ namespace CouchDuck.Editor.Balance
             (this.hunt, this.content, this.sky, this.skill, random) = (hunt, content, sky, skill, new System.Random(seed));
             grips = guns.GroupBy(gun => gun.Type).OrderBy(kind => System.Array.IndexOf(skill.Favourites, kind.Key)).Select(kind => kind.ToArray()).ToList();
             first %= grips.Count;
-            foreach (var gun in grips.SelectMany(gun => gun)) hunt.PickUp(PlayerId.First, gun.Id);
+            Take(first);
             hunt.Events.Subscribe<WaveStarted>(_ =>
             {
-                (grip, busy) = (first, 0f);
+                Take(first);
+                busy = 0f;
                 mood = 1f + skill.Moods * (2f * Next - 1f);
             });
         }
 
         float Next => (float)random.NextDouble();
-        Weapon[] Hands => grips[grip];
+        // Without one that a thief has.
+        Weapon[] Hands => grips[grip].Where(gun => !gun.Away).ToArray();
+
+        // The others wait on the couch, where a thief can get them.
+        void Take(int next)
+        {
+            foreach (var gun in grips[grip].Where(gun => gun.InHand)) hunt.PutAway(gun.Id);
+            grip = next;
+            foreach (var gun in Hands) hunt.PickUp(PlayerId.First, gun.Id);
+        }
 
         public void Play(float seconds)
         {
@@ -95,9 +105,10 @@ namespace CouchDuck.Editor.Balance
                 if (gun.Loaded < gun.Magazine && gun.Reserve > 0) loaded |= hunt.Reload(PlayerId.First, gun.Id);
             if (loaded) busy = skill.ReloadSeconds;
             if (loaded || !NoLoadLeft()) return;
-            var other = grips.FindIndex(guns => guns.Any(gun => !gun.Spent));
+            var other = grips.FindIndex(guns => guns.Any(gun => !gun.Spent && !gun.Away));
             if (other < 0) return;
-            (grip, busy) = (other, skill.SwapSeconds);
+            Take(other);
+            busy = skill.SwapSeconds;
         }
 
         /// <summary>The best thing to aim at right now, the exact place, and whether to shoot at it yet.</summary>
@@ -128,6 +139,8 @@ namespace CouchDuck.Editor.Balance
             if (duck.Def.IsEgg) return boss != null && Vector3.Distance(duck.At, boss.At) < duck.Def.blastReach ? 4f : 1f;
             // An egg for a gun on the couch can wait until that gun is needed.
             if (duck.Def.splats) return Hands.Any(gun => gun.Id == duck.Target) ? 1f : -100f;
+            // It has something of yours, or will have soon.
+            if (duck.Def.steals) return duck.Robber ? 1.5f : duck.Target >= 0 ? 0.5f : 0f;
             // The others pay, but only the boss counts.
             if (boss != null && AmmoLeft() < 0.5f) return -100f;
             return duck.Def.points >= 100 ? 1f : duck.Def.Explodes ? 0.3f : 0f;
@@ -149,9 +162,12 @@ namespace CouchDuck.Editor.Balance
             return targets.Count == 0 ? (boss.At, false, -100f) : (targets.OrderBy(at => Vector3.Angle(aim, at - BotGun.Eye)).First(), true, 5f);
         }
 
+        // Without what is loaded in a twin, which only counts as spare while nobody holds it.
+        static int Spare(Weapon[] kind) => kind[0].Reserve - kind.Skip(1).Where(twin => !twin.InHand && !twin.Away).Sum(twin => twin.Loaded);
+
         float AmmoLeft()
         {
-            var guns = grips.Select(kind => ((float)(kind.Sum(gun => gun.Loaded) + kind[0].Reserve), (float)kind.Length * kind[0].Stats.ammoPerWave)).ToList();
+            var guns = grips.Select(kind => ((float)(kind.Sum(gun => gun.Loaded) + Spare(kind)), (float)kind.Length * kind[0].Stats.ammoPerWave)).ToList();
             return guns.Sum(gun => gun.Item1) / guns.Sum(gun => gun.Item2);
         }
     }

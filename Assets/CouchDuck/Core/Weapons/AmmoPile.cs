@@ -44,6 +44,6 @@ namespace CouchDuck.Core.Weapons
             return taken;
         }
 
-        bool Lends(Weapon twin, Weapon gun) => twin != gun && !twin.InHand && onCouch(twin);
+        bool Lends(Weapon twin, Weapon gun) => twin != gun && !twin.InHand && !twin.Away && onCouch(twin);
     }
 }

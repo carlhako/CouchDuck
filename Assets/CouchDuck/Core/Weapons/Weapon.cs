@@ -34,6 +34,8 @@ namespace CouchDuck.Core.Weapons
         public bool NeedsPump { get; private set; }
         /// <summary>Full of egg. It does not fire or reload until somebody shakes it clean. It still has its rounds, so it is not spent.</summary>
         public bool Jammed { get; private set; }
+        /// <summary>A thief has it. It is no use to anybody, not even to its twins.</summary>
+        public bool Away { get; internal set; }
         /// <summary>Not a single round left for this wave.</summary>
         public bool Spent => Loaded == 0 && Reserve == 0;
 
@@ -52,7 +54,7 @@ namespace CouchDuck.Core.Weapons
         /// <param name="held">The trigger was already down. Only an automatic gun cares, and it clicks just once when it runs dry.</param>
         internal TriggerResult PullTrigger(double now, bool held)
         {
-            if (now + Slack < nextShotAt || (held && !Stats.automatic)) return TriggerResult.Ignored;
+            if (Away || now + Slack < nextShotAt || (held && !Stats.automatic)) return TriggerResult.Ignored;
             if (Loaded == 0 || NeedsPump || Jammed)
             {
                 if (held && clicked) return TriggerResult.Ignored;

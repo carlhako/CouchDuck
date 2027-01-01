@@ -31,6 +31,7 @@ namespace CouchDuck.Editor
                 GooseBuilder.BuildEgg(root),
                 EggBuilder.BuildBomber(root),
                 EggBuilder.BuildRotten(root),
+                ThiefBuilder.Build(root),
                 CrowdBuilder.BuildLeader(root),
                 CrowdBuilder.BuildBoss(root),
             });
@@ -41,6 +42,7 @@ namespace CouchDuck.Editor
             root.gameObject.AddComponent<DuckEffects>().Configure(flock, feathers, speakers,
                 BuildParts.Sound("duck_pop"), BuildParts.Sound("duck_drop"), BuildParts.Sound("duck_thud"), BuildParts.Sound("duck_splash"));
             AddClangs(runner, flock);
+            ThiefBuilder.AddEffects(runner, armoury, flock);
             SpecialsBuilder.Add(runner, flock);
             AirshipBuilder.AddEffects(runner, flock);
             GooseBuilder.AddEffects(runner, flock, feathers, weather);

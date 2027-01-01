@@ -195,6 +195,9 @@ namespace CouchDuck.Tests
         });
 
         [Test]
+        public void A_theft_can_be_heard() => WithScene(scene => Assert.That(Find<StolenGuns>(scene).Sounds, Has.All.Not.Null));
+
+        [Test]
         public void Only_the_pistols_spin_on_a_finger() => WithScene(scene =>
         {
             var content = TestContent.Real();
