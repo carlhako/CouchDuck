@@ -123,6 +123,8 @@ Planned on 2027-01-01, not begun. Start it only when the owner says so. Somethin
 The normal levels and bosses stay as they are for the testers, so everything harder goes in here.
 - [ ] Stars: up to three per level, for passing, for accuracy and for a challenge of that level, like "pistols only". Shown on the TV and kept in the save file
 - [ ] Nightmare mode: beat a chapter to unlock a harder version of its levels, with faster ducks, nastier mixes and higher pass marks. The balance bot plays them too
+- [ ] Bomber: a duck that drops eggs at the couch. Shoot them in the air, or they splat on a gun and jam it until you shake it clean
+- [ ] Thief: a duck that grabs a gun off the couch. Shoot it before it gets away, or that gun is gone for the wave
 - [ ] Nightmare bosses: each of the three gets a new trick. Made to be hard with fully upgraded guns
 - [ ] Endless mode: waves get harder until you fail, with your best score on the TV
 - [ ] Long-range mode: tiny ducks far away and wind, made for the sniper rifle

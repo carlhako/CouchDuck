@@ -232,7 +232,7 @@ The owner asked for this. The game counts, for each kind of gun: shots, how many
 - Everyone on the couch works on the same list, but accuracy and shots in a row are looked at for each player.
 
 ## Replay
-Planned for M9, nothing of it is built. The owner picked these four, the details are proposed.
+Planned for M9, nothing of it is built. The owner picked all of these, the details are proposed.
 
 **Stars:** up to three per level, and nightmare levels have their own.
 - One for passing, one for accuracy, one for a challenge of that level, like "pistols only" or "no reloads in wave 2". Each can be earned in a different try, but only in one that passes.
@@ -244,6 +244,12 @@ Planned for M9, nothing of it is built. The owner picked these four, the details
 - Faster ducks, nastier mixes and higher pass marks. The normal levels do not change.
 - It is made for finished guns, and pays more than the normal level. How much is decided with the balance bot, so that it does not spoil the prices.
 - Every boss gets a new trick. The targets of the Duck Blimp open and close. The Flock has false leaders, and shooting one makes the birds close up. Mother Goose sometimes takes a deep breath and does not honk.
+
+**Ducks that fight back:** the first ducks that do something to you. They come in nightmare levels and in endless mode, not in the normal levels.
+- **Bomber:** drops eggs at the couch. Shoot an egg in the air and it is gone. Otherwise it splats on a gun, in your hand or on the couch, and that gun is jammed until you shake it clean. Its eggs look different from those of Mother Goose, which hatch.
+- **Thief:** grabs a gun off the couch and flies away with it. Shoot it before it gets away and the gun goes back to its slot. Otherwise that gun is gone until the wave ends, with the rounds in it.
+- The thief never takes a gun you hold, and never your last one, so you can always go on shooting. A jammed gun does not count as empty.
+- You hear and see both coming, from the front like every duck. An egg never splats on your face or hides the view.
 
 **Endless mode:** one wave after the other, each harder than the last, until you miss a pass mark. Opens when you beat the first chapter.
 - Ammo refills with every wave, like in a level. The best score and the wave you reached are on the TV and in the save file.
