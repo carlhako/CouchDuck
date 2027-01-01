@@ -17,19 +17,32 @@ all the time, so this is not for kids. Levels 11 to 15 are a
 thunderstorm with soft lightning flashes. The voice is made with AI.
 
 
-START THE GAME
-1. Right-click the zip and choose "Extract All". Do not start the game
-   from inside the zip, that does not work.
-2. Connect your headset to the PC first:
-   - Quest: start Quest Link (cable or Air Link) and wait until you see
-     the Link home in the headset.
-   - Other headsets: start SteamVR.
-3. Open the CouchDuck folder and double-click CouchDuck.exe.
-4. Windows may say "Windows protected your PC", because this small game
+START THE GAME ON A QUEST
+1. Right-click the zip and choose "Extract All". Put the folder where it
+   can stay, because Quest Link remembers the game by its place. Do not
+   start the game from inside the zip, that does not work.
+2. Put on the headset and start Quest Link (cable or Air Link). Wait
+   until you see the Link home.
+3. In the bar at the bottom of the Link home, open the view of your PC
+   screen (the button with a monitor).
+4. On that screen, open the CouchDuck folder and double-click
+   CouchDuck.exe. You can also do this step on the PC itself, as long as
+   Link is running in the headset.
+5. Windows may say "Windows protected your PC", because this small game
    is not signed. Click "More info", then "Run anyway". If you would
    rather not, that is fine too: just do not run it.
-5. Put on the headset, sit down and look straight ahead. Click a
-   thumbstick to put yourself in the middle of the couch.
+6. The game opens in the headset. Sit down, look straight ahead and
+   click a thumbstick to put yourself in the middle of the couch.
+
+You only do this once. From then on Couch Duck is in the menu of Quest
+Link with your other PC games, and you can start it from there. If you
+move or rename the folder, run CouchDuck.exe once more.
+
+
+START THE GAME ON ANOTHER HEADSET
+Extract the zip, start SteamVR, then double-click CouchDuck.exe. Nobody
+has tried this yet, so please tell us how it goes.
+
 
 To stop, take off the headset and close the CouchDuck window on the PC.
 Your progress is saved by itself.
@@ -80,6 +93,9 @@ IF SOMETHING GOES WRONG
   Quest: in the Meta Quest Link app on the PC, look in Settings, General
   for "OpenXR Runtime" and make Meta Quest Link the active one.
   Others: in SteamVR, look in Settings, OpenXR and do the same.
+- Quest Link will not open the game, or it is not in the menu: in the
+  Meta Quest Link app on the PC, look in Settings, General and allow
+  "Unknown Sources". Then run CouchDuck.exe once more while Link is on.
 - You sit too high, too low or crooked: sit how you want to play, look
   straight ahead and click a thumbstick.
 - It stutters: close other programs, and tell us which graphics card you

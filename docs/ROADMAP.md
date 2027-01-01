@@ -119,7 +119,7 @@ One gruff, cocky action hero voice, made with AI, comments on how you shoot. See
 - [ ] Settings: handedness, seat height, aim help, volume, blood on or off, voice on, clean or off
 - [ ] Short tutorial in level 1
 - [x] Windows build script: `tools/release.ps1`. Made early, for a beta test by a friend
-- [ ] GitHub Release for 1.0, README with video. 0.1.0 is out as a test version
+- [ ] GitHub Release for 1.0, README with video. 0.1.0 and 0.9.0 are out as test versions
 
 **Try it:** a friend downloads and plays it without help.
 

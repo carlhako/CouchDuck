@@ -32,7 +32,7 @@ namespace CouchDuck.Editor
         {
             PlayerSettings.companyName = "CouchDuck";
             PlayerSettings.productName = "CouchDuck";
-            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.bundleVersion = "0.9.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.couchduck.couchduck");
             PlayerSettings.runInBackground = true;
             // A normal window on the PC, so you can close it after taking off the headset.
