@@ -34,6 +34,7 @@ namespace CouchDuck.Editor
             BuildParts.Model("tv", root).localRotation = Quaternion.Euler(0f, 180f, 0f);
             BuildParts.Box("Power light", body, PowerLight, new Vector3(0.016f, 0.016f, 0.012f), BuildParts.Glow("TV light", new Color(1f, 0.16f, 0.1f)));
 
+            TvFont.Build();
             var texture = Texture();
             var document = root.gameObject.AddComponent<UIDocument>();
             document.panelSettings = Panel(texture);

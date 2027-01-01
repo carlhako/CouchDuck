@@ -1,5 +1,12 @@
 @import url("unity-theme://default");
 
+/* All letters are drawn in advance by TvFont, with bold ones in a font of their own. Only the standard generator can use those.
+   The advanced one, which Unity takes by default, draws them during the game and sometimes damages them. */
+:root {
+    -unity-font-definition: url("project://database/Assets/CouchDuck/Settings/TV%20font.asset");
+    -unity-text-generator: standard;
+}
+
 /* The looks of the TV. The screen is 1024 by 640. Nothing smaller than 30, so it reads well in the headset. */
 .screen {
     flex-grow: 1;

@@ -19,7 +19,8 @@ namespace CouchDuck.Game.Boot
             return new LevelDef { id = level.id, name = level.name, look = level.look, restSeconds = level.restSeconds, waves = level.waves.Skip(skipped).ToArray() };
         }
 
-        static string After(string name, IReadOnlyList<string> arguments) =>
+        /// <summary>What comes after that argument, or null.</summary>
+        public static string After(string name, IReadOnlyList<string> arguments) =>
             arguments.SkipWhile(argument => argument != name).Skip(1).FirstOrDefault();
     }
 }

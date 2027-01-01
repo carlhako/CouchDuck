@@ -55,8 +55,10 @@ function Build-Game($Name) {
 # Only for Build-Game: plays the built game with the mouse for a few seconds, starting at a boss. Some mistakes only show outside the editor.
 function Test-Build($Exe, $Level, $Wave, $Boss) {
     $log = Join-Path $OutDir "build_$Boss.log"
+    $tv = Join-Path $OutDir "tv_$Boss.png"
     Set-Content $log ''
-    $game = Start-Process $Exe -ArgumentList "-mouse -level $Level -wave $Wave -logFile `"$log`"" -PassThru
+    Remove-Item $tv -ErrorAction SilentlyContinue
+    $game = Start-Process $Exe -ArgumentList "-mouse -level $Level -wave $Wave -tvPicture `"$tv`" -logFile `"$log`"" -PassThru
     try {
         $end = (Get-Date).AddSeconds(30)
         do {
@@ -77,6 +79,44 @@ function Test-Build($Exe, $Level, $Wave, $Boss) {
     # OpenXR reports a missing headset as an exception too, on lines that start with [XR].
     $errors = @(Select-String $log -Pattern '^\w*(Exception|Error): ')
     if ($errors) { throw "the built game has $($errors.Count) errors, see $log. The first: $($errors[0].Line)" }
+    Test-Tv $tv (Join-Path $PSScriptRoot "tv\$Boss.png")
+}
+
+# Only for Test-Build: compares what was on the TV with a picture where all letters are right. Once every second letter was missing, and the log knew nothing.
+# After changing the looks of the TV or the name of a boss level: look at the new picture, and if it is right copy it over the old one.
+function Test-Tv($Picture, $Good) {
+    if (-not (Test-Path $Picture)) { throw 'the built game saved no picture of its TV' }
+    if (-not (Test-Path $Good)) { throw "there is no $Good to compare with $Picture" }
+    if (-not ('TvCompare' -as [type])) {
+        Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+using System; using System.Drawing;
+public static class TvCompare {
+    // The red dot shows where the mouse points, so it can be anywhere.
+    const int DotSize = 40;
+    public static int DifferentPixels(string one, string other) {
+        using (var a = new Bitmap(one)) using (var b = new Bitmap(other)) {
+            if (a.Size != b.Size) return int.MaxValue;
+            Point dotA = Dot(a), dotB = Dot(b);
+            var count = 0;
+            for (var y = 0; y < a.Height; y++) for (var x = 0; x < a.Width; x++)
+                if (Math.Abs(a.GetPixel(x, y).G - b.GetPixel(x, y).G) > 80 && !Near(dotA, x, y) && !Near(dotB, x, y)) count++;
+            return count;
+        }
+    }
+    static bool Near(Point dot, int x, int y) { return Math.Abs(dot.X - x) < DotSize && Math.Abs(dot.Y - y) < DotSize; }
+    static Point Dot(Bitmap picture) {
+        for (var y = 0; y < picture.Height; y++) for (var x = 0; x < picture.Width; x++) {
+            var c = picture.GetPixel(x, y);
+            if (c.R > 200 && c.G < 70 && c.B < 70) return new Point(x, y);
+        }
+        return new Point(-1000, -1000);
+    }
+}
+'@
+    }
+    # The smallest letter on these pages has more than 200.
+    $different = [TvCompare]::DifferentPixels($Picture, $Good)
+    if ($different -gt 100) { throw "the TV in the built game looks wrong ($different pixels), compare $Picture with $Good" }
 }
 
 # Only for Build-Game: starts the build and waits until it is done.

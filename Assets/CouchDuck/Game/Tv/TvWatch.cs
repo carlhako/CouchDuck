@@ -26,7 +26,7 @@ namespace CouchDuck.Game.Tv
         readonly TvHealth health = new TvHealth();
         FontAsset font;
         float nextLook = SecondsBetweenLooks;
-        bool looking;
+        bool looking, sawText;
 
         public RenderTexture Picture => picture;
 
@@ -54,7 +54,10 @@ namespace CouchDuck.Game.Tv
             if (this == null) return;
             looking = false;
             if (request.hasError) return;
-            var cure = health.Look(HasText(request.GetData<Color32>()), out var news);
+            var hasText = HasText(request.GetData<Color32>());
+            if (hasText && !sawText) TvPicture.SaveIfAsked(picture);
+            sawText |= hasText;
+            var cure = health.Look(hasText, out var news);
             if (news == null) return;
             Debug.LogFormat(cure == TvCure.None ? LogType.Log : LogType.Warning, LogOption.NoStacktrace, this, "CouchDuck: {0}",
                 cure == TvCure.None ? news : $"{news}. {screen.Describe()}, picture {picture.width}x{picture.height}, {SystemInfo.graphicsDeviceType}, "
@@ -75,7 +78,7 @@ namespace CouchDuck.Game.Tv
             if (cure == TvCure.NewPage) screen.Redraw();
             if (cure == TvCure.NewScreen) screen.Restart();
             if (cure != TvCure.NewFont) return;
-            // The TV has no font of its own, Unity reads this one from Windows by itself. Now it has to do that again.
+            // Not the font from Tv.tss again, but one that Unity reads from Windows and draws by itself.
             if (font == null) font = FontAsset.CreateFontAsset("Arial", "Regular");
             if (font != null) screen.Use(font);
         }

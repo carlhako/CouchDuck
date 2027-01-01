@@ -81,12 +81,15 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
   Looked at again on 2026-12-31, cause still not found. In the pictures the background of the page is there and only the text is missing, both times in The Flock's level.
   52 more starts of the built game (alone, in groups, on one core, as a fresh copy, up to 30 seconds) and 2,592 rebuilds of the screen in the editor were all fine.
   Ruled out: the glass shader, the picture being blurred away, Unity clearing the font as unused, and a font file that cannot be read (that one writes errors in the log).
-  Good to know: the TV has no font of its own, it reads Arial from Windows at every start.
+  Good to know: until 0.9.0 the TV had no font of its own, it read Arial from Windows at every start.
   Since then `TvWatch` looks for text on the TV once a second. If there is none it writes what it knows in the log and tries to bring it back.
   When it happens again, search `Player.log` for `CouchDuck: the TV`: the cure that helped tells where to look. Only faked faults were seen so far
   One cause was found and fixed on 2027-01-01, see the next point. It is not proven to be this one: it was only seen with errors in the log. Tick this when the TV stayed fine for a good while
 - [x] The TV could break while the game starts. Unity has one list of style names without a lock. The main thread filled it from `Tv.tss` while the loading thread added the name of `UIDocument`.
   A build with a probe in that list showed them collide in 7 of 7 starts. It rarely did damage, once in 17 starts, but then UI Toolkit was broken until the next start. `TvStart` now adds that name before the scene loads: no collision in 6 of 6 starts
+- [x] Broken letters on the TV. The owner saw it in two versions, 0.9.0 was one: every second letter was missing (those with an even number) and the others all had the same width.
+  It was never caught in a test, not in 20 starts of 0.9.0. Likely cause: Unity draws letters when they are first needed, with lists that have no lock. Since 0.9.1 `TvFont` draws them all in advance, so that no longer happens in the game.
+  Not proven, so if it comes back, it is something else
 - [x] Third boss: Mother Goose. Only shots into her open beak while she honks count, or an egg that explodes next to her. She flees once and comes back with a black eye. It is the new level `storm-5`, "The Goose". Her fight takes about 4 ms per frame, measured like the 60 ducks in M4
 - [x] 15 levels, on the TV one chapter at a time. New are `sunset-3`, `sunset-4` and `storm-1` to `storm-4`, see the list in DESIGN. `dawn-2` and `dawn-3` have the look `dawn` again
 - [x] Balance bot: `tools/balance.ps1` plays every level by the real rules in under a minute. It aims about like the owner
@@ -119,7 +122,7 @@ One gruff, cocky action hero voice, made with AI, comments on how you shoot. See
 - [ ] Settings: handedness, seat height, aim help, volume, blood on or off, voice on, clean or off
 - [ ] Short tutorial in level 1
 - [x] Windows build script: `tools/release.ps1`. Made early, for a beta test by a friend
-- [ ] GitHub Release for 1.0, README with video. 0.1.0 and 0.9.0 are out as test versions
+- [ ] GitHub Release for 1.0, README with video. 0.1.0, 0.9.0 and 0.9.1 are out as test versions
 
 **Try it:** a friend downloads and plays it without help.
 
