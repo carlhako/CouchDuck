@@ -7,6 +7,8 @@ namespace CouchDuck.Game.Tv
     public sealed class TvPage
     {
         public string Title = "";
+        /// <summary>About a nightmare level, so everything is red.</summary>
+        public bool Nightmare;
         /// <summary>Top right, small.</summary>
         public string Corner = "";
         /// <summary>The one thing to see from the corner of your eye.</summary>

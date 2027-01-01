@@ -221,5 +221,243 @@
         { "boss": "goose", "duck": "egg", "count": 14, "groupSize": 2, "secondsBetweenGroups": 6, "duckSpeed": 1.15 }
       ]
     }
+  ],
+  "nightmares": [
+    {
+      "id": "dawn-1-nightmare",
+      "nightmareOf": "dawn-1",
+      "name": "First light",
+      "look": "dawn",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 60,
+      "challenge": { "task": "Hit every duck in one wave", "kind": "perfect", "goal": 1 },
+      "waves": [
+        { "duck": "mallard", "count": 18, "passMark": 12, "groupSize": 2, "secondsBetweenGroups": 2, "duckSpeed": 1.25 },
+        { "duck": "mallard", "guest": "teal", "guestEvery": 4, "count": 22, "passMark": 13, "groupSize": 2, "secondsBetweenGroups": 2.2, "duckSpeed": 1.25 },
+        { "duck": "mallard", "guest": "teal", "guestEvery": 3, "count": 26, "passMark": 16, "groupSize": 3, "secondsBetweenGroups": 3, "duckSpeed": 1.3 }
+      ]
+    },
+    {
+      "id": "dawn-2-nightmare",
+      "nightmareOf": "dawn-2",
+      "name": "Double up",
+      "look": "dawn",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 60,
+      "challenge": { "task": "15 shots in a row without a miss", "kind": "inARow", "goal": 15 },
+      "waves": [
+        { "duck": "mallard", "guest": "teal", "guestEvery": 2, "count": 20, "passMark": 13, "groupSize": 2, "secondsBetweenGroups": 2.5, "duckSpeed": 1.25 },
+        { "duck": "mallard", "guest": "teal", "guestEvery": 2, "count": 24, "passMark": 15, "groupSize": 4, "secondsBetweenGroups": 3.8, "duckSpeed": 1.25 },
+        { "duck": "mallard", "guest": "bucket", "guestEvery": 4, "count": 28, "passMark": 18, "groupSize": 4, "secondsBetweenGroups": 3.8, "duckSpeed": 1.3 }
+      ]
+    },
+    {
+      "id": "dawn-3-nightmare",
+      "nightmareOf": "dawn-3",
+      "name": "Rush hour",
+      "look": "dawn",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 60,
+      "challenge": { "task": "Kill 6 ducks with a headshot", "kind": "headshots", "goal": 6 },
+      "waves": [
+        { "duck": "mallard", "guest": "teal", "guestEvery": 5, "count": 26, "passMark": 17, "groupSize": 1, "secondsBetweenGroups": 0.85, "duckSpeed": 1.25 },
+        { "duck": "mallard", "guest": "teal", "guestEvery": 3, "count": 26, "passMark": 16, "groupSize": 4, "secondsBetweenGroups": 3.2, "duckSpeed": 1.2 },
+        { "duck": "mallard", "guest": "bucket", "guestEvery": 6, "count": 32, "passMark": 21, "groupSize": 5, "secondsBetweenGroups": 3.8, "duckSpeed": 1.25 }
+      ]
+    },
+    {
+      "id": "dawn-4-nightmare",
+      "nightmareOf": "dawn-4",
+      "name": "Small fry",
+      "look": "dawn",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 50,
+      "challenge": { "task": "Shoot 30 teals", "kind": "kills", "duck": "teal", "goal": 30 },
+      "waves": [
+        { "duck": "teal", "count": 18, "passMark": 11, "groupSize": 2, "secondsBetweenGroups": 2.4, "duckSpeed": 1.15 },
+        { "duck": "teal", "guest": "bucket", "guestEvery": 4, "count": 24, "passMark": 15, "groupSize": 4, "secondsBetweenGroups": 3.8, "duckSpeed": 1.15 },
+        { "duck": "teal", "count": 27, "passMark": 16, "groupSize": 3, "secondsBetweenGroups": 2.4, "duckSpeed": 1.25 }
+      ]
+    },
+    {
+      "id": "dawn-5-nightmare",
+      "nightmareOf": "dawn-5",
+      "name": "Duck Blimp",
+      "look": "dawn",
+      "restSeconds": 4,
+      "aimMark": 70,
+      "challenge": { "task": "Pistols only", "kind": "otherGuns", "weapon": "pistol" },
+      "waves": [
+        { "duck": "mallard", "guest": "teal", "guestEvery": 2, "count": 28, "passMark": 18, "groupSize": 4, "secondsBetweenGroups": 3.2, "duckSpeed": 1.25 },
+        { "boss": "blimp", "duck": "mallard", "guest": "teal", "guestEvery": 3, "count": 24, "groupSize": 4, "secondsBetweenGroups": 3.5, "duckSpeed": 1.4 },
+        { "boss": "blimp", "duck": "teal", "guest": "bucket", "guestEvery": 4, "count": 32, "groupSize": 4, "secondsBetweenGroups": 3, "duckSpeed": 1.6 }
+      ]
+    },
+    {
+      "id": "sunset-1-nightmare",
+      "nightmareOf": "sunset-1",
+      "name": "Hard hats",
+      "look": "sunset",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 60,
+      "challenge": { "task": "No reload in wave 1", "kind": "reloads", "wave": 1 },
+      "waves": [
+        { "duck": "bucket", "count": 14, "passMark": 9, "groupSize": 2, "secondsBetweenGroups": 3.4, "duckSpeed": 1.2 },
+        { "duck": "mallard", "guest": "bucket", "guestEvery": 3, "count": 27, "passMark": 18, "groupSize": 3, "secondsBetweenGroups": 2.6, "duckSpeed": 1.3 },
+        { "duck": "bucket", "guest": "teal", "guestEvery": 3, "count": 24, "passMark": 15, "groupSize": 4, "secondsBetweenGroups": 4.2, "duckSpeed": 1.3 }
+      ]
+    },
+    {
+      "id": "sunset-2-nightmare",
+      "nightmareOf": "sunset-2",
+      "name": "Big bang",
+      "look": "sunset",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 60,
+      "challenge": { "task": "Kill 5 ducks with one shot", "kind": "oneShot", "goal": 5 },
+      "waves": [
+        { "duck": "teal", "guest": "balloon", "guestEvery": 3, "count": 24, "passMark": 16, "groupSize": 4, "secondsBetweenGroups": 3.4, "duckSpeed": 1.2 },
+        { "duck": "bucket", "guest": "balloon", "guestEvery": 4, "count": 24, "passMark": 16, "groupSize": 4, "secondsBetweenGroups": 4, "duckSpeed": 1.25 },
+        { "duck": "teal", "guest": "balloon", "guestEvery": 4, "count": 30, "passMark": 18, "groupSize": 6, "secondsBetweenGroups": 5.5, "duckSpeed": 1.2 }
+      ]
+    },
+    {
+      "id": "sunset-3-nightmare",
+      "nightmareOf": "sunset-3",
+      "name": "Migration",
+      "look": "sunset",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 60,
+      "challenge": { "task": "Hit every duck in one wave", "kind": "perfect", "goal": 1 },
+      "waves": [
+        { "duck": "mallard", "guest": "teal", "guestEvery": 4, "count": 28, "passMark": 17, "groupSize": 7, "secondsBetweenGroups": 6.5, "duckSpeed": 1.15 },
+        { "duck": "mallard", "guest": "bucket", "guestEvery": 5, "count": 34, "passMark": 20, "groupSize": 8, "secondsBetweenGroups": 7.5, "duckSpeed": 1.15 },
+        { "duck": "teal", "guest": "balloon", "guestEvery": 5, "count": 42, "passMark": 23, "groupSize": 10, "secondsBetweenGroups": 9, "duckSpeed": 1.05 }
+      ]
+    },
+    {
+      "id": "sunset-4-nightmare",
+      "nightmareOf": "sunset-4",
+      "name": "Odd couple",
+      "look": "sunset",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 55,
+      "challenge": { "task": "Kill 6 ducks with a headshot", "kind": "headshots", "goal": 6 },
+      "waves": [
+        { "duck": "bucket", "guest": "teal", "guestEvery": 2, "count": 20, "passMark": 13, "groupSize": 4, "secondsBetweenGroups": 4.5, "duckSpeed": 1.25 },
+        { "duck": "balloon", "guest": "teal", "guestEvery": 2, "count": 28, "passMark": 18, "groupSize": 4, "secondsBetweenGroups": 3.4, "duckSpeed": 1.3 },
+        { "duck": "bucket", "guest": "teal", "guestEvery": 2, "count": 28, "passMark": 17, "groupSize": 4, "secondsBetweenGroups": 4.2, "duckSpeed": 1.3 }
+      ]
+    },
+    {
+      "id": "sunset-5-nightmare",
+      "nightmareOf": "sunset-5",
+      "name": "The Flock",
+      "look": "sunset",
+      "restSeconds": 4,
+      "aimMark": 65,
+      "challenge": { "task": "Pistols only", "kind": "otherGuns", "weapon": "pistol" },
+      "waves": [
+        { "duck": "teal", "guest": "bucket", "guestEvery": 3, "count": 30, "passMark": 19, "groupSize": 5, "secondsBetweenGroups": 3.8, "duckSpeed": 1.2 },
+        { "boss": "flock", "duck": "mallard", "guest": "teal", "guestEvery": 3, "count": 24, "groupSize": 3, "secondsBetweenGroups": 4.5, "duckSpeed": 1.3 },
+        { "boss": "flock", "duck": "teal", "guest": "bucket", "guestEvery": 3, "count": 32, "groupSize": 4, "secondsBetweenGroups": 4, "duckSpeed": 1.5 }
+      ]
+    },
+    {
+      "id": "storm-1-nightmare",
+      "nightmareOf": "storm-1",
+      "name": "Downpour",
+      "look": "storm",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 55,
+      "challenge": { "task": "20 shots in a row without a miss", "kind": "inARow", "goal": 20 },
+      "waves": [
+        { "duck": "mallard", "guest": "teal", "guestEvery": 3, "count": 30, "passMark": 19, "groupSize": 1, "secondsBetweenGroups": 0.85, "duckSpeed": 1.2 },
+        { "duck": "mallard", "guest": "teal", "guestEvery": 2, "count": 32, "passMark": 20, "groupSize": 1, "secondsBetweenGroups": 0.82, "duckSpeed": 1.2 },
+        { "duck": "teal", "guest": "bucket", "guestEvery": 4, "count": 36, "passMark": 21, "groupSize": 1, "secondsBetweenGroups": 0.82, "duckSpeed": 1.15 }
+      ]
+    },
+    {
+      "id": "storm-2-nightmare",
+      "nightmareOf": "storm-2",
+      "name": "Fast food",
+      "look": "storm",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 50,
+      "challenge": { "task": "Pistols only", "kind": "otherGuns", "weapon": "pistol" },
+      "waves": [
+        { "duck": "teal", "count": 24, "passMark": 14, "groupSize": 4, "secondsBetweenGroups": 3.5, "duckSpeed": 1.2 },
+        { "duck": "teal", "guest": "balloon", "guestEvery": 4, "count": 26, "passMark": 15, "groupSize": 4, "secondsBetweenGroups": 3.8, "duckSpeed": 1.2 },
+        { "duck": "teal", "count": 28, "passMark": 15, "groupSize": 4, "secondsBetweenGroups": 3.7, "duckSpeed": 1.2 }
+      ]
+    },
+    {
+      "id": "storm-3-nightmare",
+      "nightmareOf": "storm-3",
+      "name": "Iron rain",
+      "look": "storm",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 60,
+      "challenge": { "task": "Kill 4 ducks with one shot", "kind": "oneShot", "goal": 4 },
+      "waves": [
+        { "duck": "bucket", "count": 20, "passMark": 13, "groupSize": 4, "secondsBetweenGroups": 4.4, "duckSpeed": 1.25 },
+        { "duck": "bucket", "guest": "teal", "guestEvery": 2, "count": 26, "passMark": 18, "groupSize": 4, "secondsBetweenGroups": 4, "duckSpeed": 1.3 },
+        { "duck": "bucket", "guest": "balloon", "guestEvery": 4, "count": 28, "passMark": 19, "groupSize": 4, "secondsBetweenGroups": 4, "duckSpeed": 1.25 },
+        { "duck": "bucket", "guest": "teal", "guestEvery": 3, "count": 30, "passMark": 20, "groupSize": 5, "secondsBetweenGroups": 4.4, "duckSpeed": 1.35 }
+      ]
+    },
+    {
+      "id": "storm-4-nightmare",
+      "nightmareOf": "storm-4",
+      "name": "Egg hunt",
+      "look": "storm",
+      "restSeconds": 4,
+      "bonusDuck": "golden",
+      "bonusChance": 0.33,
+      "aimMark": 55,
+      "challenge": { "task": "Let no more than 3 eggs hatch", "kind": "hatched", "goal": 3 },
+      "waves": [
+        { "duck": "egg", "count": 12, "passMark": 8, "groupSize": 1, "secondsBetweenGroups": 2.6, "duckSpeed": 1.4 },
+        { "duck": "mallard", "guest": "egg", "guestEvery": 2, "count": 27, "passMark": 17, "groupSize": 3, "secondsBetweenGroups": 3.4, "duckSpeed": 1.2 },
+        { "duck": "egg", "guest": "bucket", "guestEvery": 4, "count": 20, "passMark": 13, "groupSize": 2, "secondsBetweenGroups": 3, "duckSpeed": 1.4 },
+        { "duck": "mallard", "guest": "egg", "guestEvery": 2, "count": 32, "passMark": 20, "groupSize": 4, "secondsBetweenGroups": 4.4, "duckSpeed": 1.2 }
+      ]
+    },
+    {
+      "id": "storm-5-nightmare",
+      "nightmareOf": "storm-5",
+      "name": "The Goose",
+      "look": "storm",
+      "restSeconds": 4,
+      "aimMark": 70,
+      "challenge": { "task": "Hit every duck in wave 1", "kind": "perfect", "goal": 1, "wave": 1 },
+      "waves": [
+        { "duck": "teal", "guest": "balloon", "guestEvery": 4, "count": 32, "passMark": 20, "groupSize": 4, "secondsBetweenGroups": 3.2, "duckSpeed": 1.2 },
+        { "boss": "goose", "duck": "egg", "guest": "teal", "guestEvery": 2, "count": 16, "groupSize": 2, "secondsBetweenGroups": 4.5, "duckSpeed": 1.1 },
+        { "boss": "goose", "duck": "egg", "guest": "bucket", "guestEvery": 3, "count": 24, "groupSize": 3, "secondsBetweenGroups": 5, "duckSpeed": 1.25 }
+      ]
+    }
   ]
 }

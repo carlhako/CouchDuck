@@ -22,7 +22,8 @@ namespace CouchDuck.Editor.Balance
         public float Seconds { get; private set; }
         public bool Finished { get; private set; }
 
-        public static BotCareer Play(BotGame game, int seed)
+        /// <param name="onlyLevels">Stop after the last level, even if there is something left to buy.</param>
+        public static BotCareer Play(BotGame game, int seed, bool onlyLevels = false)
         {
             var career = new BotCareer();
             var levels = game.Content.Levels;
@@ -51,7 +52,7 @@ namespace CouchDuck.Editor.Balance
 
             career.Finished = true;
             // Everybody wants the last gun as well.
-            while (!career.Bought.ContainsKey("all") && career.Games < MostGames) Go(System.Array.IndexOf(pay, pay.Max()));
+            while (!onlyLevels && !career.Bought.ContainsKey("all") && career.Games < MostGames) Go(System.Array.IndexOf(pay, pay.Max()));
             return career;
 
             BotResult Go(int level, int gun = 0)

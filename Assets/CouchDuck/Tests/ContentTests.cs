@@ -51,7 +51,7 @@ namespace CouchDuck.Tests
         [TestCase("critters", typeof(WildlifeDef), typeof(CritterDef), typeof(RangeDef))]
         public void Every_name_in_the_json_is_spelled_right(string file, params Type[] types)
         {
-            var known = types.SelectMany(t => t.GetFields()).Select(f => f.Name).Append(file);
+            var known = types.SelectMany(t => t.GetFields()).Select(f => f.Name).Append(file).Append("nightmares");
             var used = Regex.Matches(Json(file), "\"([^\"]*)\"\\s*:").Cast<Match>().Select(m => m.Groups[1].Value);
             Assert.That(used.Distinct().Except(known), Is.Empty);
         }

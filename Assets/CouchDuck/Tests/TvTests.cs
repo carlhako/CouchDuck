@@ -15,7 +15,8 @@ namespace CouchDuck.Tests
         GameContent content;
         Hunt hunt;
         EventLog log;
-        TvPages pages;
+        TvLevels levels;
+        TvGuns guns;
         TvScoreboard board;
         string played, opened;
 
@@ -26,7 +27,8 @@ namespace CouchDuck.Tests
             hunt = new Hunt(content, new SaveData { points = points, passedLevels = passed });
             hunt.AddWeapon("gun");
             log = new EventLog(hunt.Events);
-            pages = new TvPages(hunt, content) { Play = level => played = level, OpenLevel = level => opened = level };
+            levels = new TvLevels(hunt, content) { Play = level => played = level, OpenLevel = level => opened = level };
+            guns = new TvGuns(hunt, content);
             board = new TvScoreboard(hunt, content);
             // As the TV does, so a page that cannot be written at some moment fails here.
             board.Changed += () => board.Page();
@@ -40,18 +42,18 @@ namespace CouchDuck.Tests
             var ducks = log.Of<DuckSpawned>().Select(d => d.Duck).ToArray();
             foreach (var duck in ducks.Take(kills)) hunt.HitDuck(Me, 0, duck);
             foreach (var duck in ducks.Skip(kills)) hunt.DuckGotAway(duck);
-            return pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned, board.Stars);
+            return levels.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned, board.Stars);
         }
 
         [Test]
         public void Only_open_levels_can_be_played()
         {
             Load(0, "one");
-            var levels = pages.Levels().Choices;
-            Assert.That(levels.Select(c => c.Note), Is.EqualTo(new[] { "", "New", "Locked" }));
-            Assert.That(levels.Select(c => c.Chosen != null), Is.EqualTo(new[] { true, true, false }));
-            Assert.That(levels.Select(c => c.Stars?.Length), Is.EqualTo(new int?[] { 1, null, null }));
-            levels[1].Chosen();
+            var choices = levels.Levels().Choices;
+            Assert.That(choices.Select(c => c.Note), Is.EqualTo(new[] { "", "New", "Locked" }));
+            Assert.That(choices.Select(c => c.Chosen != null), Is.EqualTo(new[] { true, true, false }));
+            Assert.That(choices.Select(c => c.Stars?.Length), Is.EqualTo(new int?[] { 1, null, null }));
+            choices[1].Chosen();
             Assert.That((opened, played), Is.EqualTo(("two", (string)null)));
         }
 
@@ -61,37 +63,37 @@ namespace CouchDuck.Tests
             Load(0, "one");
             content.Level("two").look = content.Level("three").look = "night";
             var opened = 0;
-            pages.OpenLevels = () => opened++;
-            string[] Names() => pages.Levels().Choices.Select(c => c.Label).ToArray();
+            levels.OpenLevels = () => opened++;
+            string[] Names() => levels.Levels().Choices.Select(c => c.Label).ToArray();
 
             // The first level you have not passed yet is in the second chapter.
-            var page = pages.Levels();
+            var page = levels.Levels();
             Assert.That(page.Tabs.Select(t => (t.Label, t.Note)), Is.EqualTo(new[] { ("Day", "1/1"), ("Night", "0/2") }));
             Assert.That(page.Tab, Is.EqualTo(1));
             Assert.That(Names(), Is.EqualTo(new[] { "2. Two", "3. Three" }));
 
             page.Tabs[0].Chosen();
-            Assert.That((opened, pages.Levels().Tab), Is.EqualTo((1, 0)));
+            Assert.That((opened, levels.Levels().Tab), Is.EqualTo((1, 0)));
             Assert.That(Names(), Is.EqualTo(new[] { "1. One" }));
 
             // Passing the last level of a chapter leads to the next one.
             PlayLevel("one", 3);
-            Assert.That(pages.Levels().Tab, Is.EqualTo(1));
+            Assert.That(levels.Levels().Tab, Is.EqualTo(1));
         }
 
         [Test]
         public void One_chapter_needs_no_tabs()
         {
             Load();
-            Assert.That((pages.Levels().Tabs.Count, pages.Levels().Choices.Count), Is.EqualTo((0, 3)));
+            Assert.That((levels.Levels().Tabs.Count, levels.Levels().Choices.Count), Is.EqualTo((0, 3)));
         }
 
-        // Three in a row and two rows are all that fits under the tabs.
+        // Three in a row and two rows are all that fits under the tabs. One place is for the button to the nightmares.
         [Test]
         public void Every_chapter_of_the_game_fits_on_the_screen()
         {
             var real = TestContent.Real();
-            Assert.That(real.Levels.GroupBy(l => l.look).Select(chapter => chapter.Count()), Has.All.AtMost(6));
+            Assert.That(real.Levels.GroupBy(l => l.look).Select(chapter => chapter.Count()), Has.All.AtMost(5));
             Assert.That(real.Levels.Count, Is.EqualTo(15));
         }
 
@@ -100,20 +102,20 @@ namespace CouchDuck.Tests
         {
             Load(0, "one");
             foreach (var level in content.Levels) level.waves[0].boss = "zeppelin";
-            Assert.That(pages.Levels().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Boss", "Boss, new", "Boss, locked" }));
+            Assert.That(levels.Levels().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Boss", "Boss, new", "Boss, locked" }));
         }
 
         [Test]
         public void The_shop_sells_what_you_can_afford()
         {
             Load(60);
-            var cannon = pages.Shop().Choices[1];
+            var cannon = guns.Shop().Choices[1];
             Assert.That((cannon.Note, cannon.Chosen == null), Is.EqualTo(("100 points", true)));
 
             Load(100);
-            pages.Shop().Choices[1].Chosen();
+            guns.Shop().Choices[1].Chosen();
             Assert.That(hunt.Owns("cannon"), Is.True);
-            Assert.That(pages.Shop().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Yours", "Yours" }));
+            Assert.That(guns.Shop().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Yours", "Yours" }));
         }
 
         [Test]
@@ -123,21 +125,21 @@ namespace CouchDuck.Tests
             hunt.Buy("cannon");
             string slot = null;
             var back = 0;
-            pages.OpenSlot = chosen => slot = chosen;
-            pages.OpenGuns = () => back++;
-            Assert.That(pages.Guns().Choices.Select(c => (c.Label, c.Note)), Is.EqualTo(new[]
+            guns.OpenSlot = chosen => slot = chosen;
+            guns.OpenGuns = () => back++;
+            Assert.That(guns.Guns().Choices.Select(c => (c.Label, c.Note)), Is.EqualTo(new[]
             {
                 ("Left armrest", "Gun"), ("Right armrest", "Cannon"), ("Left front", "Empty"), ("Right front", "Empty"),
                 ("Left middle", "Empty"), ("Right middle", "Empty"), ("Left back", "Empty"), ("Right back", "Empty"),
             }));
 
-            pages.Guns().Choices[3].Chosen();
-            var choices = pages.Slot(slot).Choices;
+            guns.Guns().Choices[3].Chosen();
+            var choices = guns.Slot(slot).Choices;
             Assert.That(choices.Select(c => (c.Label, c.Note)), Is.EqualTo(new[] { ("Gun", "Left armrest"), ("Cannon", "Right armrest") }));
             choices[1].Chosen();
             Assert.That(back, Is.EqualTo(1));
-            Assert.That(pages.Guns().Choices.Take(4).Select(c => c.Note), Is.EqualTo(new[] { "Gun", "Empty", "Empty", "Cannon" }));
-            Assert.That(pages.Slot(slot).Choices[1].Note, Is.EqualTo("Here now"));
+            Assert.That(guns.Guns().Choices.Take(4).Select(c => c.Note), Is.EqualTo(new[] { "Gun", "Empty", "Empty", "Cannon" }));
+            Assert.That(guns.Slot(slot).Choices[1].Note, Is.EqualTo("Here now"));
         }
 
         [Test]
@@ -145,14 +147,14 @@ namespace CouchDuck.Tests
         {
             Load(15);
             string opened = null;
-            pages.OpenWeapon = weapon => opened = weapon;
-            var kinds = pages.Upgrades().Choices;
+            guns.OpenWeapon = weapon => opened = weapon;
+            var kinds = guns.Upgrades().Choices;
             Assert.That(kinds.Select(c => (c.Label, c.Note)), Is.EqualTo(new[] { ("Gun", "0 of 4") }));
             kinds[0].Chosen();
             Assert.That(opened, Is.EqualTo("gun"));
 
-            pages.Weapon("gun").Choices[1].Chosen();
-            Assert.That(pages.Upgrades().Choices[0].Note, Is.EqualTo("1 of 4"));
+            guns.Weapon("gun").Choices[1].Chosen();
+            Assert.That(guns.Upgrades().Choices[0].Note, Is.EqualTo("1 of 4"));
         }
 
         [Test]
@@ -160,7 +162,7 @@ namespace CouchDuck.Tests
         {
             (string, string, string, bool) Magazine()
             {
-                var choice = pages.Weapon("gun").Choices[1];
+                var choice = guns.Weapon("gun").Choices[1];
                 return (choice.Label, choice.Detail, choice.Note, choice.Chosen != null);
             }
 
@@ -178,18 +180,18 @@ namespace CouchDuck.Tests
         public void A_finished_gun_shows_its_special()
         {
             Load(30);
-            Assert.That(pages.Weapon("gun").Footer, Is.EqualTo("Buy everything to unlock: Bang"));
+            Assert.That(guns.Weapon("gun").Footer, Is.EqualTo("Buy everything to unlock: Bang"));
             hunt.Upgrade("gun", "magazine");
             hunt.Upgrade("gun", "magazine");
-            Assert.That(pages.Weapon("gun").Footer, Is.EqualTo("Bang: Goes further"));
-            Assert.That(pages.Upgrades().Choices[0].Note, Is.EqualTo("Bang"));
+            Assert.That(guns.Weapon("gun").Footer, Is.EqualTo("Bang: Goes further"));
+            Assert.That(guns.Upgrades().Choices[0].Note, Is.EqualTo("Bang"));
         }
 
         [Test]
         public void Damage_that_would_not_help_is_not_for_sale()
         {
             Load(500);
-            var damage = pages.Weapon("gun").Choices[0];
+            var damage = guns.Weapon("gun").Choices[0];
             Assert.That((damage.Detail, damage.Note, damage.Chosen == null), Is.EqualTo(("1", "No tough ducks yet", true)));
         }
 
@@ -211,7 +213,7 @@ namespace CouchDuck.Tests
         {
             Load(0, "one");
             GiveStars("one");
-            var page = pages.Level("one");
+            var page = levels.Level("one");
             Assert.That(page.Title, Is.EqualTo("1. One"));
             Assert.That(page.Stars, Is.EqualTo(new[] { true, false, false }));
             Assert.That(page.Table.Select(row => string.Join("|", row.Cells)), Is.EqualTo(new[] { "Pass|Pass every wave|Done", "Aim|60% of your shots hit|", "Challenge|Hit every duck|" }));
@@ -291,7 +293,7 @@ namespace CouchDuck.Tests
             hunt.Tick(0);
             Assert.That(board.Page().Headline, Is.EqualTo("0 / 3"));
             hunt.DuckGotAway(log.Of<DuckSpawned>().Last().Duck);
-            Assert.That(pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned, board.Stars).Detail, Is.EqualTo("Wave 2: it got away\n110 points lost"));
+            Assert.That(levels.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned, board.Stars).Detail, Is.EqualTo("Wave 2: it got away\n110 points lost"));
         }
 
         [Test]

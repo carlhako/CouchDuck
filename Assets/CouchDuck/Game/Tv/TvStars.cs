@@ -14,7 +14,7 @@ namespace CouchDuck.Game.Tv
     {
         // How far the inner corners are from the middle, compared to the points.
         const float Waist = 0.45f;
-        static readonly Color Gold = new Color32(255, 200, 80, 255), Empty = new Color32(70, 110, 112, 255);
+        static readonly Color Gold = new Color32(255, 200, 80, 255), Empty = new Color32(255, 255, 255, 30);
 
         /// <summary>One for each star you can get in this level. True if you have it.</summary>
         public static bool[] Of(Hunt hunt, LevelDef level) => level.Stars.Select(star => hunt.Progress.Stars.Has(level.id, star)).ToArray();

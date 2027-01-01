@@ -65,6 +65,9 @@ wave says how many ducks you must hit. Miss that number and the level
 starts over. Pass a level and you keep the points, and the next level
 opens.
 
+Beat the boss of a chapter and its Nightmare button opens: the same five
+levels, but much harder. Come back with better guns.
+
 Level 5 ends with a boss, an airship. Only shots on its targets hurt it.
 Level 10 ends with another one, a huge flock. Shoot a glowing leader to
 break it apart, then shoot into the crowd.

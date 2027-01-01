@@ -74,8 +74,13 @@ Both subscribe when the `Hunt` is made, before anybody else, so the numbers are 
 `aimMark` and `challenge` in `levels.json` are the second and third star of a level. The first one is passing it, so that is only in `passedLevels` of the save.
 `StarJudge` (Core) counts for the challenge while a level goes on, and hands out stars when it is passed: `StarEarned`, right before the others hear of the `LevelEnded`. It knows the kinds in `ChallengeDef`, not the single ones,
 so another challenge is only a line in `levels.json`. A new kind needs a line in `StarJudge` and maybe one in `StarRules`. `StarBook` holds who has what, in the save.
-`TvPages.Level` shows them before a level starts. `TvStars` writes the words and draws the stars as shapes, because the font of the TV has no letter for them.
+`TvLevels.Level` shows them before a level starts. `TvStars` writes the words and draws the stars as shapes, because the font of the TV has no letter for them.
 `tools/balance.ps1` says how often the bot gets each star. It does not know the challenges, so it never tries to.
+
+## Nightmares
+`levels.json` has a second list, `nightmares`. Each one is a whole level with its own waves and stars, and `nightmareOf` says which normal level it belongs to. Its id is that one with `-nightmare` behind it.
+`GameContent.Levels` are only the normal ones, `Nightmares` the others, and `AllLevels` both: use that for anything that has to be true for every level. `Hunt.IsOpen` opens all nightmares of a chapter when its last normal level is passed.
+Everything else treats them like any level. Only `TvLevels` has a list of their own, and `TvPage.Nightmare` makes the TV red, see `.nightmare` in `Tv.tss`. `NightmareRules` checks that they belong together.
 
 ## The voice
 `voice.json` has a list of moments, each with its lines, how often he says one, and how important it is. `Announcer` (Core) turns events into moments, `Speaker` (Core) decides what gets said and when, `VoiceSounds` (Game) only plays it.
@@ -90,9 +95,10 @@ What he said is in the log: search for `CouchDuck: voice`.
 shapes out of the scene. `BotSky` and `BotGun` do again what `DuckFlock`, `DuckSpecials`, `Explosions`, `CrowdBoss`, `Gun` and `ShotCaster` do in the scene, so change them together.
 `BotPlayer` decides what to shoot at, and has to learn every boss with rules of its own. `BotSkill` says how good it is, set by the logged games of the owner.
 `BotCareer` plays from the first level to the last and buys guns on the way, for the prices.
+`-Level nightmare` shows how hard the nightmares are with everything, `-Level nightmare-new` what somebody earns there who just beat the boss of that chapter.
 
 ## The TV
-`Tv` picks the page and starts levels. `TvPages` (levels, shop, guns, upgrades, results) and `TvScoreboard` (during a level) write a `TvPage`,
+`Tv` picks the page and starts levels. `TvLevels` (list, level, result), `TvGuns` (guns, shop, upgrades) and `TvScoreboard` (during a level) write a `TvPage`,
 which is only text and buttons, so tests can read it. `TvScreen` puts it on a texture with UI Toolkit, at most once per frame, and `TvLayout` changes only the words if the rest stays the same. The looks are in `Tv.tss`.
 Guns and empty hands (`HandPointer`) press buttons through `ShotPanel`. Anything with one can be pointed at and pressed.
 The levels page shows one chapter at a time. A chapter is all levels with the same look, and its tab is called like the `name` of that look.

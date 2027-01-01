@@ -198,7 +198,7 @@ namespace CouchDuck.Tests
         [Test]
         public void Every_level_of_the_game_has_three_stars()
         {
-            foreach (var level in TestContent.Real().Levels)
+            foreach (var level in TestContent.Real().AllLevels)
                 Assert.That(level.Stars, Is.EqualTo(new[] { Star.Passed, Star.Aim, Star.Challenge }), level.id);
         }
 
@@ -206,7 +206,7 @@ namespace CouchDuck.Tests
         [Test]
         public void The_words_of_a_challenge_match_its_numbers()
         {
-            foreach (var level in TestContent.Real().Levels)
+            foreach (var level in TestContent.Real().AllLevels)
             {
                 var c = level.challenge;
                 if (c.goal > 1) Assert.That(c.task, Does.Contain(c.goal.ToString()), level.id);

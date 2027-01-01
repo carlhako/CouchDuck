@@ -32,7 +32,7 @@ namespace CouchDuck.Game.Tv
             page.Table.Add(new TvRow(TvRowLook.Header, "", "Shots", "Hit", "Ducks", "Heads"));
             foreach (var weapon in content.Weapons)
                 if (stats.Of(player, weapon.id).Shots > 0 || content.Shop.Any(i => i.weapon == weapon.id && hunt.Owns(i.id)))
-                    page.Table.Add(Row(TvRowLook.Plain, TvPages.KindName(content, weapon.id), stats.Of(player, weapon.id)));
+                    page.Table.Add(Row(TvRowLook.Plain, TvGuns.KindName(content, weapon.id), stats.Of(player, weapon.id)));
             page.Table.Add(Row(TvRowLook.Bright, "All guns", stats.Total(player)));
 
             page.Links.Add(new TvChoice("Levels", "", OpenLevels));

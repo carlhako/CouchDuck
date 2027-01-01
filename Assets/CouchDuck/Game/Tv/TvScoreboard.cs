@@ -54,7 +54,7 @@ namespace CouchDuck.Game.Tv
 
         public TvPage Page()
         {
-            var page = new TvPage { Title = content.Level(level).name, Corner = $"Wave {wave.Wave} of {wave.WaveCount}" };
+            var page = new TvPage { Title = content.Level(level).name, Nightmare = content.Level(level).IsNightmare, Corner = $"Wave {wave.Wave} of {wave.WaveCount}" };
             var total = $"{points:N0} points";
             if (resting)
             {

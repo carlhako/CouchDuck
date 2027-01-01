@@ -107,9 +107,11 @@ namespace CouchDuck.Core
             return true;
         }
 
-        /// <summary>The first level is always open. Passing a level opens the next.</summary>
+        /// <summary>The first level is always open. Passing a level opens the next. Passing the last one of a chapter opens all nightmares of that chapter.</summary>
         public bool IsOpen(string level)
         {
+            var nightmare = content.Nightmares.FirstOrDefault(l => l.id == level);
+            if (nightmare != null) return Progress.HasPassed(level) || Progress.HasPassed(content.Levels.Last(l => l.look == nightmare.look).id);
             var index = content.Levels.ToList().FindIndex(l => l.id == level);
             return index == 0 || Progress.HasPassed(level) || (index > 0 && Progress.HasPassed(content.Levels[index - 1].id));
         }
@@ -293,8 +295,8 @@ namespace CouchDuck.Core
                 return;
             }
 
-            var ended = new LevelEnded(level.Id, result.Passed, level.Score.Points);
-            if (ended.Passed) Progress.PassLevel(ended.Level, ended.Points);
+            var firstPass = result.Passed && Progress.PassLevel(level.Id, level.Score.Points);
+            var ended = new LevelEnded(level.Id, result.Passed, level.Score.Points, firstPass);
             // Cleared first, so a listener may start the next level straight away.
             level = null;
             Events.Publish(ended);

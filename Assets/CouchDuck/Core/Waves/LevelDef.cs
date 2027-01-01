@@ -10,6 +10,8 @@ namespace CouchDuck.Core.Waves
     public sealed class LevelDef
     {
         public string id;
+        /// <summary>Only for a nightmare level: the ordinary level it is the harder version of. It has the same look.</summary>
+        public string nightmareOf;
         /// <summary>What the TV calls it.</summary>
         public string name;
         /// <summary>The time of day and the weather, from looks.json. Levels that look the same are one chapter.</summary>
@@ -39,6 +41,7 @@ namespace CouchDuck.Core.Waves
             }
         }
 
+        public bool IsNightmare => !string.IsNullOrEmpty(nightmareOf);
         public bool HasBoss => waves.Any(w => w.HasBoss);
         public bool HasBonus => !string.IsNullOrEmpty(bonusDuck);
         /// <summary>Every kind of duck you can meet in this level.</summary>

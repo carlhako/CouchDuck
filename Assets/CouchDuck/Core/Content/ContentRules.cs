@@ -19,7 +19,7 @@ namespace CouchDuck.Core.Content
 
             CheckIds("weapons", content.Weapons.Select(w => w.id), Need);
             CheckIds("ducks", content.Ducks.Select(d => d.id), Need);
-            CheckIds("levels", content.Levels.Select(l => l.id), Need);
+            CheckIds("levels", content.AllLevels.Select(l => l.id), Need);
             CheckIds("shop", content.Shop.Select(i => i.id), Need);
             CheckIds("looks", content.Looks.Select(l => l.id), Need);
 
@@ -38,7 +38,7 @@ namespace CouchDuck.Core.Content
                 if (d.IsEgg) HonkRules.CheckEgg(content, d, Need);
             }
 
-            foreach (var level in content.Levels)
+            foreach (var level in content.AllLevels)
             {
                 Need(!string.IsNullOrWhiteSpace(level.name), $"level {level.id}: has no name");
                 Need(level.restSeconds >= 0, $"level {level.id}: restSeconds must not be negative");
@@ -57,6 +57,7 @@ namespace CouchDuck.Core.Content
             Need(scoring.perfectBonus >= 0, "scoring: perfectBonus must not be negative");
             Need(scoring.headshotBonus >= 0, "scoring: headshotBonus must not be negative");
 
+            NightmareRules.Check(content, Need);
             CheckShop(content, Need);
             UpgradeRules.Check(content, Need);
             LookRules.Check(content, Need);

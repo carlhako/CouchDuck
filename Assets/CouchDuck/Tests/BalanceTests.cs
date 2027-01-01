@@ -45,6 +45,14 @@ namespace CouchDuck.Tests
             }
         }
 
+        // Losing is part of these, so it gets more tries.
+        [Test]
+        public void Every_nightmare_can_be_passed_with_finished_guns()
+        {
+            foreach (var level in content.Nightmares)
+                Assert.That(Enumerable.Range(1, 20).Any(seed => Play(level.id, everything, seed).Passed), level.id);
+        }
+
         [Test]
         public void Worse_aim_means_fewer_ducks()
         {

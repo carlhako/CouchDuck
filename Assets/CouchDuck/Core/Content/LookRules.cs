@@ -28,7 +28,7 @@ namespace CouchDuck.Core.Content
                     $"{name}: lightningSeconds must be 0 for none, or at least {CalmestLightning}");
             }
 
-            foreach (var level in content.Levels)
+            foreach (var level in content.AllLevels)
                 need(content.Looks.Any(look => look.id == level.look), $"level {level.id}: there is no look called '{level.look}'");
         }
 

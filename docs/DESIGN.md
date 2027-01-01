@@ -232,7 +232,7 @@ The owner asked for this. The game counts, for each kind of gun: shots, how many
 - Everyone on the couch works on the same list, but accuracy and shots in a row are looked at for each player.
 
 ## Replay
-This is M9. The owner picked all of these, the details are proposed. Only the stars are built so far.
+This is M9. The owner picked all of these, the details are proposed. The stars and nightmare mode are built so far.
 
 **Stars:** up to three per level, and nightmare levels have their own.
 - One for passing, one for accuracy, one for a challenge of that level, like "pistols only" or "no reload in wave 1". Each can be earned in a different try, but only in one that passes.
@@ -260,9 +260,31 @@ This is M9. The owner picked all of these, the details are proposed. Only the st
 | 15. The Goose | 70% | Pistols only |
 
 **Nightmare mode:** beat the boss of a chapter and its five levels can be played in a harder version.
-- Faster ducks, nastier mixes and higher pass marks. The normal levels do not change.
-- It is made for finished guns, and pays more than the normal level. How much is decided with the balance bot, so that it does not spoil the prices.
-- Every boss gets a new trick. The targets of the Duck Blimp open and close. The Flock has false leaders, and shooting one makes the birds close up. Mother Goose sometimes takes a deep breath and does not honk.
+- Faster ducks, more of them, nastier mixes and higher pass marks. The normal levels do not change.
+- The sixth button in the list of levels goes there. The TV is red then, also while you play, and "Wake up" brings you back. All five open at once, and each has its own three stars.
+- It is made for finished guns. The balance bot passes 90 to 100% of most normal levels with them, and 25 to 70% of the nightmares. A new player who just beat the first boss never passes one.
+- There is no extra pay. More ducks already pay up to two and a half times as much when you pass, but with the lost games it is about the same per minute as the normal level, so it does not spoil the prices.
+- They do not count for the achievement "Couch potato".
+
+| Nightmare | What is nastier | Shots that hit | Challenge |
+|---|---|---|---|
+| 1. First light | Pairs, and teals among the mallards | 60% | Hit every duck in one wave |
+| 2. Double up | Every second duck is a teal, and bucket ducks in wave 3 | 60% | 15 shots in a row without a miss |
+| 3. Rush hour | The same rush with teals and bucket ducks in it | 60% | Kill 6 ducks with a headshot |
+| 4. Small fry | Bucket ducks between the teals | 50% | Shoot 30 teals |
+| 5. Duck Blimp | Teals and bucket ducks come out of it, and it is in a hurry | 70% | Pistols only |
+| 6. Hard hats | More buckets, and teals around them | 60% | No reload in wave 1 |
+| 7. Big bang | Teals carry the balloon ducks along | 60% | Kill 5 ducks with one shot |
+| 8. Migration | Flocks of 7, 8 and 10. The last one is teals with balloon ducks | 60% | Hit every duck in one wave |
+| 9. Odd couple | The same couples, in fours | 55% | Kill 6 ducks with a headshot |
+| 10. The Flock | Bucket ducks and teals in front of the flock | 65% | Pistols only |
+| 11. Downpour | More and more teals, and bucket ducks in wave 3 | 55% | 20 shots in a row without a miss |
+| 12. Fast food | More teals, and all of them faster | 50% | Pistols only |
+| 13. Iron rain | Four waves of buckets with fast company | 60% | Kill 4 ducks with one shot |
+| 14. Egg hunt | More eggs, and bucket ducks between them in wave 3 | 55% | Let no more than 3 eggs hatch |
+| 15. The Goose | Teals and bucket ducks between the eggs | 70% | Hit every duck in wave 1 |
+
+- For now the bosses are only faster, with more ducks. Not built yet: each gets a new trick. The targets of the Duck Blimp open and close. The Flock has false leaders, and shooting one makes the birds close up. Mother Goose sometimes takes a deep breath and does not honk.
 
 **Ducks that fight back:** the first ducks that do something to you. They come in nightmare levels and in endless mode, not in the normal levels.
 - **Bomber:** drops eggs at the couch. Shoot an egg in the air and it is gone. Otherwise it splats on a gun, in your hand or on the couch, and that gun is jammed until you shake it clean. Its eggs look different from those of Mother Goose, which hatch.

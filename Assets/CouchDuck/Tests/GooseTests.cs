@@ -82,7 +82,7 @@ namespace CouchDuck.Tests
         {
             var content = TestContent.Real();
             var def = content.Duck("goose");
-            foreach (var wave in content.Levels.SelectMany(level => level.waves).Where(wave => wave.boss == "goose"))
+            foreach (var wave in content.AllLevels.SelectMany(level => level.waves).Where(wave => wave.boss == "goose"))
                 for (var seed = 0; seed < 100; seed++)
                 {
                     var path = new FlightPath(def.flight, seed);

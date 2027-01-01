@@ -322,7 +322,9 @@ namespace CouchDuck.Core
         public readonly bool Passed;
         /// <summary>Collected in this attempt. Only a passed level puts them in the bank.</summary>
         public readonly int Points;
-        public LevelEnded(string level, bool passed, int points) => (Level, Passed, Points) = (level, passed, points);
+        /// <summary>Passed, and never before.</summary>
+        public readonly bool FirstPass;
+        public LevelEnded(string level, bool passed, int points, bool firstPass = false) => (Level, Passed, Points, FirstPass) = (level, passed, points, firstPass);
     }
 
     /// <summary>Paid for and owned from now on. A PointsChanged follows.</summary>

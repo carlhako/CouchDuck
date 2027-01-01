@@ -89,6 +89,17 @@
 .of-5 .cell { width: 160px; font-size: 38px; -unity-text-align: middle-right; }
 .of-5 .cell-1 { width: 304px; -unity-text-align: middle-left; }
 
+/* A nightmare level: the same TV in red. */
+.nightmare { background-color: rgb(40, 14, 20); }
+.nightmare .detail, .nightmare .footer { color: rgb(215, 190, 185); }
+.nightmare .row { border-color: rgb(72, 26, 32); }
+.nightmare .choice, .nightmare .link, .nightmare .tab { border-color: rgb(140, 50, 54); background-color: rgb(72, 26, 32); }
+.nightmare .tab.on { border-color: rgb(255, 200, 80); background-color: rgb(112, 40, 46); }
+.nightmare .off { border-color: rgb(72, 36, 42); background-color: rgb(46, 20, 26); color: rgb(150, 125, 125); }
+.nightmare .off .note { color: rgb(150, 125, 125); }
+.nightmare .aimed { border-color: rgb(255, 150, 50); background-color: rgb(112, 40, 46); }
+.nightmare .off.aimed { border-color: rgb(120, 90, 60); background-color: rgb(46, 20, 26); }
+
 /* Where a gun points. Pulled back by half its size, so the middle is the exact spot. */
 .dot {
     position: absolute;

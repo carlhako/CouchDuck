@@ -43,10 +43,11 @@ namespace CouchDuck.Core.Save
         /// <summary>Only counts what was paid for. Ask Hunt.Owns, which knows the free items too.</summary>
         internal bool HasBought(string item) => ownedItems.Contains(item);
 
-        internal void PassLevel(string level, int points)
+        /// <summary>True if that was the first time.</summary>
+        internal bool PassLevel(string level, int points)
         {
-            passedLevels.Add(level);
             Points += points;
+            return passedLevels.Add(level);
         }
 
         internal void Earn(int points) => Points += points;

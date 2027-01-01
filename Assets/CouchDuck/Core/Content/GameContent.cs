@@ -16,7 +16,11 @@ namespace CouchDuck.Core.Content
     {
         public IReadOnlyList<WeaponDef> Weapons { get; }
         public IReadOnlyList<DuckDef> Ducks { get; }
+        /// <summary>The ordinary ones, in the order you play them.</summary>
         public IReadOnlyList<LevelDef> Levels { get; }
+        /// <summary>The harder versions, in the same order.</summary>
+        public IReadOnlyList<LevelDef> Nightmares { get; }
+        public IEnumerable<LevelDef> AllLevels => Levels.Concat(Nightmares);
         public ScoringDef Scoring { get; }
         public IReadOnlyList<ItemDef> Shop { get; }
         public ControlsDef Controls { get; }
@@ -29,7 +33,7 @@ namespace CouchDuck.Core.Content
 
         public GameContent(WeaponDef[] weapons, DuckDef[] ducks, LevelDef[] levels, ScoringDef scoring, ItemDef[] shop,
             ControlsDef controls, UpgradeDef[] upgrades, SpecialDef[] specials, LookDef[] looks,
-            WildlifeDef wildlife = null, AchievementDef[] achievements = null, VoiceDef voice = null)
+            WildlifeDef wildlife = null, AchievementDef[] achievements = null, VoiceDef voice = null, LevelDef[] nightmares = null)
         {
             Weapons = weapons ?? Array.Empty<WeaponDef>();
             Ducks = ducks ?? Array.Empty<DuckDef>();
@@ -43,11 +47,12 @@ namespace CouchDuck.Core.Content
             Wildlife = wildlife ?? new WildlifeDef();
             Achievements = achievements ?? Array.Empty<AchievementDef>();
             Voice = voice ?? new VoiceDef();
+            Nightmares = nightmares ?? Array.Empty<LevelDef>();
         }
 
         public WeaponDef Weapon(string id) => Find(Weapons, w => w.id, id, "weapon");
         public DuckDef Duck(string id) => Find(Ducks, d => d.id, id, "duck");
-        public LevelDef Level(string id) => Find(Levels, l => l.id, id, "level");
+        public LevelDef Level(string id) => Find(AllLevels, l => l.id, id, "level");
         public ItemDef Item(string id) => Find(Shop, i => i.id, id, "shop item");
         public LookDef Look(string id) => Find(Looks, l => l.id, id, "look");
         public CritterDef Critter(string id) => Find(Wildlife.critters, c => c.id, id, "critter");

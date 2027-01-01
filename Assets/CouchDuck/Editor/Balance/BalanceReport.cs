@@ -11,7 +11,7 @@ namespace CouchDuck.Editor.Balance
     /// <summary>What tools/balance.ps1 prints: how hard each level is, and how long it takes to earn everything.</summary>
     public static class BalanceReport
     {
-        /// <param name="only">Just this level, with every wave of it. Empty for all of them, and the shop.</param>
+        /// <param name="only">Just this level, with every wave of it. "nightmare" and "nightmare-new" for those. Empty for the normal ones, and the shop.</param>
         /// <param name="games">How many times it plays every level with each set of guns. A new player goes through the game half as often.</param>
         public static string Make(string only, int games)
         {
@@ -19,11 +19,13 @@ namespace CouchDuck.Editor.Balance
             var game = new BotGame(content, shapes, new BotSkill());
             var lines = new List<string>();
             var start = new SaveData();
+            if (only == "nightmare") return NightmareReport.Hard(game, games);
+            if (only == "nightmare-new") return NightmareReport.New(game, games);
             var everything = BotShopper.Everything(content);
             if (!string.IsNullOrEmpty(only))
             {
-                var level = content.Levels.FirstOrDefault(one => one.id == only);
-                if (level == null) return $"FAIL: there is no level {only}, only {string.Join(", ", content.Levels.Select(one => one.id))}";
+                var level = content.AllLevels.FirstOrDefault(one => one.id == only);
+                if (level == null) return $"FAIL: there is no level {only}, only {string.Join(", ", content.AllLevels.Select(one => one.id))}";
                 lines.Add($"{level.name}: average ducks per wave, and how often the wave was passed");
                 lines.Add(Waves("one pistol", level, Play(game, level, start, games)));
                 lines.Add(Waves("everything", level, Play(game, level, everything, games)));
@@ -64,9 +66,9 @@ namespace CouchDuck.Editor.Balance
         static List<BotResult> Play(BotGame game, LevelDef level, SaveData save, int games) =>
             Enumerable.Range(1, games).Select(seed => game.Play(level, save, seed)).ToList();
 
-        static string Share(IReadOnlyCollection<BotResult> results) => results.Count == 0 ? "-" : $"{100f * results.Count(result => result.Passed) / results.Count:0}%";
+        internal static string Share(IReadOnlyCollection<BotResult> results) => results.Count == 0 ? "-" : $"{100f * results.Count(result => result.Passed) / results.Count:0}%";
 
-        static string Stars(IEnumerable<BotResult> results)
+        internal static string Stars(IEnumerable<BotResult> results)
         {
             var passed = results.Where(result => result.Passed).ToList();
             string Got(Star star) => $"{100f * passed.Count(result => result.Stars.Contains(star)) / passed.Count:0}%";

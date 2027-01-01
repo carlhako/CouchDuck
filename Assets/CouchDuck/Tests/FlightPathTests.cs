@@ -43,7 +43,7 @@ namespace CouchDuck.Tests
         public void Ducks_that_come_out_of_a_boss_start_there_and_keep_to_the_same_rules()
         {
             var content = TestContent.Real();
-            foreach (var wave in content.Levels.SelectMany(l => l.waves).Where(w => w.HasBoss))
+            foreach (var wave in content.AllLevels.SelectMany(l => l.waves).Where(w => w.HasBoss))
                 foreach (var flight in wave.Kinds.Where(kind => kind != wave.boss).Select(kind => content.Duck(kind).flight))
                     for (var seed = 0; seed < 200; seed++)
                     {

@@ -22,7 +22,8 @@ namespace CouchDuck.Game.Tv
 
         readonly System.Random seeds = new System.Random();
         TvScoreboard scoreboard;
-        TvPages pages;
+        TvLevels levels;
+        TvGuns guns;
         TvRecords records;
         Func<TvPage> current;
         int unlockedInFrame = -1;
@@ -47,36 +48,43 @@ namespace CouchDuck.Game.Tv
             var hunt = runner.Hunt;
             scoreboard = new TvScoreboard(hunt, runner.Content);
             scoreboard.Changed += () => screen.Show(scoreboard.Page());
-            pages = new TvPages(hunt, runner.Content)
+            levels = new TvLevels(hunt, runner.Content)
             {
                 Play = level => hunt.StartLevel(runner.Content.Level(level), seeds.Next()),
-                OpenLevels = () => Open(pages.Levels),
-                OpenLevel = level => Open(() => pages.Level(level)),
-                OpenShop = () => Open(pages.Shop),
-                OpenGuns = () => Open(pages.Guns),
-                OpenSlot = slot => Open(() => pages.Slot(slot)),
-                OpenUpgrades = () => Open(pages.Upgrades),
-                OpenWeapon = weapon => Open(() => pages.Weapon(weapon)),
+                OpenLevels = OpenLevels,
+                OpenLevel = level => Open(() => levels.Level(level)),
+                OpenShop = () => Open(guns.Shop),
+                OpenGuns = () => Open(guns.Guns),
+                OpenUpgrades = () => Open(guns.Upgrades),
                 OpenStats = OpenStats,
+            };
+            guns = new TvGuns(hunt, runner.Content)
+            {
+                OpenLevels = OpenLevels,
+                OpenShop = () => Open(guns.Shop),
+                OpenGuns = () => Open(guns.Guns),
+                OpenSlot = slot => Open(() => guns.Slot(slot)),
+                OpenUpgrades = () => Open(guns.Upgrades),
+                OpenWeapon = weapon => Open(() => guns.Weapon(weapon)),
             };
             records = new TvRecords(hunt, runner.Content)
             {
-                OpenLevels = () => Open(pages.Levels),
+                OpenLevels = OpenLevels,
                 OpenStats = OpenStats,
                 OpenAchievements = () => Open(records.Achievements),
             };
 
             hunt.Events.Subscribe<LevelEnded>(ended =>
-                Open(() => pages.Result(ended, scoreboard.LastWave, scoreboard.WaveNumber, scoreboard.Earned, scoreboard.Stars), LockAfterLevel));
+                Open(() => levels.Result(ended, scoreboard.LastWave, scoreboard.WaveNumber, scoreboard.Earned, scoreboard.Stars), LockAfterLevel));
             hunt.Events.Subscribe<ItemBought>(_ =>
             {
                 speaker.PlayOneShot(buy);
-                Open(pages.Shop);
+                Open(guns.Shop);
             });
             hunt.Events.Subscribe<UpgradeBought>(bought =>
             {
                 speaker.PlayOneShot(buy);
-                Open(() => pages.Weapon(bought.WeaponType), LockAfterUpgrade);
+                Open(() => guns.Weapon(bought.WeaponType), LockAfterUpgrade);
             });
             hunt.Events.Subscribe<AchievementEarned>(_ => PlayUnlock());
             hunt.Events.Subscribe<SpecialUnlocked>(_ => PlayUnlock());
@@ -87,7 +95,7 @@ namespace CouchDuck.Game.Tv
             {
                 if (!hunt.InLevel) screen.Refresh(current());
             });
-            Open(pages.Levels);
+            OpenLevels();
         }
 
         // Once, however many come at the same moment. They would only add up to one very loud sound.
@@ -97,6 +105,8 @@ namespace CouchDuck.Game.Tv
             unlockedInFrame = Time.frameCount;
             speaker.PlayOneShot(unlock);
         }
+
+        void OpenLevels() => Open(levels.Levels);
 
         // There is only one player in front of this TV.
         void OpenStats() => Open(() => records.Stats(PlayerId.First));

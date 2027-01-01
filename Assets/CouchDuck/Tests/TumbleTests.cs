@@ -15,7 +15,7 @@ namespace CouchDuck.Tests
         static void EveryDrop(Action<Tumble, Vector3> check)
         {
             var content = TestContent.Real();
-            var fastest = content.Levels.SelectMany(l => l.waves.SelectMany(w => w.Kinds.Append(l.bonusDuck), (w, kind) => (kind, w.duckSpeed)))
+            var fastest = content.AllLevels.SelectMany(l => l.waves.SelectMany(w => w.Kinds.Append(l.bonusDuck), (w, kind) => (kind, w.duckSpeed)))
                 .Where(w => !string.IsNullOrEmpty(w.kind))
                 .GroupBy(w => w.kind).Select(g => (g.Key, g.Max(w => w.duckSpeed)));
             foreach (var (kind, duckSpeed) in fastest)

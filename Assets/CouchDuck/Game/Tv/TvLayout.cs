@@ -47,7 +47,7 @@ namespace CouchDuck.Game.Tv
         static bool OnlyWordsChanged(TvPage old, TvPage page) =>
             old.Choices.Count + old.Links.Count + page.Choices.Count + page.Links.Count == 0
             && old.Table.Count + page.Table.Count == 0 && old.Stars == null && page.Stars == null
-            && old.HugeHeadline == page.HugeHeadline && (old.Headline == "") == (page.Headline == "")
+            && old.Nightmare == page.Nightmare && old.HugeHeadline == page.HugeHeadline && (old.Headline == "") == (page.Headline == "")
             && (old.Detail == "") == (page.Detail == "") && (old.Footer == "") == (page.Footer == "");
 
         void Build(TvPage page)
@@ -56,6 +56,7 @@ namespace CouchDuck.Game.Tv
             screen?.RemoveFromHierarchy();
             screen = new VisualElement();
             screen.AddToClassList("screen");
+            screen.EnableInClassList("nightmare", page.Nightmare);
             root.Insert(0, screen);
 
             var top = Add(screen, "top");
