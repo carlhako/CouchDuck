@@ -9,7 +9,10 @@
       { "id": "start_5", "text": "One of those feathered bastards stole my sandwich. Today, they all pay." },
       { "id": "start_6", "text": "They quack all night, they crap all day, and now I've got a gun." },
       { "id": "start_7", "text": "My therapist said, let the duck thing go. So I let go of my fucking therapist." },
-      { "id": "start_8", "text": "Nice lake. Fresh air. Comfy couch. Let's fuck up some ducks." }
+      { "id": "start_8", "text": "Nice lake. Fresh air. Comfy couch. Let's fuck up some ducks." },
+      { "id": "start_9", "text": "Somewhere out there, a duck is having a nice day. I'm about to fucking fix that." },
+      { "id": "start_10", "text": "Some people feed them bread. I feed them goddamn lead." },
+      { "id": "start_11", "text": "A duck shit on my wedding cake. She kept the house. I kept the gun." }
     ] },
 
     { "on": "level", "chance": 0.7, "rank": 5, "wait": 1.2, "rest": 1, "mood": "A battle cry, loud and eager.", "lines": [
@@ -18,20 +21,27 @@
       { "id": "level_3", "text": "Who ordered the goddamn duck?" },
       { "id": "level_4", "text": "Time to make some fucking pillows!" },
       { "id": "level_5", "text": "Get off my lake, assholes!" },
-      { "id": "level_6", "text": "Quack at me one more time, motherducker!" }
+      { "id": "level_6", "text": "Quack at me one more time, motherducker!" },
+      { "id": "level_7", "text": "I'm gonna pluck you, cook you, and shit you out by Sunday!" },
+      { "id": "level_8", "text": "Wakey wakey, you feathered fucks!" },
+      { "id": "level_9", "text": "Dinner's here, and it's fucking flying!" }
     ] },
     { "on": "pass", "chance": 0.45, "rank": 6, "wait": 1.5, "rest": 3, "mood": "Smug and cocky, taunting them.", "lines": [
       { "id": "pass_1", "text": "Is that all you've got, you feathered shits?" },
       { "id": "pass_2", "text": "Next batch, you bastards!" },
       { "id": "pass_3", "text": "Smells like roast duck in here. Fucking lovely." },
       { "id": "pass_4", "text": "More! Bring me more of these fuckers!" },
-      { "id": "pass_5", "text": "I'm still sitting. You're still dying. Funny how that shit works." }
+      { "id": "pass_5", "text": "I'm still sitting. You're still dying. Funny how that shit works." },
+      { "id": "pass_6", "text": "Keep them coming, I've got all fucking day!" },
+      { "id": "pass_7", "text": "Somebody's getting a new down jacket, bitches!" }
     ] },
     { "on": "perfect", "chance": 1, "rank": 6, "wait": 1.5, "rest": 0, "mood": "Triumphant and very pleased with himself.", "lines": [
       { "id": "perfect_1", "text": "Every single one! Hot damn!" },
       { "id": "perfect_2", "text": "Not one got away. Not fucking one!" },
       { "id": "perfect_3", "text": "Perfect. Like my aim. And my ass." },
-      { "id": "perfect_4", "text": "Clean sweep, motherduckers!" }
+      { "id": "perfect_4", "text": "Clean sweep, motherduckers!" },
+      { "id": "perfect_5", "text": "I don't miss. I just fucking don't." },
+      { "id": "perfect_6", "text": "No survivors. Hot damn, I'm a menace." }
     ] },
     { "on": "level_pass", "chance": 1, "rank": 8, "wait": 2.4, "rest": 0, "mood": "Smug, relaxed and victorious, with a low chuckle in the voice.", "lines": [
       { "id": "level_pass_1", "text": "Level done. Ducks fucked." },
@@ -39,7 +49,9 @@
       { "id": "level_pass_3", "text": "Another day, another pile of dead fucking ducks." },
       { "id": "level_pass_4", "text": "Didn't even get off the couch. Pathetic bastards." },
       { "id": "level_pass_5", "text": "Paid in full, you quacking sons of bitches." },
-      { "id": "level_pass_6", "text": "Somebody get me a beer, and a bigger goddamn gun." }
+      { "id": "level_pass_6", "text": "Somebody get me a beer, and a bigger goddamn gun." },
+      { "id": "level_pass_7", "text": "I'd feel bad, but I don't give a flying duck." },
+      { "id": "level_pass_8", "text": "Same time tomorrow, you dead little shits?" }
     ] },
     { "on": "fail", "chance": 1, "rank": 9, "wait": 1.8, "rest": 0, "mood": "Furious and disgusted with himself.", "lines": [
       { "id": "fail_1", "text": "Oh, for fuck's sake! Beaten by a goddamn duck!" },
@@ -51,7 +63,9 @@
       { "id": "fail_7", "text": "That didn't count. I had something in my goddamn eye." },
       { "id": "fail_8", "text": "Nobody saw that. Nobody fucking saw that.", "mood": "Quiet and embarrassed, hissing through his teeth." },
       { "id": "fail_9", "text": "Outsmarted by something with a brain like a goddamn peanut." },
-      { "id": "fail_10", "text": "Again! Nobody shits on me twice!" }
+      { "id": "fail_10", "text": "Again! Nobody shits on me twice!" },
+      { "id": "fail_11", "text": "Laugh it up! I'm gonna pluck you bald, one fucking feather at a time!" },
+      { "id": "fail_12", "text": "I lost to something that eats pond scum. Fucking perfect." }
     ] },
 
     { "on": "headshot", "chance": 0.35, "rank": 2, "wait": 0.25, "rest": 6, "mood": "A short, quick, savage shout in the middle of a fight.", "lines": [
@@ -64,44 +78,58 @@
       { "id": "headshot_7", "text": "Shit, there goes his head!" },
       { "id": "headshot_8", "text": "No head, no goddamn problem!" },
       { "id": "headshot_9", "text": "Chew on that, you bastard!" },
-      { "id": "headshot_10", "text": "That'll clear your fucking sinuses!" }
+      { "id": "headshot_10", "text": "That'll clear your fucking sinuses!" },
+      { "id": "headshot_11", "text": "Wipe that stupid look off your beak, asshole!" },
+      { "id": "headshot_12", "text": "The beak went left, the brain went fucking right!" },
+      { "id": "headshot_13", "text": "Think about that, shithead!" },
+      { "id": "headshot_14", "text": "Headshot! Hell yes!" }
     ] },
 
     { "on": "streak", "about": "2", "chance": 0.35, "rank": 2, "wait": 0.25, "rest": 8, "mood": "A short, quick shout, thrilled.", "lines": [
       { "id": "streak_2_1", "text": "Double kill!" },
-      { "id": "streak_2_2", "text": "Two down, you bastards!" }
+      { "id": "streak_2_2", "text": "Two down, you bastards!" },
+      { "id": "streak_2_3", "text": "Two for one, bitches!" }
     ] },
     { "on": "streak", "about": "3", "chance": 0.7, "rank": 3, "wait": 0.25, "rest": 3, "mood": "A short, quick shout, savage and thrilled.", "lines": [
       { "id": "streak_3_1", "text": "Triple kill!" },
-      { "id": "streak_3_2", "text": "Three little shits!" }
+      { "id": "streak_3_2", "text": "Three little shits!" },
+      { "id": "streak_3_3", "text": "Three! Fucking hat trick!" }
     ] },
     { "on": "streak", "about": "4", "chance": 0.7, "rank": 3, "wait": 0.25, "rest": 2, "mood": "A short, quick shout, savage and thrilled.", "lines": [
       { "id": "streak_4_1", "text": "Quad kill!" },
-      { "id": "streak_4_2", "text": "Four! Holy crap!" }
+      { "id": "streak_4_2", "text": "Four! Holy crap!" },
+      { "id": "streak_4_3", "text": "Four! Eat shit, ducks!" }
     ] },
     { "on": "streak", "about": "5", "chance": 1, "rank": 4, "wait": 0.25, "rest": 0, "mood": "Shouted, wild with joy.", "lines": [
       { "id": "streak_5_1", "text": "Five in a fucking row!" },
-      { "id": "streak_5_2", "text": "High five, motherducker!" }
+      { "id": "streak_5_2", "text": "High five, motherducker!" },
+      { "id": "streak_5_3", "text": "Five! Count them, bastards!" }
     ] },
     { "on": "streak", "about": "7", "chance": 1, "rank": 4, "wait": 0.25, "rest": 0, "mood": "Shouted, wild with joy.", "lines": [
       { "id": "streak_7_1", "text": "Seven! Lucky goddamn seven!" },
-      { "id": "streak_7_2", "text": "Seven! They're dropping like shit off a bridge!" }
+      { "id": "streak_7_2", "text": "Seven! They're dropping like shit off a bridge!" },
+      { "id": "streak_7_3", "text": "Seven! Somebody write this shit down!" }
     ] },
     { "on": "streak", "about": "10", "chance": 1, "rank": 5, "wait": 0.25, "rest": 0, "mood": "Roared, completely carried away.", "lines": [
       { "id": "streak_10_1", "text": "Ten! I'm on fucking fire!" },
-      { "id": "streak_10_2", "text": "Ten dead ducks! Hell yes!" }
+      { "id": "streak_10_2", "text": "Ten dead ducks! Hell yes!" },
+      { "id": "streak_10_3", "text": "That's ten! It's raining fucking ducks!" }
     ] },
     { "on": "streak", "about": "15", "chance": 1, "rank": 5, "wait": 0.25, "rest": 0, "mood": "Roared, in disbelief at how good he is.", "lines": [
-      { "id": "streak_15_1", "text": "Fifteen! Are you shitting me?" }
+      { "id": "streak_15_1", "text": "Fifteen! Are you shitting me?" },
+      { "id": "streak_15_2", "text": "Fifteen! I can do this shit blindfolded!" }
     ] },
     { "on": "streak", "about": "20", "chance": 1, "rank": 5, "wait": 0.25, "rest": 0, "mood": "Roared like a madman.", "lines": [
-      { "id": "streak_20_1", "text": "Twenty! I am the fucking duckpocalypse!" }
+      { "id": "streak_20_1", "text": "Twenty! I am the fucking duckpocalypse!" },
+      { "id": "streak_20_2", "text": "That's twenty! Call the goddamn undertaker!" }
     ] },
     { "on": "streak", "about": "30", "chance": 1, "rank": 5, "wait": 0.25, "rest": 0, "mood": "Roared, laughing like a madman.", "lines": [
-      { "id": "streak_30_1", "text": "Thirty! Somebody stop me, for fuck's sake!" }
+      { "id": "streak_30_1", "text": "Thirty! Somebody stop me, for fuck's sake!" },
+      { "id": "streak_30_2", "text": "Thirty! They'll tell their kids about this shit!" }
     ] },
     { "on": "streak", "about": "50", "chance": 1, "rank": 5, "wait": 0.25, "rest": 0, "mood": "Roared, laughing like a madman.", "lines": [
-      { "id": "streak_50_1", "text": "Fifty! Fucking fifty! There won't be a duck left on earth!" }
+      { "id": "streak_50_1", "text": "Fifty! Fucking fifty! There won't be a duck left on earth!" },
+      { "id": "streak_50_2", "text": "Fifty! Build me a goddamn statue!" }
     ] },
 
     { "on": "misses", "about": "6", "chance": 0.5, "rank": 1, "wait": 0.1, "rest": 8, "mood": "A short, quick shout, annoyed and impatient.", "lines": [
@@ -109,46 +137,57 @@
       { "id": "misses_2", "text": "Quit fucking moving!" },
       { "id": "misses_3", "text": "Bastard dodged it!" },
       { "id": "misses_4", "text": "Shit! Who bent this barrel?" },
-      { "id": "misses_5", "text": "I meant to do that, damn it!" }
+      { "id": "misses_5", "text": "I meant to do that, damn it!" },
+      { "id": "misses_6", "text": "Stand still and die, damn it!" },
+      { "id": "misses_7", "text": "Wind! That was the fucking wind!" }
     ] },
     { "on": "empty", "chance": 1, "rank": 6, "wait": 0.5, "rest": 0, "mood": "Panicking and angry.", "lines": [
       { "id": "empty_1", "text": "Empty! Shit, shit, shit!" },
       { "id": "empty_2", "text": "No bullets? Are you fucking kidding me?" },
       { "id": "empty_3", "text": "That's it, I'm throwing the goddamn couch!" },
-      { "id": "empty_4", "text": "Out of ammo! Oh, you lucky little bastards!" }
+      { "id": "empty_4", "text": "Out of ammo! Oh, you lucky little bastards!" },
+      { "id": "empty_5", "text": "Anybody got a goddamn bullet?" }
     ] },
 
     { "on": "golden", "chance": 1, "rank": 5, "wait": 0.5, "rest": 0, "mood": "Shouted, greedy and overjoyed.", "lines": [
       { "id": "golden_1", "text": "Gold! Come to daddy, you shiny bastard!" },
       { "id": "golden_2", "text": "Fucking jackpot!" },
-      { "id": "golden_3", "text": "Ka-ching! That was one rich fucking duck!" }
+      { "id": "golden_3", "text": "Ka-ching! That was one rich fucking duck!" },
+      { "id": "golden_4", "text": "I'm rich, bitches!" }
     ] },
     { "on": "clang", "chance": 0.15, "rank": 1, "wait": 0.3, "rest": 10, "mood": "A short, quick shout, mocking.", "lines": [
       { "id": "clang_1", "text": "Nice hat, asshole!" },
       { "id": "clang_2", "text": "A bucket? Oh, fuck off!" },
-      { "id": "clang_3", "text": "That's cheating, you tin-headed shit!" }
+      { "id": "clang_3", "text": "That's cheating, you tin-headed shit!" },
+      { "id": "clang_4", "text": "Take that shit off your head!" }
     ] },
     { "on": "explosion", "chance": 0.25, "rank": 2, "wait": 0.5, "rest": 8, "mood": "A short, quick shout, delighted like a kid with fireworks.", "lines": [
       { "id": "explosion_1", "text": "Boom! Hot damn!" },
       { "id": "explosion_2", "text": "Ha! One big fucking bang!" },
-      { "id": "explosion_3", "text": "Now that's a goddamn party popper!" }
+      { "id": "explosion_3", "text": "Now that's a goddamn party popper!" },
+      { "id": "explosion_4", "text": "Duck confetti! Hell yeah!" },
+      { "id": "explosion_5", "text": "Extra fucking crispy!" }
     ] },
     { "on": "overkill", "chance": 0.3, "rank": 2, "wait": 0.25, "rest": 8, "mood": "A short, quick shout, mean and amused.", "lines": [
       { "id": "overkill_1", "text": "And stay dead, damn it!" },
       { "id": "overkill_2", "text": "I wasn't fucking finished!" },
-      { "id": "overkill_3", "text": "Overkill, my ass!" }
+      { "id": "overkill_3", "text": "Overkill, my ass!" },
+      { "id": "overkill_4", "text": "Still dead? Just fucking checking!" }
     ] },
     { "on": "hatched", "chance": 0.35, "rank": 2, "wait": 0.4, "rest": 8, "mood": "A short, quick shout, annoyed.", "lines": [
       { "id": "hatched_1", "text": "Three more of the little bastards!" },
-      { "id": "hatched_2", "text": "Oh great, fucking triplets!" }
+      { "id": "hatched_2", "text": "Oh great, fucking triplets!" },
+      { "id": "hatched_3", "text": "Kill one asshole, get three more free!" }
     ] },
     { "on": "critter", "about": "rabbit", "chance": 0.35, "rank": 1, "wait": 0.5, "rest": 10, "mood": "Dry and completely without regret.", "lines": [
       { "id": "critter_rabbit_1", "text": "Sorry, bunny. Not fucking sorry." },
-      { "id": "critter_rabbit_2", "text": "Wrong animal. Don't give a shit." }
+      { "id": "critter_rabbit_2", "text": "Wrong animal. Don't give a shit." },
+      { "id": "critter_rabbit_3", "text": "Shitty day to go for a hop." }
     ] },
     { "on": "critter", "about": "squirrel", "chance": 0.35, "rank": 1, "wait": 0.5, "rest": 10, "mood": "Dry and completely without regret.", "lines": [
       { "id": "critter_squirrel_1", "text": "Keep your paws off my nuts, you furry shit." },
-      { "id": "critter_squirrel_2", "text": "You looked at me like a goddamn duck." }
+      { "id": "critter_squirrel_2", "text": "You looked at me like a goddamn duck." },
+      { "id": "critter_squirrel_3", "text": "Oops. I was aiming for the goddamn lake." }
     ] },
 
     { "on": "bought", "about": "pistol", "chance": 1, "rank": 8, "wait": 0.9, "rest": 0, "mood": "Low and delighted, like a kid on his birthday.", "lines": [
@@ -158,19 +197,43 @@
       { "id": "bought_shotgun_1", "text": "Hello, beautiful. Let's make some goddamn duck soup." }
     ] },
     { "on": "bought", "about": "rifle", "chance": 1, "rank": 8, "wait": 0.9, "rest": 0, "mood": "Low and dangerous, with fake pity.", "lines": [
-      { "id": "bought_rifle_1", "text": "Fully automatic. Oh, those poor little fuckers." }
+      { "id": "bought_rifle_1", "text": "Fully automatic. Oh, those poor little fuckers." },
+      { "id": "bought_rifle_2", "text": "Fuck yes! The Duck Fucker forty-seven is all mine!" }
     ] },
     { "on": "bought", "about": "sniper", "chance": 1, "rank": 8, "wait": 0.9, "rest": 0, "mood": "Low and delighted.", "lines": [
       { "id": "bought_sniper_1", "text": "Now I can ruin a duck's day from the next fucking county." }
     ] },
+    { "on": "taken", "about": "pistol", "chance": 0.5, "rank": 3, "wait": 0.4, "rest": 3, "mood": "Cocky and casual, greeting an old friend.", "lines": [
+      { "id": "taken_pistol_1", "text": "Old faithful. Small gun, big fucking balls." },
+      { "id": "taken_pistol_2", "text": "Back to basics, bitches!" },
+      { "id": "taken_pistol_3", "text": "Pew pew, motherduckers!" }
+    ] },
+    { "on": "taken", "about": "shotgun", "chance": 0.7, "rank": 3, "wait": 0.4, "rest": 3, "mood": "Low and mean, grinning.", "lines": [
+      { "id": "taken_shotgun_1", "text": "Time for some fucking buckshot!" },
+      { "id": "taken_shotgun_2", "text": "Pump it, dump it, fuck them up!" },
+      { "id": "taken_shotgun_3", "text": "This one's gonna leave a goddamn mess." }
+    ] },
+    { "on": "taken", "about": "rifle", "chance": 0.8, "rank": 3, "wait": 0.4, "rest": 3, "mood": "Roaring with joy, in love with this gun.", "lines": [
+      { "id": "taken_rifle_1", "text": "Shit yeah! The Duck Fucker forty-seven!" },
+      { "id": "taken_rifle_2", "text": "The Duck Fucker forty-seven. Accept no fucking substitutes!" },
+      { "id": "taken_rifle_3", "text": "Spray and pray, motherduckers!" }
+    ] },
+    { "on": "taken", "about": "sniper", "chance": 0.7, "rank": 3, "wait": 0.4, "rest": 3, "mood": "Low, calm and dangerous, almost whispering.", "lines": [
+      { "id": "taken_sniper_1", "text": "I can see your stupid fucking face from here." },
+      { "id": "taken_sniper_2", "text": "A long gun, for a short fucking life." },
+      { "id": "taken_sniper_3", "text": "Hold still, asshole. This won't hurt for long." }
+    ] },
     { "on": "upgraded", "chance": 0.5, "rank": 3, "wait": 0.9, "rest": 4, "mood": "Low and very satisfied.", "lines": [
       { "id": "upgraded_1", "text": "Bigger. Better. Fucking louder." },
       { "id": "upgraded_2", "text": "Oh, that's the good shit." },
-      { "id": "upgraded_3", "text": "Worth every goddamn penny." }
+      { "id": "upgraded_3", "text": "Worth every goddamn penny." },
+      { "id": "upgraded_4", "text": "Oh, the ducks are gonna hate this shit." },
+      { "id": "upgraded_5", "text": "More gun. More fun. More dead fucking ducks." }
     ] },
     { "on": "special", "chance": 1, "rank": 8, "wait": 1.8, "rest": 0, "mood": "Awestruck, then grinning.", "lines": [
       { "id": "special_1", "text": "Holy shit. That can't be legal." },
-      { "id": "special_2", "text": "Now we're cooking. Cooking fucking ducks!" }
+      { "id": "special_2", "text": "Now we're cooking. Cooking fucking ducks!" },
+      { "id": "special_3", "text": "Oh, hell yes. This is gonna get fucking messy." }
     ] },
 
     { "on": "boss_up", "about": "blimp", "chance": 1, "rank": 7, "wait": 2, "rest": 0, "mood": "In disbelief, then mocking.", "lines": [
@@ -252,13 +315,19 @@
       { "id": "boss_lost_goose_1", "text": "I got my ass kicked by a granny in a bonnet. Fuck my life." }
     ] },
 
+    { "on": "boss_up", "chance": 1, "rank": 7, "wait": 2, "rest": 0, "mood": "A furious threat, roared at something huge.", "lines": [
+      { "id": "boss_up_1", "text": "I'm gonna rip your beak off and shit in your nest!" },
+      { "id": "boss_up_2", "text": "Finally! Something big enough to be worth a goddamn bullet!" }
+    ] },
     { "on": "boss_beaten", "chance": 1, "rank": 10, "wait": 3, "rest": 0, "mood": "Smug and slow, with a low chuckle in the voice.", "lines": [
       { "id": "boss_beaten_1", "text": "Oh, that felt good. Somebody put that bastard in a pie." },
       { "id": "boss_beaten_2", "text": "Big boss? Big fucking target." },
-      { "id": "boss_beaten_3", "text": "The bigger they are, the more goddamn gravy." }
+      { "id": "boss_beaten_3", "text": "The bigger they are, the more goddamn gravy." },
+      { "id": "boss_beaten_4", "text": "Now, where's that nest? I need to take a shit." }
     ] },
     { "on": "boss_lost", "chance": 1, "rank": 9, "wait": 1.8, "rest": 0, "mood": "Furious, swearing revenge.", "lines": [
-      { "id": "boss_lost_1", "text": "Enjoy it while it lasts, asshole. I know where you swim." }
+      { "id": "boss_lost_1", "text": "Enjoy it while it lasts, asshole. I know where you swim." },
+      { "id": "boss_lost_2", "text": "Fine, you win. But I'm still gonna shit in your nest." }
     ] }
   ]
 }

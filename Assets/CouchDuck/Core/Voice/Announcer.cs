@@ -10,6 +10,8 @@ namespace CouchDuck.Core.Voice
         readonly Speaker speaker;
         // Shots in a row that hit nothing, the one that was just fired included.
         readonly Dictionary<PlayerId, int> misses = new Dictionary<PlayerId, int>();
+        // The kind of gun each one took last, also if it is back in its slot.
+        readonly Dictionary<PlayerId, string> guns = new Dictionary<PlayerId, string>();
         // Those that fled in this level.
         readonly HashSet<string> seen = new HashSet<string>();
         string boss;
@@ -25,6 +27,13 @@ namespace CouchDuck.Core.Voice
             FollowBosses(events);
 
             events.Subscribe<ItemBought>(bought => speaker.Happened(MomentDef.Bought, content.Item(bought.Item).weapon));
+            events.Subscribe<WeaponTaken>(taken =>
+            {
+                // Only for another kind, or he would talk every time you rest your hand.
+                if (guns.TryGetValue(taken.Player, out var before) && before == taken.WeaponType) return;
+                guns[taken.Player] = taken.WeaponType;
+                speaker.Happened(MomentDef.Taken, taken.WeaponType);
+            });
             events.Subscribe<UpgradeBought>(_ => speaker.Happened(MomentDef.Upgraded));
             events.Subscribe<SpecialUnlocked>(_ => speaker.Happened(MomentDef.Special));
         }

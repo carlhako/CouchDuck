@@ -164,7 +164,11 @@ namespace CouchDuck.Core
         }
 
         /// <summary>A hand took the gun, so its twins can no longer use what is loaded in it.</summary>
-        public void PickUp(int weaponId) => weapons[weaponId].InHand = true;
+        public void PickUp(PlayerId player, int weaponId)
+        {
+            weapons[weaponId].InHand = true;
+            Events.Publish(new WeaponTaken(player, weaponId, weapons[weaponId].Type));
+        }
 
         /// <summary>The gun went back to its slot. Between waves that refills it, so there is always something to play with.</summary>
         public void PutAway(int weaponId)

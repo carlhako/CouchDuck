@@ -30,7 +30,7 @@ namespace CouchDuck.Editor.Balance
             (this.hunt, this.content, this.sky, this.skill, random) = (hunt, content, sky, skill, new System.Random(seed));
             grips = guns.GroupBy(gun => gun.Type).OrderBy(kind => System.Array.IndexOf(skill.Favourites, kind.Key)).Select(kind => kind.ToArray()).ToList();
             first %= grips.Count;
-            foreach (var gun in grips.SelectMany(gun => gun)) hunt.PickUp(gun.Id);
+            foreach (var gun in grips.SelectMany(gun => gun)) hunt.PickUp(PlayerId.First, gun.Id);
             hunt.Events.Subscribe<WaveStarted>(_ =>
             {
                 (grip, busy) = (first, 0f);

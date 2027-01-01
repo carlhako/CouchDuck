@@ -92,7 +92,7 @@ namespace CouchDuck.Game.Weapons
         public void Take(Hand hand)
         {
             Holder = hand;
-            runner.Hunt.PickUp(Weapon.Id);
+            runner.Hunt.PickUp(hand.Player, Weapon.Id);
             gesture.Reset();
             wild.Steady();
             heavy.Steady();

@@ -41,7 +41,8 @@ namespace CouchDuck.Core.Content
             switch (moment.on)
             {
                 case MomentDef.Critter: return content.Wildlife.critters.Any(c => c.id == about);
-                case MomentDef.Bought: return content.Weapons.Any(w => w.id == about);
+                case MomentDef.Bought:
+                case MomentDef.Taken: return content.Weapons.Any(w => w.id == about);
                 case MomentDef.BossUp:
                 case MomentDef.BossBack:
                 case MomentDef.BossHurt:

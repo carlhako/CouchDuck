@@ -234,6 +234,22 @@ namespace CouchDuck.Tests
             Assert.That(Said(), Is.EqualTo("fail1"));
         }
 
+        [Test]
+        public void He_greets_a_gun_only_when_it_is_another_kind()
+        {
+            Play(Moment("taken", "gun"), Moment("taken", "cannon"));
+            var (twin, cannon) = (hunt.AddWeapon("gun").Id, hunt.AddWeapon("cannon").Id);
+            string Take(PlayerId player, int weapon)
+            {
+                hunt.PickUp(player, weapon);
+                hunt.PutAway(weapon);
+                return Said();
+            }
+
+            Assert.That(new[] { Take(Me, gun), Take(Me, gun), Take(Me, twin), Take(Me, cannon), Take(You, cannon), Take(Me, gun) },
+                Is.EqualTo(new[] { "takengun1", null, null, "takencannon1", "takencannon1", "takengun1" }));
+        }
+
         static Core.Waves.WaveDef Boss()
         {
             var wave = TestContent.Wave("plain", 0, 0);
@@ -273,13 +289,16 @@ namespace CouchDuck.Tests
         }
 
         [Test]
-        public void There_is_a_line_for_every_moment_and_every_boss()
+        public void There_is_a_line_for_every_moment_every_boss_and_every_gun()
         {
             var content = TestContent.Real();
             Assert.That(content.Voice.moments.Select(m => m.on).Distinct(), Is.EquivalentTo(MomentDef.All));
             foreach (var boss in content.Levels.SelectMany(l => l.waves).Where(w => w.HasBoss).Select(w => w.boss).Distinct())
                 foreach (var on in new[] { MomentDef.BossUp, MomentDef.BossBack, MomentDef.BossFlees, MomentDef.BossBeaten, MomentDef.BossLost })
                     Assert.That(content.Voice.moments.Any(m => m.on == on && m.about == boss), $"{on} {boss}");
+            foreach (var gun in content.Weapons)
+                foreach (var on in new[] { MomentDef.Bought, MomentDef.Taken })
+                    Assert.That(content.Voice.moments.Any(m => m.on == on && m.about == gun.id), $"{on} {gun.id}");
         }
 
         [Test]

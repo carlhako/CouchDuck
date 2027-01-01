@@ -62,7 +62,7 @@ namespace CouchDuck.Tests
         public void One_gun_can_shoot_the_rounds_of_both()
         {
             StartWave();
-            hunt.PickUp(gun.Id);
+            hunt.PickUp(Me, gun.Id);
             Assert.That((gun.Loaded, gun.Reserve), Is.EqualTo((3, 7)));
             Assert.That(ShootEverything(gun), Is.EqualTo(10));
             Assert.That((gun.Reserve, twin.Loaded, twin.Reserve), Is.EqualTo((0, 0, 0)));
@@ -72,7 +72,7 @@ namespace CouchDuck.Tests
         public void The_spare_rounds_go_before_those_in_the_other_gun()
         {
             StartWave();
-            hunt.PickUp(gun.Id);
+            hunt.PickUp(Me, gun.Id);
             for (var i = 0; i < 3; i++)
             {
                 hunt.Tick(1);
@@ -87,8 +87,8 @@ namespace CouchDuck.Tests
         public void With_a_gun_in_each_hand_neither_empties_the_other()
         {
             StartWave();
-            hunt.PickUp(gun.Id);
-            hunt.PickUp(twin.Id);
+            hunt.PickUp(Me, gun.Id);
+            hunt.PickUp(Me, twin.Id);
             Assert.That((gun.Reserve, twin.Reserve), Is.EqualTo((4, 4)));
             Assert.That(ShootEverything(gun), Is.EqualTo(7));
             Assert.That((twin.Loaded, twin.Reserve), Is.EqualTo((3, 0)));
@@ -99,8 +99,8 @@ namespace CouchDuck.Tests
         public void A_gun_you_put_down_shares_what_is_left_in_it()
         {
             StartWave();
-            hunt.PickUp(gun.Id);
-            hunt.PickUp(twin.Id);
+            hunt.PickUp(Me, gun.Id);
+            hunt.PickUp(Me, twin.Id);
             hunt.PutAway(twin.Id);
             Assert.That(gun.Reserve, Is.EqualTo(7));
         }
@@ -109,8 +109,8 @@ namespace CouchDuck.Tests
         public void The_ducks_only_flee_when_the_rounds_of_both_are_gone()
         {
             StartWave();
-            hunt.PickUp(gun.Id);
-            hunt.PickUp(twin.Id);
+            hunt.PickUp(Me, gun.Id);
+            hunt.PickUp(Me, twin.Id);
             ShootEverything(gun);
             Assert.That(log.Of<DucksFled>(), Is.Empty);
             ShootEverything(twin);

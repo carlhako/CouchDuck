@@ -20,6 +20,7 @@ namespace CouchDuck.Tests
             Record<ShotFired>();
             Record<DryFired>();
             Record<WeaponPumped>();
+            Record<WeaponTaken>();
             Record<WeaponReloaded>();
             Record<OutOfAmmo>();
             Record<DuckSpawned>();

@@ -35,6 +35,16 @@ namespace CouchDuck.Core
         public KillStreak(PlayerId player, int kills) => (Player, Kills) = (player, kills);
     }
 
+    /// <summary>A hand took a gun from its slot. Not for a second hand on the foregrip.</summary>
+    public readonly struct WeaponTaken
+    {
+        public readonly PlayerId Player;
+        public readonly int Weapon;
+        public readonly string WeaponType;
+        public WeaponTaken(PlayerId player, int weapon, string weaponType) =>
+            (Player, Weapon, WeaponType) = (player, weapon, weaponType);
+    }
+
     /// <summary>The trigger was pulled on an empty magazine, or on a gun that still has to be pumped.</summary>
     public readonly struct DryFired
     {

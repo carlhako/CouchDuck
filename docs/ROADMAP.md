@@ -84,6 +84,9 @@ The marsh becomes a real place: a lake in front of the couch, with everything ar
   Good to know: the TV has no font of its own, it reads Arial from Windows at every start.
   Since then `TvWatch` looks for text on the TV once a second. If there is none it writes what it knows in the log and tries to bring it back.
   When it happens again, search `Player.log` for `CouchDuck: the TV`: the cure that helped tells where to look. Only faked faults were seen so far
+  New lead, 2027-01-01: once in 13 starts of the same build, Unity damaged its own list of style names while starting (`InvalidOperationException` about a concurrent update, in `UniqueStyleString`,
+  called from `ThemeStyleSheet.OnEnable`). After that UI Toolkit, which draws the TV, is broken until the game is restarted, so no cure of `TvWatch` can help. It may be the cause of the empty TV, but those logs had no errors,
+  so that is not proven. Not fixed yet. The log is `tools/out/tv_fault_2027-01-01.log`, not in git. `tools/headset.ps1` can fail because of it: then start the built game a few more times, it is not the build
 - [x] Third boss: Mother Goose. Only shots into her open beak while she honks count, or an egg that explodes next to her. She flees once and comes back with a black eye. It is the new level `storm-5`, "The Goose". Her fight takes about 4 ms per frame, measured like the 60 ducks in M4
 - [x] 15 levels, on the TV one chapter at a time. New are `sunset-3`, `sunset-4` and `storm-1` to `storm-4`, see the list in DESIGN. `dawn-2` and `dawn-3` have the look `dawn` again
 - [x] Balance bot: `tools/balance.ps1` plays every level by the real rules in under a minute. It aims about like the owner
@@ -108,6 +111,7 @@ One gruff, cocky action hero voice, made with AI, comments on how you shoot. See
 - [x] Kill streaks: kills in a row without a miss are called out, "Double kill!", "Triple kill!" and up
 - [x] Lines for the bosses, headshots and other things that happen, and some about how much he hates ducks when the game starts. The owner asked for these
 - [x] Trash talk: sweary one-liners like "Fuck these ducks!", above all when you fail. Never two lines at once, and not the same one again soon
+- [x] 59 more lines, and some for when you take another kind of gun. The owner liked the first ones and asked for these
 
 **Try it:** play a few levels. The voice makes you laugh, and does not get on your nerves.
 
