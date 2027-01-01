@@ -51,6 +51,7 @@ namespace CouchDuck.Game.Tv
             {
                 Play = level => hunt.StartLevel(runner.Content.Level(level), seeds.Next()),
                 OpenLevels = () => Open(pages.Levels),
+                OpenLevel = level => Open(() => pages.Level(level)),
                 OpenShop = () => Open(pages.Shop),
                 OpenGuns = () => Open(pages.Guns),
                 OpenSlot = slot => Open(() => pages.Slot(slot)),
@@ -66,7 +67,7 @@ namespace CouchDuck.Game.Tv
             };
 
             hunt.Events.Subscribe<LevelEnded>(ended =>
-                Open(() => pages.Result(ended, scoreboard.LastWave, scoreboard.WaveNumber, scoreboard.Earned), LockAfterLevel));
+                Open(() => pages.Result(ended, scoreboard.LastWave, scoreboard.WaveNumber, scoreboard.Earned, scoreboard.Stars), LockAfterLevel));
             hunt.Events.Subscribe<ItemBought>(_ =>
             {
                 speaker.PlayOneShot(buy);
@@ -79,6 +80,7 @@ namespace CouchDuck.Game.Tv
             });
             hunt.Events.Subscribe<AchievementEarned>(_ => PlayUnlock());
             hunt.Events.Subscribe<SpecialUnlocked>(_ => PlayUnlock());
+            hunt.Events.Subscribe<StarEarned>(_ => PlayUnlock());
             screen.Pressed += works => speaker.PlayOneShot(works ? select : denied);
             // A little animal pays right away, also while you look at the shop.
             hunt.Events.Subscribe<CritterKilled>(_ =>

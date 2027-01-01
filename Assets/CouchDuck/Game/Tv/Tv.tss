@@ -25,7 +25,7 @@
 .huge { font-size: 260px; -unity-font-style: bold; margin: -40px 0; }
 .detail { font-size: 54px; -unity-text-align: upper-center; color: rgb(190, 205, 190); }
 
-.footer { font-size: 32px; color: rgb(190, 205, 190); }
+.footer { font-size: 32px; -unity-text-align: upper-center; color: rgb(190, 205, 190); }
 
 .tabs { flex-direction: row; justify-content: center; }
 .choices { flex-direction: row; flex-wrap: wrap; justify-content: center; }
@@ -64,6 +64,16 @@
 
 .aimed { border-color: rgb(255, 150, 50); background-color: rgb(58, 92, 94); }
 .off.aimed { border-color: rgb(120, 90, 60); background-color: rgb(24, 40, 43); }
+
+/* Drawn by TvStars. Big ones on a page, small ones on a button. */
+.stars { flex-direction: row; justify-content: center; flex-shrink: 0; }
+.star { width: 72px; height: 72px; margin: 6px 10px; }
+.foot { flex-direction: row; align-items: center; }
+.foot .star { width: 36px; height: 36px; margin: 0 3px; }
+.foot .note { margin-right: 6px; }
+
+/* Makes room for them: a result can have two lines of text and two of news as well. */
+.starred .headline { font-size: 96px; margin: -10px 0; }
 
 /* Six lines and a row of tabs just fit. */
 .table { width: 944px; }

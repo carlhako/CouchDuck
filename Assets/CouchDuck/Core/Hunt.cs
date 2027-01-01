@@ -7,6 +7,7 @@ using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
 using CouchDuck.Core.Save;
+using CouchDuck.Core.Stars;
 using CouchDuck.Core.Stats;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
@@ -20,6 +21,7 @@ namespace CouchDuck.Core
         readonly List<Weapon> weapons = new List<Weapon>();
         readonly FallingDucks falling;
         readonly Wildlife wildlife;
+        readonly StarJudge stars;
         LevelRun level;
         Wave wave;
         double now;
@@ -44,9 +46,10 @@ namespace CouchDuck.Core
             FillCouch(save.couch ?? Array.Empty<string>());
             // For a gun that was finished before it had a special.
             foreach (var weapon in content.Weapons) UnlockSpecial(weapon.id);
-            // Both only listen. They come before anyone outside, so the numbers are there when others hear of it.
+            // All of these only listen. They come before anyone outside, so the numbers are there when others hear of it.
             Shots = new ShotCounter(Progress.Shots, Events);
             new Referee(content, Progress, Shots, Events);
+            stars = new StarJudge(Progress.Stars, Shots, Events);
         }
 
         /// <summary>Makes the gun of a shop item usable. Its Id is what every other command and event uses.</summary>
@@ -116,6 +119,7 @@ namespace CouchDuck.Core
         {
             if (InLevel) throw new InvalidOperationException("The last level is still going");
             level = new LevelRun(def, content.Scoring, seed);
+            stars.Begin(def);
             Events.Publish(new LevelStarted(def.id, level.WaveCount));
             StartNextWave();
         }

@@ -15,6 +15,8 @@ namespace CouchDuck.Core.Stats
         readonly Dictionary<PlayerId, int> inARow = new Dictionary<PlayerId, int>();
         // Ducks since the last miss.
         readonly Dictionary<PlayerId, int> streaks = new Dictionary<PlayerId, int>();
+        // Ducks killed since the last shot of each player, all by the gun that fired it.
+        readonly Dictionary<PlayerId, (int weapon, int ducks)> lastShots = new Dictionary<PlayerId, (int, int)>();
         bool inWave;
 
         /// <summary>The wave that is going on, or the last one.</summary>
@@ -39,6 +41,7 @@ namespace CouchDuck.Core.Stats
             events.Subscribe<DuckKilled>(kill =>
             {
                 Add(kill.Player, kill.WeaponType, new ShotTally(0, 0, 1, kill.Headshot ? 1 : 0));
+                if (lastShots.TryGetValue(kill.Player, out var last) && last.weapon == kill.Weapon) lastShots[kill.Player] = (last.weapon, last.ducks + 1);
                 streaks.TryGetValue(kill.Player, out var before);
                 streaks[kill.Player] = before + 1;
                 events.Publish(new KillStreak(kill.Player, before + 1));
@@ -56,10 +59,14 @@ namespace CouchDuck.Core.Stats
             events.Publish(new ShotLanded(player, weapon.Id, weapon.Type, inARow[player]));
         }
 
+        /// <summary>Also the ducks that a special or an explosion took along.</summary>
+        public int KillsOfLastShot(PlayerId player) => lastShots.TryGetValue(player, out var last) ? last.ducks : 0;
+
         int InARow(PlayerId player) => inARow.TryGetValue(player, out var hits) ? hits : 0;
 
         void OnShot(ShotFired shot)
         {
+            lastShots[shot.Player] = (shot.Weapon, 0);
             if (open.Remove(shot.Player)) inARow[shot.Player] = streaks[shot.Player] = 0;
             if (!inWave) return;
             open[shot.Player] = shot.Weapon;

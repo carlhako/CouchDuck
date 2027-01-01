@@ -31,7 +31,7 @@ art/                      models/ (one script per model, kit.py has the building
                           voices.py makes the voice lines
 Assets/CouchDuck/
   Content/                weapons.json ducks.json levels.json scoring.json shop.json controls.json upgrades.json specials.json looks.json critters.json achievements.json voice.json
-  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Critters/ Economy/ Stats/ Achievements/ Voice/ Save/ Content/
+  Core/                   Hunt.cs Events.cs Waves/ Weapons/ Ducks/ Critters/ Economy/ Stats/ Stars/ Achievements/ Voice/ Save/ Content/
   Game/                   Ducks/ Critters/ Weapons/ Tv/ Couch/ World/ Effects/ Audio/ Save/ Rig/ Boot/
   Editor/                 scene builder, prefab builder, content checker
   Models/ Audio/ Shaders/
@@ -50,7 +50,7 @@ Four assemblies: `CouchDuck.Core`, `.Game`, `.Editor`, `.Tests`. No more unless 
 4. Core applies damage and emits `DuckHit`, then `DuckKilled` with points, combo, and whether the duck bursts or drops.
 5. Effects, audio, vibration and the TV score each react on their own.
 
-Events now: `ShotFired ShotLanded KillStreak DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled AchievementEarned`. Later: `DuckLanded`
+Events now: `ShotFired ShotLanded KillStreak DryFired WeaponPumped WeaponReloaded OutOfAmmo DuckSpawned DuckHit DuckKilled DuckEscaped DucksFled WaveStarted WaveEnded LevelStarted LevelEnded PointsChanged ItemBought UpgradeBought SpecialUnlocked CouchChanged SpecialWentOff DuckIgnited DuckFrozen DuckBlownUp DuckExploded ShotBounced BossDrivenOff SwarmFormed SwarmBroke BossHonk EggHatched CritterSpawned CritterKilled AchievementEarned StarEarned`. Later: `DuckLanded`
 
 Game states: `Lobby > LevelIntro > Wave > WaveResult > LevelResult > Lobby`
 `Hunt.StartLevel` plays the waves in order with a rest in between. A missed pass mark ends the level.
@@ -69,6 +69,13 @@ Hits only from `Hunt.HitDuck`, `HitFallingDuck` and `HitCritter`, because only t
 Both subscribe when the `Hunt` is made, before anybody else, so the numbers are up to date for everyone who hears of a `WaveEnded` or `LevelEnded`.
 `AchievementBook` holds how far they are, in the save. What was earned is kept apart, so a higher goal never takes one away.
 `TvRecords` writes both pages, with a `TvPage.Table`. `AchievementRules` checks that the words fit.
+
+## Stars
+`aimMark` and `challenge` in `levels.json` are the second and third star of a level. The first one is passing it, so that is only in `passedLevels` of the save.
+`StarJudge` (Core) counts for the challenge while a level goes on, and hands out stars when it is passed: `StarEarned`, right before the others hear of the `LevelEnded`. It knows the kinds in `ChallengeDef`, not the single ones,
+so another challenge is only a line in `levels.json`. A new kind needs a line in `StarJudge` and maybe one in `StarRules`. `StarBook` holds who has what, in the save.
+`TvPages.Level` shows them before a level starts. `TvStars` writes the words and draws the stars as shapes, because the font of the TV has no letter for them.
+`tools/balance.ps1` says how often the bot gets each star. It does not know the challenges, so it never tries to.
 
 ## The voice
 `voice.json` has a list of moments, each with its lines, how often he says one, and how important it is. `Announcer` (Core) turns events into moments, `Speaker` (Core) decides what gets said and when, `VoiceSounds` (Game) only plays it.

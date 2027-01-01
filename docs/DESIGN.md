@@ -232,13 +232,32 @@ The owner asked for this. The game counts, for each kind of gun: shots, how many
 - Everyone on the couch works on the same list, but accuracy and shots in a row are looked at for each player.
 
 ## Replay
-Planned for M9, nothing of it is built. The owner picked all of these, the details are proposed.
+This is M9. The owner picked all of these, the details are proposed. Only the stars are built so far.
 
 **Stars:** up to three per level, and nightmare levels have their own.
-- One for passing, one for accuracy, one for a challenge of that level, like "pistols only" or "no reloads in wave 2". Each can be earned in a different try, but only in one that passes.
-- The TV shows the stars in the list of levels, and the challenge before you start. The accuracy is the one from Stats, with a mark per level.
+- One for passing, one for accuracy, one for a challenge of that level, like "pistols only" or "no reload in wave 1". Each can be earned in a different try, but only in one that passes.
+- The TV shows the stars in the list of levels. Choosing a level opens a page that says what each star asks for, with the button that starts it. The result says which stars are new, or what is still missing. The accuracy is the one from Stats, with a mark per level.
 - Levels you already passed have their first star at once. The other two start at zero, because the save file does not know how well you shot in each level.
 - A challenge never needs a gun that a new player cannot have yet.
+- They pay nothing (proposed), so they do not change how long the guns take to earn. A new one plays the sound of an achievement.
+
+| Level | Shots that hit | Challenge |
+|---|---|---|
+| 1. First light | 65% | Hit every duck in one wave |
+| 2. Double up | 65% | No reload in wave 1 |
+| 3. Rush hour | 55% | 10 shots in a row without a miss |
+| 4. Small fry | 45% | Kill 5 ducks with a headshot |
+| 5. Duck Blimp | 80% | Hit every duck in wave 1 |
+| 6. Hard hats | 60% | No reload in wave 1 |
+| 7. Big bang | 60% | Kill 4 ducks with one shot |
+| 8. Migration | 60% | Pistols only |
+| 9. Odd couple | 50% | Shoot 18 teals |
+| 10. The Flock | 60% | Hit every duck in wave 1 |
+| 11. Downpour | 55% | 15 shots in a row without a miss |
+| 12. Fast food | 45% | Kill 6 ducks with a headshot |
+| 13. Iron rain | 60% | Kill 3 ducks with one shot |
+| 14. Egg hunt | 50% | Let no more than 5 eggs hatch |
+| 15. The Goose | 70% | Pistols only |
 
 **Nightmare mode:** beat the boss of a chapter and its five levels can be played in a harder version.
 - Faster ducks, nastier mixes and higher pass marks. The normal levels do not change.

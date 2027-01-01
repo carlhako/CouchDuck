@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CouchDuck.Core.Stars;
 
 namespace CouchDuck.Core.Waves
 {
@@ -19,7 +20,24 @@ namespace CouchDuck.Core.Waves
         public string bonusDuck;
         /// <summary>How often it shows up. 0.25 is once in every four times you play the level.</summary>
         public float bonusChance;
+        /// <summary>The second star: how many percent of all shots in the level have to hit. Leave it out for a level without that star.</summary>
+        public int aimMark;
+        /// <summary>The third star. Leave it out for a level without that star.</summary>
+        public ChallengeDef challenge;
         public WaveDef[] waves;
+
+        /// <summary>Unity's JSON reader makes an empty one if there is none in the file.</summary>
+        public bool HasChallenge => !string.IsNullOrEmpty(challenge?.kind);
+        /// <summary>The stars you can get here, in the order the TV shows them.</summary>
+        public IEnumerable<Star> Stars
+        {
+            get
+            {
+                yield return Star.Passed;
+                if (aimMark > 0) yield return Star.Aim;
+                if (HasChallenge) yield return Star.Challenge;
+            }
+        }
 
         public bool HasBoss => waves.Any(w => w.HasBoss);
         public bool HasBonus => !string.IsNullOrEmpty(bonusDuck);

@@ -12,8 +12,8 @@ namespace CouchDuck.Editor.Balance
         /// <summary>Nobody plays longer than this. Then it is stuck.</summary>
         public const int MostGames = 120;
 
-        /// <summary>How it went the first time it got to a level, how many tries it took to pass, and what that paid. One for each level it passed.</summary>
-        public readonly List<(BotResult first, int tries, int points)> Levels = new List<(BotResult, int, int)>();
+        /// <summary>How it went the first time it got to a level, how many tries it took to pass, what that paid, and the game that passed. One for each level it passed.</summary>
+        public readonly List<(BotResult first, int tries, int points, BotResult passed)> Levels = new List<(BotResult, int, int, BotResult)>();
         /// <summary>After how many games it had each gun, and "all" for everything there is. Without the ones it never got.</summary>
         public readonly Dictionary<string, int> Bought = new Dictionary<string, int>();
         /// <summary>The highest level it had passed by then, counted from 1.</summary>
@@ -40,7 +40,7 @@ namespace CouchDuck.Editor.Balance
                     first ??= result;
                     if (result.Passed)
                     {
-                        career.Levels.Add((first, tries, result.Points));
+                        career.Levels.Add((first, tries, result.Points, result));
                         break;
                     }
 

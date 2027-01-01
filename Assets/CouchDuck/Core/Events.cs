@@ -1,3 +1,5 @@
+using CouchDuck.Core.Stars;
+
 namespace CouchDuck.Core
 {
     // Everything Core announces. Weapon and Duck are the numbers Hunt handed out. The Type fields are content ids.
@@ -351,6 +353,14 @@ namespace CouchDuck.Core
     {
         public readonly string Achievement;
         public AchievementEarned(string achievement) => Achievement = achievement;
+    }
+
+    /// <summary>A new star for aim or for the challenge of a level. Only once for each. The LevelEnded that brought it follows, and that one tells about the star for passing.</summary>
+    public readonly struct StarEarned
+    {
+        public readonly string Level;
+        public readonly Star Star;
+        public StarEarned(string level, Star star) => (Level, Star) = (level, star);
     }
 
     /// <summary>Guns moved to other slots, on to the couch or off it. Hunt.Progress.Couch says what is where now.</summary>

@@ -95,7 +95,7 @@ namespace CouchDuck.Tests
             hunt.Tick(0);
             hunt.Fire(Me, 0);
             hunt.HitDuck(Me, 0, log.Of<DuckSpawned>().Last().Duck);
-            var result = new TvPages(hunt, content).Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned);
+            var result = new TvPages(hunt, content).Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned, board.Stars);
             Assert.That(result.Detail.Split('\n')[1], Is.EqualTo("3 shots, 2 ducks, 66% hit"));
             Assert.That(result.Footer, Is.EqualTo("New: First"));
 

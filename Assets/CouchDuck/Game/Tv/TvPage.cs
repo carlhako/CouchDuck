@@ -13,6 +13,8 @@ namespace CouchDuck.Game.Tv
         public string Headline = "";
         /// <summary>Twice the size, for a few characters.</summary>
         public bool HugeHeadline;
+        /// <summary>Big ones under the headline, true for those you have. Null for a page without.</summary>
+        public bool[] Stars;
         public string Detail = "";
         /// <summary>A row above the choices, for the parts of a page that is too long. Mostly empty.</summary>
         public readonly List<TvChoice> Tabs = new List<TvChoice>();
@@ -47,10 +49,12 @@ namespace CouchDuck.Game.Tv
         public readonly string Note;
         /// <summary>A line between the two that says what you get. Makes the button bigger. Mostly empty.</summary>
         public readonly string Detail;
+        /// <summary>Small ones beside the note, true for those you have. Mostly null.</summary>
+        public readonly bool[] Stars;
         /// <summary>Null if it cannot be chosen now.</summary>
         public readonly Action Chosen;
 
-        public TvChoice(string label, string note, Action chosen, string detail = "") =>
-            (Label, Note, Chosen, Detail) = (label, note, chosen, detail);
+        public TvChoice(string label, string note, Action chosen, string detail = "", bool[] stars = null) =>
+            (Label, Note, Chosen, Detail, Stars) = (label, note, chosen, detail, stars);
     }
 }

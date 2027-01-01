@@ -8,6 +8,7 @@ using CouchDuck.Core.Content;
 using CouchDuck.Core.Critters;
 using CouchDuck.Core.Ducks;
 using CouchDuck.Core.Economy;
+using CouchDuck.Core.Stars;
 using CouchDuck.Core.Voice;
 using CouchDuck.Core.Waves;
 using CouchDuck.Core.Weapons;
@@ -43,7 +44,7 @@ namespace CouchDuck.Tests
         [TestCase("shop", typeof(ItemDef))]
         [TestCase("upgrades", typeof(UpgradeDef), typeof(StatChange))]
         [TestCase("specials", typeof(SpecialDef))]
-        [TestCase("levels", typeof(LevelDef), typeof(WaveDef))]
+        [TestCase("levels", typeof(LevelDef), typeof(WaveDef), typeof(ChallengeDef))]
         [TestCase("voice", typeof(VoiceDef), typeof(MomentDef), typeof(LineDef))]
         [TestCase("looks", typeof(LookDef))]
         [TestCase("achievements", typeof(AchievementDef))]

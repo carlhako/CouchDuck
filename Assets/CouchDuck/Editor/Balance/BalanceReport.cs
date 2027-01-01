@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Save;
+using CouchDuck.Core.Stars;
 using CouchDuck.Core.Waves;
 
 namespace CouchDuck.Editor.Balance
@@ -29,6 +30,7 @@ namespace CouchDuck.Editor.Balance
                 return string.Join("\n", lines);
             }
 
+            var stars = new List<string>();
             var careers = Enumerable.Range(1, Math.Max(1, games / 2)).Select(seed => BotCareer.Play(game, seed)).ToList();
             lines.Add("How often a level is passed: with one pistol, by a new player who gets there, and with everything.");
             lines.Add($"{"",-16}{"pistol",7}{"new",7}{"all",7}{"tries",7}{"points",8}{"minutes",9}  hardest wave");
@@ -43,9 +45,14 @@ namespace CouchDuck.Editor.Balance
                 var paid = got.Count == 0 ? 0 : got.Average(one => one.points);
                 lines.Add($"{$"{i + 1}. {level.name}",-16}{Share(pistol),7}{Share(firsts),7}{Share(all),7}"
                     + $"{(got.Count == 0 ? "-" : $"{got.Average(one => one.tries):0.0}"),7}{paid,8:N0}{(passed.Count == 0 ? 0 : passed.Average(result => result.Seconds) / 60),9:0.0}  {Hardest(firsts)}");
+                stars.Add($"{$"{i + 1}. {level.name}",-16}{level.aimMark,4}%{Stars(pistol)}{Stars(got.Select(one => one.passed).ToList())}{Stars(all)}  {level.challenge?.task}");
                 if (pistol.Concat(all).Concat(firsts).Any(result => result.Stuck)) lines.Add("  WARNING: a game never ended here");
             }
 
+            lines.Add("");
+            lines.Add("Of the games it passed: percent of the shots that hit, and how often it got the star for aim and for the challenge. It does not know the challenges.");
+            lines.Add($"{"",-16}{"mark",5}{"pistol",18}{"new",18}{"all",18}");
+            lines.AddRange(stars);
             lines.Add("");
             lines.Add($"A new player: {careers.Count(career => career.Finished)} of {careers.Count} finish the game"
                 + Finish(careers.Where(career => career.Finished).ToList()));
@@ -58,6 +65,13 @@ namespace CouchDuck.Editor.Balance
             Enumerable.Range(1, games).Select(seed => game.Play(level, save, seed)).ToList();
 
         static string Share(IReadOnlyCollection<BotResult> results) => results.Count == 0 ? "-" : $"{100f * results.Count(result => result.Passed) / results.Count:0}%";
+
+        static string Stars(IEnumerable<BotResult> results)
+        {
+            var passed = results.Where(result => result.Passed).ToList();
+            string Got(Star star) => $"{100f * passed.Count(result => result.Stars.Contains(star)) / passed.Count:0}%";
+            return passed.Count == 0 ? $"{"-",18}" : $"{$"{passed.Average(result => result.Aim):0}",8}{Got(Star.Aim),5}{Got(Star.Challenge),5}";
+        }
 
         static string Hardest(IEnumerable<BotResult> results)
         {

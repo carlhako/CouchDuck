@@ -1,5 +1,6 @@
 using System;
 using CouchDuck.Core.Achievements;
+using CouchDuck.Core.Stars;
 using CouchDuck.Core.Stats;
 
 namespace CouchDuck.Core.Save
@@ -22,6 +23,8 @@ namespace CouchDuck.Core.Save
         /// <summary>Every shot since the game began to count them.</summary>
         public SavedShots[] shots = Array.Empty<SavedShots>();
         public SavedAchievement[] achievements = Array.Empty<SavedAchievement>();
+        /// <summary>Only levels with a star for aim or for the challenge. The one for passing is in passedLevels.</summary>
+        public SavedStars[] stars = Array.Empty<SavedStars>();
     }
 
     [Serializable]

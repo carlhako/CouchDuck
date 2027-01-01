@@ -53,6 +53,7 @@ namespace CouchDuck.Tests
             Record<ShotLanded>();
             Record<KillStreak>();
             Record<AchievementEarned>();
+            Record<StarEarned>();
         }
     }
 

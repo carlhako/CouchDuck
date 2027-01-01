@@ -3,6 +3,7 @@ using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Save;
+using CouchDuck.Core.Stars;
 using CouchDuck.Core.Waves;
 using UnityEngine;
 
@@ -19,6 +20,10 @@ namespace CouchDuck.Editor.Balance
         public float Seconds;
         /// <summary>How many ducks counted in every wave. 1 for a boss that is beaten.</summary>
         public readonly List<int> Killed = new List<int>();
+        /// <summary>How many percent of its shots hit.</summary>
+        public int Aim;
+        /// <summary>New ones, without the one for passing.</summary>
+        public readonly List<Star> Stars = new List<Star>();
         /// <summary>It went on for so long that something must be wrong.</summary>
         public bool Stuck;
         /// <summary>What to go on with.</summary>
@@ -52,6 +57,8 @@ namespace CouchDuck.Editor.Balance
             hunt.Events.Subscribe<WaveEnded>(wave => result.Killed.Add(wave.Killed));
             hunt.Events.Subscribe<LevelEnded>(ended => (result.Passed, result.Points) = (ended.Passed, ended.Points));
 
+            hunt.Events.Subscribe<StarEarned>(star => result.Stars.Add(star.Star));
+
             hunt.StartLevel(level, seed);
             while (hunt.InLevel && result.Seconds < Longest)
             {
@@ -62,6 +69,7 @@ namespace CouchDuck.Editor.Balance
             }
 
             result.Stuck = hunt.InLevel;
+            result.Aim = hunt.Shots.Level.Total().Percent;
             result.Save = hunt.Progress.ToSave();
             Random.state = dice;
             return result;

@@ -49,6 +49,7 @@ namespace CouchDuck.Game.Boot
             events.Subscribe<WaveEnded>(wave => Write($"wave {(wave.Passed ? "passed" : "failed")}, {wave.Killed} of {wave.PassMark}{Aim(hunt.Shots.Wave)}"));
             events.Subscribe<LevelEnded>(level => Write($"level {level.Level} {(level.Passed ? "passed" : "failed")}, {level.Points} points{Aim(hunt.Shots.Level)}"));
             events.Subscribe<AchievementEarned>(earned => Write($"achievement {earned.Achievement}"));
+            events.Subscribe<StarEarned>(star => Write($"star for {star.Star} in {star.Level}"));
         }
 
         // Says for each gun that was used what came of it.

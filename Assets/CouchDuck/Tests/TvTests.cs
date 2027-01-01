@@ -2,6 +2,7 @@ using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Save;
+using CouchDuck.Core.Stars;
 using CouchDuck.Game.Tv;
 using NUnit.Framework;
 
@@ -16,15 +17,16 @@ namespace CouchDuck.Tests
         EventLog log;
         TvPages pages;
         TvScoreboard board;
-        string played;
+        string played, opened;
 
         void Load(int points = 0, params string[] passed)
         {
             content = TestContent.Make();
+            played = opened = null;
             hunt = new Hunt(content, new SaveData { points = points, passedLevels = passed });
             hunt.AddWeapon("gun");
             log = new EventLog(hunt.Events);
-            pages = new TvPages(hunt, content) { Play = level => played = level };
+            pages = new TvPages(hunt, content) { Play = level => played = level, OpenLevel = level => opened = level };
             board = new TvScoreboard(hunt, content);
             // As the TV does, so a page that cannot be written at some moment fails here.
             board.Changed += () => board.Page();
@@ -38,7 +40,7 @@ namespace CouchDuck.Tests
             var ducks = log.Of<DuckSpawned>().Select(d => d.Duck).ToArray();
             foreach (var duck in ducks.Take(kills)) hunt.HitDuck(Me, 0, duck);
             foreach (var duck in ducks.Skip(kills)) hunt.DuckGotAway(duck);
-            return pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned);
+            return pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned, board.Stars);
         }
 
         [Test]
@@ -46,10 +48,11 @@ namespace CouchDuck.Tests
         {
             Load(0, "one");
             var levels = pages.Levels().Choices;
-            Assert.That(levels.Select(c => c.Note), Is.EqualTo(new[] { "Passed", "New", "Locked" }));
+            Assert.That(levels.Select(c => c.Note), Is.EqualTo(new[] { "", "New", "Locked" }));
             Assert.That(levels.Select(c => c.Chosen != null), Is.EqualTo(new[] { true, true, false }));
+            Assert.That(levels.Select(c => c.Stars?.Length), Is.EqualTo(new int?[] { 1, null, null }));
             levels[1].Chosen();
-            Assert.That(played, Is.EqualTo("two"));
+            Assert.That((opened, played), Is.EqualTo(("two", (string)null)));
         }
 
         [Test]
@@ -97,7 +100,7 @@ namespace CouchDuck.Tests
         {
             Load(0, "one");
             foreach (var level in content.Levels) level.waves[0].boss = "zeppelin";
-            Assert.That(pages.Levels().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Boss, passed", "Boss, new", "Boss, locked" }));
+            Assert.That(pages.Levels().Choices.Select(c => c.Note), Is.EqualTo(new[] { "Boss", "Boss, new", "Boss, locked" }));
         }
 
         [Test]
@@ -197,7 +200,42 @@ namespace CouchDuck.Tests
             var page = PlayLevel("one", 3);
             Assert.That(page.Headline, Is.EqualTo("Level passed!"));
             page.Links[0].Chosen();
-            Assert.That(played, Is.EqualTo("two"));
+            Assert.That(opened, Is.EqualTo("two"));
+        }
+
+        void GiveStars(string level) =>
+            (content.Level(level).aimMark, content.Level(level).challenge) = (60, new ChallengeDef { task = "Hit every duck", kind = ChallengeDef.Perfect, goal = 1 });
+
+        [Test]
+        public void A_level_says_how_to_get_its_stars_before_it_starts()
+        {
+            Load(0, "one");
+            GiveStars("one");
+            var page = pages.Level("one");
+            Assert.That(page.Title, Is.EqualTo("1. One"));
+            Assert.That(page.Stars, Is.EqualTo(new[] { true, false, false }));
+            Assert.That(page.Table.Select(row => string.Join("|", row.Cells)), Is.EqualTo(new[] { "Pass|Pass every wave|Done", "Aim|60% of your shots hit|", "Challenge|Hit every duck|" }));
+            page.Links[0].Chosen();
+            Assert.That(played, Is.EqualTo("one"));
+        }
+
+        [Test]
+        public void The_result_shows_new_stars_or_what_is_missing()
+        {
+            Load();
+            GiveStars("one");
+            // Nobody fired a shot here, so the aim is 0.
+            var page = PlayLevel("one", 2);
+            Assert.That(page.Stars, Is.EqualTo(new[] { true, false, false }));
+            Assert.That(page.Footer, Is.EqualTo("Still to get: 60% hit + Hit every duck"));
+            log.Clear();
+            page = PlayLevel("one", 3);
+            Assert.That(page.Stars, Is.EqualTo(new[] { true, false, true }));
+            Assert.That(page.Footer, Is.EqualTo("New star: Hit every duck"));
+            log.Clear();
+            page = PlayLevel("one", 1);
+            Assert.That(page.Stars, Is.Null);
+            Assert.That(page.Footer, Is.Empty);
         }
 
         [Test]
@@ -253,7 +291,7 @@ namespace CouchDuck.Tests
             hunt.Tick(0);
             Assert.That(board.Page().Headline, Is.EqualTo("0 / 3"));
             hunt.DuckGotAway(log.Of<DuckSpawned>().Last().Duck);
-            Assert.That(pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned).Detail, Is.EqualTo("Wave 2: it got away\n110 points lost"));
+            Assert.That(pages.Result(log.Of<LevelEnded>().Single(), board.LastWave, board.WaveNumber, board.Earned, board.Stars).Detail, Is.EqualTo("Wave 2: it got away\n110 points lost"));
         }
 
         [Test]

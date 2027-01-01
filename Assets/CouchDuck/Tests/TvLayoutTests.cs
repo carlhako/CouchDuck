@@ -89,6 +89,17 @@ namespace CouchDuck.Tests
         }
 
         [Test]
+        public void Stars_are_drawn_on_a_page_and_on_a_button()
+        {
+            var page = new TvPage { Title = "Levels", Stars = new[] { true, true, false } };
+            page.Choices.Add(new TvChoice("Level 1", "Boss", () => { }, stars: new[] { true, false }));
+            layout.Show(page);
+            Assert.That(glass.Query(className: "star").ToList(), Has.Count.EqualTo(5));
+            Assert.That(glass.Query(className: "earned").ToList(), Has.Count.EqualTo(3));
+            Assert.That(Words(), Is.EqualTo(new[] { "Levels", "", "Level 1", "Boss" }));
+        }
+
+        [Test]
         public void The_dots_stay_on_top_of_a_new_page()
         {
             layout.Show(Menu("Level 1"));

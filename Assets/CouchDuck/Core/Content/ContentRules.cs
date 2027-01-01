@@ -45,6 +45,7 @@ namespace CouchDuck.Core.Content
                 Need(!level.HasBonus || content.Ducks.Any(d => d.id == level.bonusDuck), $"level {level.id}: there is no duck called '{level.bonusDuck}'");
                 Need(level.HasBonus == level.bonusChance > 0, $"level {level.id}: bonusDuck and bonusChance only work together");
                 Need(level.bonusChance >= 0 && level.bonusChance <= 1, $"level {level.id}: bonusChance must be from 0 to 1");
+                StarRules.Check(content, level, Need);
                 var waves = level.waves ?? new WaveDef[0];
                 Need(waves.Length > 0, $"level {level.id}: has no waves");
                 for (var i = 0; i < waves.Length; i++) CheckWave(content, waves[i], $"level {level.id} wave {i + 1}", Need);

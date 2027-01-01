@@ -46,7 +46,7 @@ namespace CouchDuck.Game.Tv
         // Buttons do something else on every page, so a page that has any is always a new one.
         static bool OnlyWordsChanged(TvPage old, TvPage page) =>
             old.Choices.Count + old.Links.Count + page.Choices.Count + page.Links.Count == 0
-            && old.Table.Count + page.Table.Count == 0
+            && old.Table.Count + page.Table.Count == 0 && old.Stars == null && page.Stars == null
             && old.HugeHeadline == page.HugeHeadline && (old.Headline == "") == (page.Headline == "")
             && (old.Detail == "") == (page.Detail == "") && (old.Footer == "") == (page.Footer == "");
 
@@ -63,7 +63,9 @@ namespace CouchDuck.Game.Tv
             corner = Text(top, "corner");
 
             var middle = Add(screen, "middle");
+            middle.EnableInClassList("starred", page.Stars != null);
             headline = page.Headline != "" ? Text(middle, page.HugeHeadline ? "huge" : "headline") : null;
+            if (page.Stars != null) TvStars.Add(middle, page.Stars);
             detail = page.Detail != "" ? Text(middle, "detail") : null;
             var tabs = Add(middle, "tabs");
             AddButtons(tabs, "tab", page.Tabs);
@@ -100,7 +102,9 @@ namespace CouchDuck.Game.Tv
                 button.EnableInClassList("big", choice.Detail != "");
                 Text(button, "label", choice.Label);
                 if (choice.Detail != "") Text(button, "gain", choice.Detail);
-                if (choice.Note != "") Text(button, "note", choice.Note);
+                var foot = choice.Stars == null ? button : Add(button, "foot");
+                if (choice.Note != "") Text(foot, "note", choice.Note);
+                if (choice.Stars != null) TvStars.Add(foot, choice.Stars);
                 buttons.Add((button, choice));
             }
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core;
 using CouchDuck.Core.Content;
+using CouchDuck.Core.Stars;
 
 namespace CouchDuck.Game.Tv
 {
@@ -12,6 +13,7 @@ namespace CouchDuck.Game.Tv
         readonly Hunt hunt;
         readonly GameContent content;
         readonly List<string> earned = new List<string>();
+        readonly List<Star> stars = new List<Star>();
         string level = "";
         WaveStarted wave;
         int killed;
@@ -28,6 +30,8 @@ namespace CouchDuck.Game.Tv
         public WaveEnded LastWave { get; private set; }
         /// <summary>New achievements since the level began.</summary>
         public IReadOnlyList<string> Earned => earned;
+        /// <summary>New stars since the level began, without the one for passing. They only come at the end.</summary>
+        public IReadOnlyList<Star> Stars => stars;
         public event Action Changed;
 
         public TvScoreboard(Hunt hunt, GameContent content)
@@ -45,6 +49,7 @@ namespace CouchDuck.Game.Tv
             events.Subscribe<WaveEnded>(OnWaveEnded);
             // Shown in the next rest. A new line in the middle of a wave would only take your eyes off the ducks.
             events.Subscribe<AchievementEarned>(e => earned.Add(e.Achievement));
+            events.Subscribe<StarEarned>(e => stars.Add(e.Star));
         }
 
         public TvPage Page()
@@ -104,6 +109,7 @@ namespace CouchDuck.Game.Tv
         {
             (level, points) = (started.Level, 0);
             earned.Clear();
+            stars.Clear();
         }
 
         void OnWave(WaveStarted started)

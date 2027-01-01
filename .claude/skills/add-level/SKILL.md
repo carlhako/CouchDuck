@@ -19,6 +19,8 @@ Edit the numbers, run `tools/check.ps1`, done. No rebuild needed. Never change t
 | `look` | Time of day and weather, an id from `looks.json`. It is also the chapter: `dawn`, `sunset` or `storm`. The TV has a tab for each, named after `name` in `looks.json` |
 | `restSeconds` | Pause between waves. 4 feels right |
 | `bonusDuck`, `bonusChance` | A rare duck on top of the others, in one wave at most. `"golden"` and `0.33` in every normal level. Leave both out for none |
+| `aimMark` | The second star: percent of all shots that have to hit. About 60 for mallards, 50 for teals and eggs, 75 for a boss that is easy to hit |
+| `challenge` | The third star. `task` is what the TV says, at most 34 letters, `kind` is one from `ChallengeDef`, and `goal` how much of it. `wave` is optional. Never one that needs a gun a new player cannot have yet |
 | `duck` | An id from `ducks.json`. For a new kind use the add-duck skill first |
 | `guest`, `guestEvery` | Leave out for one kind of duck. `"guest": "balloon", "guestEvery": 3` makes every third duck a balloon duck |
 | `boss` | Leave out for an ordinary wave. The duck that has to go down. `duck`, `count` and so on are then the ducks that come out of it, and `passMark` is left out. Twice the same boss in a level: the first time it flees |

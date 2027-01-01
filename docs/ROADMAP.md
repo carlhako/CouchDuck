@@ -119,9 +119,10 @@ One gruff, cocky action hero voice, made with AI, comments on how you shoot. See
 **Try it:** play a few levels. The voice makes you laugh, and does not get on your nerves.
 
 ## M9 Harder and longer
-Planned on 2027-01-01, not begun. Start it only when the owner says so. Something to do with finished guns, and reasons to play a level again. Rules in DESIGN under "Replay".
+Planned on 2027-01-01, and begun the same day because the owner said so. Something to do with finished guns, and reasons to play a level again. Rules in DESIGN under "Replay".
 The normal levels and bosses stay as they are for the testers, so everything harder goes in here.
-- [ ] Stars: up to three per level, for passing, for accuracy and for a challenge of that level, like "pistols only". Shown on the TV and kept in the save file
+- [x] Stars: up to three per level, for passing, for accuracy and for a challenge of that level, like "pistols only". Shown on the TV and kept in the save file.
+  The marks for accuracy are a bit above what the owner hit in the logged games of 2027-01-01, or what the bot does where there was no game
 - [ ] Nightmare mode: beat a chapter to unlock a harder version of its levels, with faster ducks, nastier mixes and higher pass marks. The balance bot plays them too
 - [ ] Bomber: a duck that drops eggs at the couch. Shoot them in the air, or they splat on a gun and jam it until you shake it clean
 - [ ] Thief: a duck that grabs a gun off the couch. Shoot it before it gets away, or that gun is gone for the wave

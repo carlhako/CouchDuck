@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using CouchDuck.Core.Content;
 using CouchDuck.Core.Save;
@@ -13,8 +12,6 @@ namespace CouchDuck.Core.Achievements
         readonly GameContent content;
         readonly Progress progress;
         readonly EventBus events;
-        // Ducks killed since the last shot of each player, all by the gun that fired it.
-        readonly Dictionary<PlayerId, (int weapon, int ducks)> lastShots = new Dictionary<PlayerId, (int, int)>();
 
         public Referee(GameContent content, Progress progress, ShotCounter shots, EventBus events)
         {
@@ -22,15 +19,12 @@ namespace CouchDuck.Core.Achievements
             this.progress = progress;
             this.events = events;
 
-            events.Subscribe<ShotFired>(shot => lastShots[shot.Player] = (shot.Weapon, 0));
             events.Subscribe<ShotLanded>(shot => Best(AchievementDef.InARow, shot.InARow));
             events.Subscribe<DuckKilled>(kill =>
             {
                 Add(AchievementDef.Kills, a => Fits(a.weapon, kill.WeaponType) && Fits(a.duck, kill.DuckType));
                 if (kill.Headshot) Add(AchievementDef.Headshots);
-                if (!lastShots.TryGetValue(kill.Player, out var last) || last.weapon != kill.Weapon) return;
-                lastShots[kill.Player] = (last.weapon, last.ducks + 1);
-                Best(AchievementDef.OneShot, last.ducks + 1);
+                Best(AchievementDef.OneShot, shots.KillsOfLastShot(kill.Player));
             });
             events.Subscribe<DuckBlownUp>(_ => Add(AchievementDef.BlownUp));
             events.Subscribe<CritterKilled>(_ => Add(AchievementDef.Critters));

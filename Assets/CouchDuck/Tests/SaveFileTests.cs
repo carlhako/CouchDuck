@@ -1,6 +1,7 @@
 using System.IO;
 using CouchDuck.Core.Achievements;
 using CouchDuck.Core.Save;
+using CouchDuck.Core.Stars;
 using CouchDuck.Core.Stats;
 using CouchDuck.Game.Save;
 using NUnit.Framework;
@@ -68,6 +69,16 @@ namespace CouchDuck.Tests
             Assert.That((achievement.id, achievement.progress, achievement.earned), Is.EqualTo(("first", 5, true)));
             File.WriteAllText(path, "{ \"version\": 1, \"points\": 7 }");
             Assert.That((file.Load().shots.Length, file.Load().achievements.Length), Is.EqualTo((0, 0)));
+        }
+
+        [Test]
+        public void Stars_come_back_and_an_old_save_has_none()
+        {
+            file.Write(new SaveData { stars = new[] { new SavedStars { level = "one", challenge = true } } });
+            var stars = file.Load().stars[0];
+            Assert.That((stars.level, stars.aim, stars.challenge), Is.EqualTo(("one", false, true)));
+            File.WriteAllText(path, "{ \"version\": 1, \"points\": 7 }");
+            Assert.That(file.Load().stars, Is.Empty);
         }
 
         [TestCase("")]
