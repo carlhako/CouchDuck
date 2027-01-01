@@ -2,7 +2,7 @@
 
 You are on a comfy couch in the middle of a marsh. The sky fills with ridiculous ducks.
 
-A seated PC VR duck shooter. Early development: test version 0.9.1 is out, with all 15 levels.
+A seated PC VR duck shooter. Early development: test version 0.10.0 is out, with all 15 levels and a nightmare version of each.
 
 **[Download it for Windows](https://github.com/carlhako/CouchDuck/releases/latest)**, unzip it and follow `READ ME FIRST.txt`. On a Quest: start Quest Link, open the view of your PC screen in the headset, and run `CouchDuck.exe`. After that the game is in the menu of Quest Link.
 
